@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>renposuto</title>
 
-  <!-- アイコン設定（ブラウザのタブ・スマホのホーム画面） -->
   <link rel="icon" type="image/jpeg" href="https://0824renren707-lab.github.io/ren-/icon.jpg" />
   <link rel="apple-touch-icon" href="https://0824renren707-lab.github.io/ren-/icon.jpg" />
 
-  <!-- LINE・SNSでリンクを貼ったときのカード表示（OGP） -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="renposuto" />
   <meta property="og:title" content="renposuto" />
@@ -26,159 +24,115 @@
     html,body{
       margin:0;min-height:100%;
       font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Segoe UI",system-ui,sans-serif;
-      color:#1e293b;
-      background:#0f172a;
-      overflow-x:hidden;
+      color:#1e293b;background:#0f172a;overflow-x:hidden;
     }
     body::before{
-      content:"";
-      position:fixed;
-      inset:0;
-      z-index:-2;
+      content:"";position:fixed;inset:0;z-index:-2;
       background-color:#0f172a;
       background-image:
-        linear-gradient(180deg, rgba(15,23,42,.30) 0%, rgba(15,23,42,.52) 100%),
+        linear-gradient(180deg, rgba(15,23,42,.08) 0%, rgba(15,23,42,.24) 100%),
         url('./bg.jpg'),
         radial-gradient(circle at 20% 20%, #1e3a5f, #0f172a 70%);
-      background-position:center center;
-      background-size:cover;
-      background-repeat:no-repeat;
+      background-position:center center;background-size:cover;background-repeat:no-repeat;
       pointer-events:none;
     }
     header{
       position:sticky;top:0;z-index:20;
-      background:rgba(255,255,255,.82);
-      backdrop-filter:blur(16px);
-      -webkit-backdrop-filter:blur(16px);
-      border-bottom:1px solid rgba(255,255,255,.65);
+      background:rgba(255,255,255,.72);
+      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(255,255,255,.55);
       padding:12px 16px;
       display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-      box-shadow:0 4px 20px rgba(15,23,42,.08);
+      box-shadow:0 4px 20px rgba(15,23,42,.10);
     }
     .brand{
       font-size:20px;font-weight:800;color:#0f172a;
       letter-spacing:.06em;text-decoration:none;white-space:nowrap;
       display:flex;align-items:center;gap:8px;
     }
-    .brand img{
-      width:28px;height:28px;border-radius:8px;object-fit:cover;
-      box-shadow:0 2px 6px rgba(15,23,42,.18);
-    }
+    .brand img{width:28px;height:28px;border-radius:8px;object-fit:cover;box-shadow:0 2px 6px rgba(15,23,42,.18)}
     .nav-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .pill{
       font-size:12px;font-weight:600;color:#334155;
-      background:rgba(255,255,255,.9);
-      padding:6px 12px;border-radius:999px;
-      border:1px solid rgba(148,163,184,.35);
-      text-decoration:none;white-space:nowrap;
-      cursor:pointer;
+      background:rgba(255,255,255,.88);padding:6px 12px;border-radius:999px;
+      border:1px solid rgba(148,163,184,.35);text-decoration:none;white-space:nowrap;
+      cursor:pointer;display:inline-flex;align-items:center;gap:5px;
     }
     .pill.link{background:#0f172a;color:#fff;border-color:transparent}
-    .pill.link:hover{background:#1e293b}
-    main{
-      max-width:720px;margin:0 auto;
-      padding:22px 14px 70px;
-      display:flex;flex-direction:column;gap:18px;
+    .pill.admin{
+      background:linear-gradient(135deg,#0f172a,#1e293b);
+      color:#facc15;border-color:rgba(250,204,21,.6);font-weight:800;
     }
+    .inline-icon{
+      width:15px;height:15px;border-radius:4px;object-fit:cover;
+      vertical-align:-2px;margin-left:4px;display:inline-block;
+      box-shadow:0 1px 3px rgba(0,0,0,.25);
+    }
+    main{max-width:720px;margin:0 auto;padding:24px 14px 70px;display:flex;flex-direction:column;gap:18px}
     .card{
-      background:rgba(255,255,255,.88);
-      backdrop-filter:blur(18px);
-      -webkit-backdrop-filter:blur(18px);
-      border:1px solid rgba(255,255,255,.75);
-      border-radius:22px;
-      padding:22px;
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,.68);border-radius:22px;padding:22px;
       display:flex;flex-direction:column;gap:13px;
-      box-shadow:0 18px 42px rgba(15,23,42,.22);
+      box-shadow:0 18px 42px rgba(15,23,42,.24);
     }
-    .card.pinned{
-      background:rgba(255,252,240,.92);
-      border-color:rgba(217,119,6,.45);
+    .card.pinned{background:rgba(255,252,240,.86);border-color:rgba(234,179,8,.6)}
+    .card.focused{border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.35),0 18px 42px rgba(15,23,42,.28)}
+    .h{font-size:17px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .admin-name{color:#eab308;font-weight:900;text-shadow:0 1px 2px rgba(15,23,42,.35)}
+    .admin-badge{
+      display:inline-flex;align-items:center;gap:4px;background:#0f172a;color:#facc15;
+      font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid rgba(250,204,21,.55);
     }
-    .card.focused{
-      border-color:#0ea5e9;
-      box-shadow:0 0 0 2px rgba(14,165,233,.35),0 18px 42px rgba(15,23,42,.28);
-    }
-    .h{
-      font-size:17px;font-weight:700;color:#0f172a;
-      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-    }
-    .label{font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;display:block}
+    .label{font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;display:block}
     .badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e2e8f0;color:#475569}
     .badge.pin{background:#fef3c7;color:#b45309}
     .badge.lock{background:#fee2e2;color:#b91c1c}
     .badge.focus{background:#e0f2fe;color:#0369a1}
+    .badge.due{background:#f1f5f9;color:#334155}
     .inp{
-      width:100%;
-      border:1px solid rgba(148,163,184,.45);
-      background:rgba(255,255,255,.95);
-      color:#0f172a;
-      border-radius:12px;
-      padding:11px 13px;
-      font-size:14px;
-      outline:none;
-      transition:.15s;
+      width:100%;border:1px solid rgba(148,163,184,.48);background:rgba(255,255,255,.92);
+      color:#0f172a;border-radius:12px;padding:11px 13px;font-size:14px;outline:none;transition:.15s;
     }
     .inp:focus{border-color:#0f172a;box-shadow:0 0 0 3px rgba(15,23,42,.08)}
-    .opt-row{display:flex;gap:6px;align-items:center}
-    .del-opt{
-      border:1px solid rgba(239,68,68,.35);
-      background:#fff;color:#dc2626;
-      border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;flex-shrink:0;
+    .color-bar{
+      display:none;background:rgba(15,23,42,.08);border:1px solid rgba(234,179,8,.45);
+      border-radius:12px;padding:10px 12px;align-items:center;gap:10px;flex-wrap:wrap;
     }
+    .color-bar.show{display:flex}
+    .swatch{width:26px;height:26px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.22);cursor:pointer}
+    .opt-row{display:flex;gap:6px;align-items:center}
+    .del-opt{border:1px solid rgba(239,68,68,.35);background:#fff;color:#dc2626;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;flex-shrink:0}
     .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
     .btn{
-      border:1px solid rgba(148,163,184,.45);
-      background:#ffffff;
-      color:#1e293b;
-      border-radius:12px;
-      padding:9px 14px;
-      font-size:13px;font-weight:700;
-      cursor:pointer;transition:.15s;
-      text-decoration:none;
-      display:inline-flex;align-items:center;justify-content:center;
+      border:1px solid rgba(148,163,184,.45);background:#ffffff;color:#1e293b;
+      border-radius:12px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;
+      transition:.15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
     }
     .btn:hover{background:#f1f5f9}
     .btn.primary{background:#0f172a;color:#fff;border-color:transparent}
-    .btn.primary:hover{background:#1e293b}
     .btn.open{background:#0284c7;color:#fff;border-color:transparent}
     .btn.line{background:#06c755;color:#fff;border-color:transparent}
     .btn.dice{background:#4f46e5;color:#fff;border-color:transparent}
     .btn.copy{background:#e0f2fe;color:#0369a1;border-color:rgba(3,105,161,.2)}
-    .img-preview{
-      max-width:100%;max-height:260px;border-radius:14px;
-      object-fit:cover;border:1px solid rgba(148,163,184,.35);display:none;
-    }
-    .poll-img{
-      width:100%;max-height:360px;object-fit:cover;border-radius:14px;
-      border:1px solid rgba(148,163,184,.3);
-    }
+    .btn.warn{background:#fef3c7;color:#b45309;border-color:rgba(217,119,6,.3)}
+    .btn.danger{background:#fee2e2;color:#b91c1c;border-color:rgba(220,38,38,.3)}
+    .img-preview{max-width:100%;max-height:260px;border-radius:14px;object-fit:cover;border:1px solid rgba(148,163,184,.35);display:none}
+    .poll-img{width:100%;max-height:360px;object-fit:cover;border-radius:14px;border:1px solid rgba(148,163,184,.3)}
     .created-box{
-      background:rgba(240,253,244,.95);
-      border:1px solid rgba(34,197,94,.45);
-      border-radius:14px;padding:13px;
-      display:none;flex-direction:column;gap:8px;
+      background:rgba(240,253,244,.95);border:1px solid rgba(34,197,94,.45);
+      border-radius:14px;padding:13px;display:none;flex-direction:column;gap:8px;
     }
     .created-box.show{display:flex}
     .url-box{
-      font-size:12px;color:#334155;
-      background:#f8fafc;
-      border:1px solid rgba(148,163,184,.35);
-      border-radius:9px;
-      padding:7px 10px;
-      word-break:break-all;
-      font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+      font-size:12px;color:#334155;background:#f8fafc;border:1px solid rgba(148,163,184,.35);
+      border-radius:9px;padding:7px 10px;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
     }
     .opt{
-      position:relative;width:100%;text-align:left;
-      border:1px solid rgba(148,163,184,.38);
-      background:#ffffff;
-      color:#0f172a;
-      border-radius:13px;
-      padding:12px 15px;
-      font-size:14px;font-weight:600;
-      cursor:pointer;overflow:hidden;
-      display:flex;justify-content:space-between;align-items:center;gap:10px;
-      transition:.15s;
+      position:relative;width:100%;text-align:left;border:1px solid rgba(148,163,184,.38);
+      background:rgba(255,255,255,.94);color:#0f172a;border-radius:13px;padding:12px 15px;
+      font-size:14px;font-weight:600;cursor:pointer;overflow:hidden;
+      display:flex;justify-content:space-between;align-items:center;gap:10px;transition:.15s;
     }
     .opt:hover:not(:disabled){border-color:#0f172a}
     .opt:disabled{cursor:default}
@@ -187,29 +141,23 @@
     .opt.voted .bar{background:rgba(14,165,233,.18)}
     .opt-text,.opt-stat{position:relative;z-index:1}
     .opt-stat{font-size:12px;color:#475569;font-weight:700;white-space:nowrap}
-    .meta{font-size:12px;color:#64748b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .meta{font-size:12px;color:#475569;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
     .toast{
       position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
       background:#0f172a;color:#fff;font-weight:700;font-size:13px;
-      padding:10px 18px;border-radius:999px;z-index:200;
-      display:none;box-shadow:0 10px 28px rgba(15,23,42,.35);
-      max-width:90vw;text-align:center;
+      padding:10px 18px;border-radius:999px;z-index:200;display:none;
+      box-shadow:0 10px 28px rgba(15,23,42,.35);max-width:90vw;text-align:center;
     }
     .toast.show{display:block}
     .auth-overlay{
-      position:fixed;inset:0;z-index:100;
-      background:rgba(15,23,42,.62);
-      backdrop-filter:blur(10px);
-      -webkit-backdrop-filter:blur(10px);
+      position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.48);
+      backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
       display:none;align-items:center;justify-content:center;padding:16px;
     }
     .auth-overlay.show{display:flex}
-    .auth-card{width:100%;max-width:420px}
+    .auth-card{width:100%;max-width:420px;background:rgba(255,255,255,.88)}
     .tabs{display:flex;gap:6px;background:#e2e8f0;padding:4px;border-radius:12px}
-    .tab{
-      flex:1;border:none;background:transparent;color:#475569;
-      padding:8px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;
-    }
+    .tab{flex:1;border:none;background:transparent;color:#475569;padding:8px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer}
     .tab.active{background:#fff;color:#0f172a;box-shadow:0 2px 6px rgba(15,23,42,.08)}
   </style>
 </head>
@@ -229,12 +177,27 @@
 
       <div>
         <label class="label" for="creatorName">名前（表示名）</label>
-        <input id="creatorName" class="inp" maxlength="24" placeholder="あなたの名前" />
+        <input id="creatorName" class="inp" maxlength="32" placeholder="あなたの名前" />
       </div>
 
       <div>
         <label class="label" for="pollTitle">質問・お題</label>
         <input id="pollTitle" class="inp" maxlength="80" placeholder="例: 今日の夜なにする？" />
+      </div>
+
+      <div id="adminColorBar" class="color-bar">
+        <span class="label" style="margin:0;color:#b45309">👑 管理者専用 文字カラー:</span>
+        <input id="titleColorPicker" type="color" value="#eab308" style="width:36px;height:28px;border:none;background:none;cursor:pointer" />
+        <button class="swatch" type="button" data-color="#eab308" style="background:#eab308" title="公式イエロー"></button>
+        <button class="swatch" type="button" data-color="#f59e0b" style="background:#f59e0b" title="ゴールド"></button>
+        <button class="swatch" type="button" data-color="#0f172a" style="background:#0f172a" title="ブラック"></button>
+        <button class="swatch" type="button" data-color="#ef4444" style="background:#ef4444" title="レッド"></button>
+        <button class="swatch" type="button" data-color="#0ea5e9" style="background:#0ea5e9" title="ブルー"></button>
+      </div>
+
+      <div>
+        <label class="label" for="pollExpires">期限（任意・あとからも変更できます）</label>
+        <input id="pollExpires" class="inp" type="datetime-local" />
       </div>
 
       <div>
@@ -278,18 +241,17 @@
     <div id="pollList" style="display:flex;flex-direction:column;gap:14px"></div>
   </main>
 
-  <!-- はじめて入った人用 アカウント登録／ログイン画面 -->
   <div id="authOverlay" class="auth-overlay">
     <section class="card auth-card">
       <div class="h">renposuto へようこそ</div>
-      <div style="font-size:13px;color:#475569">はじめて使う人はアカウント名とパスワードを決めて登録してね。</div>
+      <div style="font-size:13px;color:#334155">はじめて使う人はアカウント名とパスワードを決めて登録してね。</div>
       <div class="tabs">
         <button class="tab active" id="tabRegister" type="button">新規登録</button>
         <button class="tab" id="tabLogin" type="button">ログイン</button>
       </div>
       <div>
         <label class="label" for="authUser">アカウント名</label>
-        <input id="authUser" class="inp" maxlength="24" placeholder="例: renren" autocomplete="username" />
+        <input id="authUser" class="inp" maxlength="32" placeholder="例: renren" autocomplete="username" />
       </div>
       <div>
         <label class="label" for="authPass">パスワード（4文字以上）</label>
@@ -308,6 +270,8 @@
     const SUPABASE_URL = 'https://akhkfrsxjnjhquvssylb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_n3PZW3oH6eGwu5vVRiGk8g_cgxnF7Al';
     const DICE_TALK_URL = 'https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01';
+    const ADMIN_NAME = 'renポスト投票サイトクリエイター';
+    const SITE_ICON = './icon.jpg';
     const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const DEVICE_KEY = 'renposuto_device_id';
@@ -332,13 +296,33 @@
     const qs = new URLSearchParams(location.search);
     const focusPollId = qs.get('poll') || '';
     const el = (id) => document.getElementById(id);
+    const isAdmin = () => currentUser === ADMIN_NAME;
 
     const toast = (msg) => {
       const t = el('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
+      setTimeout(() => t.classList.remove('show'), 3200);
     };
+
+    function formatDateTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${mm}/${dd} ${hh}:${mi}`;
+    }
+
+    function toLocalInputValue(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
 
     function lineShareHref(title, link) {
       const text = `【投票】${title}｜renposuto\n${link}`;
@@ -351,16 +335,50 @@
       return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function updateUserUI() {
-      if (currentUser) {
-        el('userPill').textContent = `👤 ${currentUser}（ログアウト）`;
-        if (!el('creatorName').value.trim()) el('creatorName').value = currentUser;
-        el('authOverlay').classList.remove('show');
+    function applyAdminTitlePreview() {
+      if (isAdmin()) {
+        el('pollTitle').style.color = el('titleColorPicker').value;
+        el('pollTitle').style.fontWeight = '700';
       } else {
-        el('userPill').textContent = 'ログイン / 登録';
-        el('authOverlay').classList.add('show');
+        el('pollTitle').style.color = '#0f172a';
+        el('pollTitle').style.fontWeight = '400';
       }
     }
+
+    function updateUserUI() {
+      const pill = el('userPill');
+      if (currentUser) {
+        if (isAdmin()) {
+          pill.innerHTML = `👑 ${ADMIN_NAME}<img class="inline-icon" src="${SITE_ICON}" alt="" />`;
+          pill.classList.add('admin');
+          el('adminColorBar').classList.add('show');
+          el('creatorName').value = ADMIN_NAME;
+          el('creatorName').readOnly = true;
+          el('creatorName').style.color = '#eab308';
+          el('creatorName').style.fontWeight = '800';
+        } else {
+          pill.textContent = `👤 ${currentUser}（ログアウト）`;
+          pill.classList.remove('admin');
+          el('adminColorBar').classList.remove('show');
+          el('creatorName').readOnly = false;
+          el('creatorName').style.color = '#0f172a';
+          el('creatorName').style.fontWeight = '400';
+          if (!el('creatorName').value.trim()) el('creatorName').value = currentUser;
+        }
+        el('authOverlay').classList.remove('show');
+      } else {
+        pill.textContent = 'ログイン / 登録';
+        pill.classList.remove('admin');
+        el('adminColorBar').classList.remove('show');
+        el('authOverlay').classList.add('show');
+      }
+      applyAdminTitlePreview();
+    }
+
+    el('titleColorPicker').oninput = applyAdminTitlePreview;
+    document.querySelectorAll('.swatch[data-color]').forEach(btn => {
+      btn.onclick = () => { el('titleColorPicker').value = btn.dataset.color; applyAdminTitlePreview(); };
+    });
 
     el('userPill').onclick = () => {
       if (currentUser) {
@@ -437,17 +455,18 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 900;
+          const maxW = 800;
           const scale = Math.min(1, maxW / img.width);
           const canvas = document.createElement('canvas');
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          selectedImageData = canvas.toDataURL('image/jpeg', 0.78);
+          selectedImageData = canvas.toDataURL('image/jpeg', 0.72);
           el('imgPreview').src = selectedImageData;
           el('imgPreview').style.display = 'block';
           el('clearImgBtn').style.display = 'inline-flex';
         };
+        img.onerror = () => toast('画像の読み込みに失敗しました');
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
@@ -461,8 +480,7 @@
     };
 
     function pollPageUrl(pollId) {
-      const base = `${location.origin}${location.pathname}`;
-      return `${base}?poll=${encodeURIComponent(pollId)}`;
+      return `${location.origin}${location.pathname}?poll=${encodeURIComponent(pollId)}`;
     }
 
     function escapeHtml(s) {
@@ -470,12 +488,8 @@
     }
 
     async function copyText(text, msg = 'リンクをコピーしました') {
-      try {
-        await navigator.clipboard.writeText(text);
-        toast(msg);
-      } catch {
-        prompt('このリンクをコピーしてね', text);
-      }
+      try { await navigator.clipboard.writeText(text); toast(msg); }
+      catch { prompt('このリンクをコピーしてね', text); }
     }
 
     async function sendToRenDice(title, link) {
@@ -485,9 +499,7 @@
     }
 
     function renumberOptions() {
-      el('optInputs').querySelectorAll('.opt-inp').forEach((inp, i) => {
-        inp.placeholder = `選択肢 ${i + 1}`;
-      });
+      el('optInputs').querySelectorAll('.opt-inp').forEach((inp, i) => inp.placeholder = `選択肢 ${i + 1}`);
     }
 
     el('addOptBtn').onclick = () => {
@@ -515,23 +527,27 @@
         el('authOverlay').classList.add('show');
         return toast('先にアカウント登録・ログインしてね');
       }
-      const creator = el('creatorName').value.trim() || currentUser || '匿名';
+      const creator = isAdmin() ? ADMIN_NAME : (el('creatorName').value.trim() || currentUser || '匿名');
       const title = el('pollTitle').value.trim();
       const options = [...document.querySelectorAll('.opt-inp')].map(i => i.value.trim()).filter(Boolean);
+      const expVal = el('pollExpires').value;
       if (!title) return toast('お題を入れてね');
       if (options.length < 2) return toast('選択肢は2つ以上入れてね');
 
       const id = String(Date.now());
       const payload = { id, title, options, creator };
       if (selectedImageData) payload.image_data = selectedImageData;
+      if (expVal) payload.expires_at = new Date(expVal).toISOString();
+      if (isAdmin()) payload.title_color = el('titleColorPicker').value;
 
       const { error } = await sb.from('renposuto_polls').insert(payload);
       if (error) {
         console.error(error);
-        return toast(`エラー: ${error.message}`);
+        return toast(`作成エラー: ${error.message}`);
       }
 
       el('pollTitle').value = '';
+      el('pollExpires').value = '';
       selectedImageData = '';
       el('pollImage').value = '';
       el('imgPreview').style.display = 'none';
@@ -579,11 +595,26 @@
         const myChoice = votedMap[p.id];
         const opts = Array.isArray(p.options) ? p.options : [];
         const isFocused = focusPollId && p.id === focusPollId;
+        const isOfficial = p.creator === ADMIN_NAME;
+        const isExpired = p.expires_at ? new Date(p.expires_at).getTime() <= Date.now() : false;
+        const isClosed = Boolean(p.is_locked || isExpired);
+        const canManage = isAdmin() || (currentUser && p.creator === currentUser);
+
         const badges = [
+          isOfficial ? '<span class="admin-badge">👑 公式</span>' : '',
           isFocused ? '<span class="badge focus">🔗 専用ページ</span>' : '',
           p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
-          p.is_locked ? '<span class="badge lock">🔒 締切</span>' : ''
+          p.is_locked ? '<span class="badge lock">🔒 締切</span>' : (isExpired ? '<span class="badge lock">⏰ 期限切れ</span>' : ''),
+          p.expires_at && !isExpired ? `<span class="badge due">⏰ 〜${formatDateTime(p.expires_at)}</span>` : ''
         ].join(' ');
+
+        const safeColor = isOfficial && /^#[0-9a-fA-F]{6}$/.test(p.title_color || '') ? p.title_color : '#eab308';
+        const titleHtml = isOfficial
+          ? `<span style="color:${safeColor};font-weight:900;text-shadow:0 1px 2px rgba(15,23,42,.3)">${escapeHtml(p.title)}</span>`
+          : `<span>${escapeHtml(p.title)}</span>`;
+        const creatorHtml = isOfficial
+          ? `<span class="admin-name">${escapeHtml(p.creator)}<img class="inline-icon" src="${SITE_ICON}" alt="" /></span>`
+          : escapeHtml(p.creator || '匿名');
         const imgHtml = p.image_data
           ? `<img class="poll-img" src="${p.image_data}" alt="${escapeHtml(p.title)}" />`
           : '';
@@ -591,22 +622,32 @@
           const cnt = pv.filter(v => v.option_index === idx).length;
           const pct = total ? Math.round((cnt / total) * 100) : 0;
           const isMine = myChoice === idx;
-          const disabled = p.is_locked || myChoice !== undefined;
+          const disabled = isClosed || myChoice !== undefined;
           return `<button class="opt ${isMine ? 'voted' : ''}" data-poll="${p.id}" data-idx="${idx}" ${disabled ? 'disabled' : ''}>
             <span class="bar" style="width:${pct}%"></span>
             <span class="opt-text">${escapeHtml(label)}${isMine ? ' ✓' : ''}</span>
             <span class="opt-stat">${cnt}票 (${pct}%)</span>
           </button>`;
         }).join('');
+
+        const manageHtml = canManage ? `
+          <div class="row" style="border-top:1px dashed rgba(148,163,184,.45);padding-top:10px;margin-top:4px">
+            <input class="inp" type="datetime-local" data-due-input="${p.id}" value="${toLocalInputValue(p.expires_at)}" style="width:auto;padding:6px 10px;font-size:12px" />
+            <button class="btn warn" data-save-due="${p.id}" type="button">期限保存</button>
+            <button class="btn" data-toggle-lock="${p.id}" data-locked="${p.is_locked ? '1' : '0'}" type="button">${p.is_locked ? '🔓 再開' : '🔒 締切'}</button>
+            ${isAdmin() ? `<button class="btn" data-toggle-pin="${p.id}" data-pinned="${p.is_pinned ? '1' : '0'}" type="button">${p.is_pinned ? '固定解除' : '📌 固定'}</button>` : ''}
+            <button class="btn danger" data-del-poll="${p.id}" type="button">削除</button>
+          </div>` : '';
+
         const link = pollPageUrl(p.id);
         const lineHref = lineShareHref(p.title, link);
-        return `<section class="card ${p.is_pinned ? 'pinned' : ''} ${isFocused ? 'focused' : ''}">
-          <div class="h"><span>${escapeHtml(p.title)}</span><span>${badges}</span></div>
+        return `<section class="card ${p.is_pinned || isOfficial ? 'pinned' : ''} ${isFocused ? 'focused' : ''}">
+          <div class="h">${titleHtml}<span>${badges}</span></div>
           ${imgHtml}
           <div style="display:flex;flex-direction:column;gap:8px">${optHtml}</div>
           <div class="url-box">${escapeHtml(link)}</div>
           <div class="meta">
-            <span>合計 ${total} 票 ・ 作成: ${escapeHtml(p.creator || '匿名')}</span>
+            <span>合計 ${total} 票 ・ 作成: ${creatorHtml}</span>
             <span class="row">
               ${isFocused ? '' : `<a class="btn open" href="${escapeHtml(link)}" target="_blank" rel="noopener">別タブで開く</a>`}
               <button class="btn copy" data-copy-title="${escapeHtml(p.title)}" data-copy-link="${escapeHtml(link)}" type="button">リンクコピー</button>
@@ -614,6 +655,7 @@
               <button class="btn dice" data-dice-title="${escapeHtml(p.title)}" data-dice-link="${escapeHtml(link)}" type="button">🎲 renダイスで送る</button>
             </span>
           </div>
+          ${manageHtml}
         </section>`;
       }).join('');
 
@@ -624,15 +666,60 @@
           const votedMap = loadVoted();
           if (votedMap[pollId] !== undefined) return;
           const { error } = await sb.from('renposuto_votes').insert({
-            poll_id: pollId,
-            option_index: idx,
-            voter_name: currentUser || '匿名',
+            poll_id: pollId, option_index: idx,
+            voter_name: isAdmin() ? ADMIN_NAME : (currentUser || '匿名'),
             device_id: deviceId
           });
           if (error) return toast(`投票エラー: ${error.message}`);
           votedMap[pollId] = idx;
           saveVoted(votedMap);
           toast('投票しました');
+          await fetchAll();
+        };
+      });
+
+      list.querySelectorAll('[data-save-due]').forEach(btn => {
+        btn.onclick = async () => {
+          const pollId = btn.dataset.saveDue;
+          const val = list.querySelector(`[data-due-input="${pollId}"]`)?.value || '';
+          const expires_at = val ? new Date(val).toISOString() : null;
+          const { error } = await sb.from('renposuto_polls').update({ expires_at }).eq('id', pollId);
+          if (error) return toast(`期限更新エラー: ${error.message}`);
+          toast(val ? '期限を更新しました' : '期限を解除しました');
+          await fetchAll();
+        };
+      });
+
+      list.querySelectorAll('[data-toggle-lock]').forEach(btn => {
+        btn.onclick = async () => {
+          const pollId = btn.dataset.toggleLock;
+          const next = btn.dataset.locked !== '1';
+          const { error } = await sb.from('renposuto_polls').update({ is_locked: next }).eq('id', pollId);
+          if (error) return toast(`エラー: ${error.message}`);
+          toast(next ? '締切にしました' : '再開しました');
+          await fetchAll();
+        };
+      });
+
+      list.querySelectorAll('[data-toggle-pin]').forEach(btn => {
+        btn.onclick = async () => {
+          const pollId = btn.dataset.togglePin;
+          const next = btn.dataset.pinned !== '1';
+          const { error } = await sb.from('renposuto_polls').update({ is_pinned: next }).eq('id', pollId);
+          if (error) return toast(`エラー: ${error.message}`);
+          toast(next ? '固定しました' : '固定を外しました');
+          await fetchAll();
+        };
+      });
+
+      list.querySelectorAll('[data-del-poll]').forEach(btn => {
+        btn.onclick = async () => {
+          if (!confirm('この投票を削除する？')) return;
+          const pollId = btn.dataset.delPoll;
+          await sb.from('renposuto_votes').delete().eq('poll_id', pollId);
+          const { error } = await sb.from('renposuto_polls').delete().eq('id', pollId);
+          if (error) return toast(`削除エラー: ${error.message}`);
+          toast('削除しました');
           await fetchAll();
         };
       });
