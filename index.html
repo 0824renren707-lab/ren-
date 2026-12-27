@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>renposuto</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:#090d14;color:#e6edf3}
+    header{position:sticky;top:0;z-index:20;background:#111827;border-bottom:1px solid rgba(148,163,184,.2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .brand{font-size:21px;font-weight:900;color:#22c55e;letter-spacing:.04em}
+    .pill{font-size:12px;font-weight:700;color:#cbd5e1;background:#1e293b;padding:5px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.2)}
+    main{max-width:720px;margin:0 auto;padding:16px 14px 60px;display:flex;flex-direction:column;gap:16px}
+    .card{background:#111827;border:1px solid rgba(148,163,184,.22);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+    .card.pinned{border-color:rgba(245,158,11,.65);background:#171c26}
+    .h{font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#1e293b;color:#94a3b8}
+    .badge.pin{background:rgba(245,158,11,.2);color:#fbbf24}
+    .badge.lock{background:rgba(239,68,68,.2);color:#f87171}
+    .inp,textarea{width:100%;border:1px solid rgba(148,163,184,.28);background:#0f172a;color:#f8fafc;border-radius:10px;padding:10px 12px;font-size:14px}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{border:1px solid rgba(148,163,184,.28);background:#1e293b;color:#f8fafc;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer;transition:.12s}
+    .btn:hover{background:#334155}
+    .btn.primary{background:#22c55e;color:#06210f;border-color:transparent}
+    .btn.line{background:#06c755;color:#fff;border-color:transparent}
+    .btn.copy{background:#38bdf8;color:#082032;border-color:transparent}
+    .opt{position:relative;width:100%;text-align:left;border:1px solid rgba(148,163,184,.25);background:#0f172a;color:#f8fafc;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .opt:hover:not(:disabled){border-color:#22c55e}
+    .opt:disabled{cursor:default;opacity:.92}
+    .opt.voted{border-color:#22c55e;box-shadow:0 0 0 1px rgba(34,197,94,.4) inset}
+    .bar{position:absolute;inset:0 auto 0 0;background:rgba(34,197,94,.22);z-index:0;transition:width .25s ease}
+    .opt-text,.opt-stat{position:relative;z-index:1}
+    .opt-stat{font-size:12px;color:#cbd5e1;white-space:nowrap}
+    .meta{font-size:12px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#22c55e;color:#06210f;font-weight:900;font-size:13px;padding:9px 16px;border-radius:999px;z-index:99;display:none}
+    .toast.show{display:block}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">renposuto</div>
+    <div class="row">
+      <div class="pill" id="syncPill">リアルタイム同期: 接続中</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="h">新しく投票をつくる（誰でもOK）</div>
+      <input id="pollTitle" class="inp" maxlength="80" placeholder="質問・お題（例: 今日の放課後なにする？）" />
+      <div id="optInputs" style="display:flex;flex-direction:column;gap:8px">
+        <input class="inp opt-inp" maxlength="40" placeholder="選択肢 1" />
+        <input class="inp opt-inp" maxlength="40" placeholder="選択肢 2" />
+      </div>
+      <div class="row">
+        <button class="btn" id="addOptBtn" type="button">＋ 選択肢をふやす</button>
+        <button class="btn primary" id="createPollBtn" type="button">公開する</button>
+      </div>
+      <div class="meta">※作ったお題はLINEやリンクでみんなに共有できるよ</div>
+    </section>
+
+    <div id="pollList" style="display:flex;flex-direction:column;gap:14px"></div>
+  </main>
+
+  <div id="toast" class="toast">コピーしたよ！</div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://akhkfrsxjnjhquvssylb.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_n3PZW3oH6eGwu5vVRiGk8g_cgxnF7Al';
+    const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const DEVICE_KEY = 'renposuto_device_id';
+    let deviceId = localStorage.getItem(DEVICE_KEY);
+    if (!deviceId) {
+      deviceId = 'dev-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36);
+      localStorage.setItem(DEVICE_KEY, deviceId);
+    }
+
+    const VOTED_KEY = 'renposuto_voted_v1';
+    const loadVoted = () => { try { return JSON.parse(localStorage.getItem(VOTED_KEY) || '{}'); } catch { return {}; } };
+    const saveVoted = (obj) => localStorage.setItem(VOTED_KEY, JSON.stringify(obj));
+
+    let polls = [];
+    let votes = [];
+    const qs = new URLSearchParams(location.search);
+    const focusPollId = qs.get('poll') || '';
+
+    const el = (id) => document.getElementById(id);
+    const toast = (msg) => {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    };
+
+    el('addOptBtn').onclick = () => {
+      const wrap = el('optInputs');
+      const count = wrap.querySelectorAll('.opt-inp').length;
+      if (count >= 6) return;
+      const inp = document.createElement('input');
+      inp.className = 'inp opt-inp';
+      inp.maxLength = 40;
+      inp.placeholder = `選択肢 ${count + 1}`;
+      wrap.appendChild(inp);
+    };
+
+    el('createPollBtn').onclick = async () => {
+      const title = el('pollTitle').value.trim();
+      const options = [...document.querySelectorAll('.opt-inp')].map(i => i.value.trim()).filter(Boolean);
+      if (!title) return toast('お題を入れてね');
+      if (options.length < 2) return toast('選択肢は2つ以上入れてね');
+      const id = String(Date.now());
+      const { error } = await sb.from('renposuto_polls').insert({ id, title, options, creator: 'みんな' });
+      if (error) return toast('作成に失敗したよ');
+      el('pollTitle').value = '';
+      document.querySelectorAll('.opt-inp').forEach((i, idx) => {
+        if (idx < 2) i.value = ''; else i.remove();
+      });
+      toast('公開したよ！');
+      await fetchAll();
+    };
+
+    function shareUrl(pollId) {
+      return `${location.origin}${location.pathname}?poll=${encodeURIComponent(pollId)}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function render() {
+      const list = el('pollList');
+      const votedMap = loadVoted();
+      let ordered = [...polls];
+      if (focusPollId) {
+        const hit = ordered.find(p => p.id === focusPollId);
+        if (hit) ordered = [hit, ...ordered.filter(p => p.id !== focusPollId)];
+      }
+      if (!ordered.length) {
+        list.innerHTML = '<div class="card"><div class="meta">まだ投票がないよ。上のフォームから最初の1個を作ってみよう！</div></div>';
+        return;
+      }
+      list.innerHTML = ordered.map(p => {
+        const pv = votes.filter(v => v.poll_id === p.id);
+        const total = pv.length;
+        const myChoice = votedMap[p.id];
+        const opts = Array.isArray(p.options) ? p.options : [];
+        const badges = [
+          p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
+          p.is_locked ? '<span class="badge lock">🔒 締切</span>' : ''
+        ].join(' ');
+        const optHtml = opts.map((label, idx) => {
+          const cnt = pv.filter(v => v.option_index === idx).length;
+          const pct = total ? Math.round((cnt / total) * 100) : 0;
+          const isMine = myChoice === idx;
+          const disabled = p.is_locked || myChoice !== undefined;
+          return `<button class="opt ${isMine ? 'voted' : ''}" data-poll="${p.id}" data-idx="${idx}" ${disabled ? 'disabled' : ''}>
+            <span class="bar" style="width:${pct}%"></span>
+            <span class="opt-text">${escapeHtml(label)}${isMine ? ' ✓' : ''}</span>
+            <span class="opt-stat">${cnt}票 (${pct}%)</span>
+          </button>`;
+        }).join('');
+        const link = shareUrl(p.id);
+        const lineHref = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(link)}`;
+        return `<section class="card ${p.is_pinned ? 'pinned' : ''}">
+          <div class="h"><span>${escapeHtml(p.title)}</span><span>${badges}</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">${optHtml}</div>
+          <div class="meta">
+            <span>合計 ${total} 票 ・ 作成: ${escapeHtml(p.creator || '匿名')}</span>
+            <span class="row">
+              <button class="btn copy" data-copy="${escapeHtml(link)}" type="button">リンクコピー</button>
+              <a class="btn line" href="${lineHref}" target="_blank" rel="noopener" style="text-decoration:none">LINEで送る</a>
+            </span>
+          </div>
+        </section>`;
+      }).join('');
+
+      list.querySelectorAll('.opt[data-poll]').forEach(btn => {
+        btn.onclick = async () => {
+          const pollId = btn.dataset.poll;
+          const idx = Number(btn.dataset.idx);
+          const votedMap = loadVoted();
+          if (votedMap[pollId] !== undefined) return;
+          const { error } = await sb.from('renposuto_votes').insert({
+            poll_id: pollId,
+            option_index: idx,
+            voter_name: '匿名',
+            device_id: deviceId
+          });
+          if (error) return toast('投票に失敗したよ');
+          votedMap[pollId] = idx;
+          saveVoted(votedMap);
+          toast('投票したよ！');
+          await fetchAll();
+        };
+      });
+
+      list.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.onclick = async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.copy); toast('リンクをコピーしたよ！'); }
+          catch { toast('コピーできなかったよ'); }
+        };
+      });
+    }
+
+    async function fetchAll() {
+      const [pRes, vRes] = await Promise.all([
+        sb.from('renposuto_polls').select('*').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }),
+        sb.from('renposuto_votes').select('*')
+      ]);
+      if (pRes.data) polls = pRes.data;
+      if (vRes.data) votes = vRes.data;
+      render();
+    }
+
+    async function init() {
+      await fetchAll();
+      el('syncPill').textContent = 'リアルタイム同期: ON';
+      sb.channel('renposuto-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_polls' }, fetchAll)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_votes' }, fetchAll)
+        .subscribe();
+    }
+
+    init();
+  </script>
+</body>
+</html>
