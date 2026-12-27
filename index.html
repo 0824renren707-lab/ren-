@@ -6,42 +6,154 @@
   <title>renposuto</title>
   <style>
     *{box-sizing:border-box}
-    html,body{margin:0;min-height:100%;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:#090d14;color:#e6edf3}
-    header{position:sticky;top:0;z-index:20;background:#111827;border-bottom:1px solid rgba(148,163,184,.2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-    .brand{font-size:21px;font-weight:900;color:#22c55e;letter-spacing:.04em;text-decoration:none}
+    html,body{
+      margin:0;min-height:100%;
+      font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Segoe UI",system-ui,sans-serif;
+      color:#1e293b;
+      background:#0f172a;
+    }
+    /* タワマン夜景の固定背景 */
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      z-index:-2;
+      background:
+        linear-gradient(180deg, rgba(15,23,42,.22) 0%, rgba(15,23,42,.42) 100%),
+        url('./bg.jpg') center/cover no-repeat fixed,
+        radial-gradient(circle at 20% 20%, #1e3a5f, #0f172a 70%);
+    }
+    header{
+      position:sticky;top:0;z-index:20;
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(255,255,255,.6);
+      padding:13px 18px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      box-shadow:0 4px 20px rgba(15,23,42,.08);
+    }
+    .brand{
+      font-size:21px;font-weight:800;color:#0f172a;
+      letter-spacing:.08em;text-decoration:none;
+    }
     .nav-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .pill{font-size:12px;font-weight:700;color:#cbd5e1;background:#1e293b;padding:6px 11px;border-radius:999px;border:1px solid rgba(148,163,184,.2);text-decoration:none}
-    .pill.link{background:#1d4ed8;color:#fff;border-color:transparent}
-    .pill.link:hover{background:#2563eb}
-    main{max-width:720px;margin:0 auto;padding:16px 14px 60px;display:flex;flex-direction:column;gap:16px}
-    .card{background:#111827;border:1px solid rgba(148,163,184,.22);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
-    .card.pinned{border-color:rgba(245,158,11,.65);background:#171c26}
-    .card.focused{border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.35),0 16px 40px rgba(0,0,0,.4)}
-    .h{font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-    .badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#1e293b;color:#94a3b8}
-    .badge.pin{background:rgba(245,158,11,.2);color:#fbbf24}
-    .badge.lock{background:rgba(239,68,68,.2);color:#f87171}
-    .badge.focus{background:rgba(34,197,94,.2);color:#4ade80}
-    .inp{width:100%;border:1px solid rgba(148,163,184,.28);background:#0f172a;color:#f8fafc;border-radius:10px;padding:10px 12px;font-size:14px}
+    .pill{
+      font-size:12px;font-weight:600;color:#334155;
+      background:rgba(255,255,255,.85);
+      padding:6px 12px;border-radius:999px;
+      border:1px solid rgba(148,163,184,.35);
+      text-decoration:none;
+    }
+    .pill.link{
+      background:#0f172a;color:#fff;border-color:transparent;
+    }
+    .pill.link:hover{background:#1e293b}
+    main{
+      max-width:720px;margin:0 auto;
+      padding:22px 14px 70px;
+      display:flex;flex-direction:column;gap:18px;
+    }
+    /* 白のすりガラスカード */
+    .card{
+      background:rgba(255,255,255,.88);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,.75);
+      border-radius:22px;
+      padding:22px;
+      display:flex;flex-direction:column;gap:13px;
+      box-shadow:0 18px 42px rgba(15,23,42,.22);
+    }
+    .card.pinned{
+      background:rgba(255,252,240,.92);
+      border-color:rgba(217,119,6,.45);
+    }
+    .card.focused{
+      border-color:#0ea5e9;
+      box-shadow:0 0 0 2px rgba(14,165,233,.35),0 18px 42px rgba(15,23,42,.28);
+    }
+    .h{
+      font-size:17px;font-weight:700;color:#0f172a;
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    }
+    .badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e2e8f0;color:#475569}
+    .badge.pin{background:#fef3c7;color:#b45309}
+    .badge.lock{background:#fee2e2;color:#b91c1c}
+    .badge.focus{background:#e0f2fe;color:#0369a1}
+    .inp{
+      width:100%;
+      border:1px solid rgba(148,163,184,.45);
+      background:rgba(255,255,255,.95);
+      color:#0f172a;
+      border-radius:12px;
+      padding:11px 13px;
+      font-size:14px;
+      outline:none;
+      transition:.15s;
+    }
+    .inp:focus{border-color:#0f172a;box-shadow:0 0 0 3px rgba(15,23,42,.08)}
     .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .btn{border:1px solid rgba(148,163,184,.28);background:#1e293b;color:#f8fafc;border-radius:11px;padding:9px 13px;font-size:13px;font-weight:800;cursor:pointer;transition:.12s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-    .btn:hover{background:#334155}
-    .btn.primary{background:#22c55e;color:#06210f;border-color:transparent}
+    .btn{
+      border:1px solid rgba(148,163,184,.45);
+      background:#ffffff;
+      color:#1e293b;
+      border-radius:12px;
+      padding:9px 14px;
+      font-size:13px;font-weight:700;
+      cursor:pointer;transition:.15s;
+      text-decoration:none;
+      display:inline-flex;align-items:center;justify-content:center;
+    }
+    .btn:hover{background:#f1f5f9}
+    .btn.primary{background:#0f172a;color:#fff;border-color:transparent}
+    .btn.primary:hover{background:#1e293b}
     .btn.line{background:#06c755;color:#fff;border-color:transparent}
-    .btn.dice{background:#6366f1;color:#fff;border-color:transparent}
-    .btn.copy{background:#38bdf8;color:#082032;border-color:transparent}
-    .created-box{background:#0f172a;border:1px solid rgba(34,197,94,.45);border-radius:12px;padding:12px;display:none;flex-direction:column;gap:8px}
+    .btn.dice{background:#4f46e5;color:#fff;border-color:transparent}
+    .btn.copy{background:#e0f2fe;color:#0369a1;border-color:rgba(3,105,161,.2)}
+    .created-box{
+      background:rgba(240,253,244,.95);
+      border:1px solid rgba(34,197,94,.45);
+      border-radius:14px;padding:13px;
+      display:none;flex-direction:column;gap:8px;
+    }
     .created-box.show{display:flex}
-    .url-box{font-size:12px;color:#93c5fd;background:#090d14;border:1px solid rgba(148,163,184,.2);border-radius:8px;padding:7px 9px;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-    .opt{position:relative;width:100%;text-align:left;border:1px solid rgba(148,163,184,.25);background:#0f172a;color:#f8fafc;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:10px}
-    .opt:hover:not(:disabled){border-color:#22c55e}
-    .opt:disabled{cursor:default;opacity:.92}
-    .opt.voted{border-color:#22c55e;box-shadow:0 0 0 1px rgba(34,197,94,.4) inset}
-    .bar{position:absolute;inset:0 auto 0 0;background:rgba(34,197,94,.22);z-index:0;transition:width .25s ease}
+    .url-box{
+      font-size:12px;color:#334155;
+      background:#f8fafc;
+      border:1px solid rgba(148,163,184,.35);
+      border-radius:9px;
+      padding:7px 10px;
+      word-break:break-all;
+      font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    }
+    .opt{
+      position:relative;width:100%;text-align:left;
+      border:1px solid rgba(148,163,184,.38);
+      background:#ffffff;
+      color:#0f172a;
+      border-radius:13px;
+      padding:12px 15px;
+      font-size:14px;font-weight:600;
+      cursor:pointer;overflow:hidden;
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
+      transition:.15s;
+    }
+    .opt:hover:not(:disabled){border-color:#0f172a}
+    .opt:disabled{cursor:default}
+    .opt.voted{border-color:#0f172a;box-shadow:0 0 0 1px #0f172a inset}
+    .bar{position:absolute;inset:0 auto 0 0;background:rgba(15,23,42,.08);z-index:0;transition:width .3s ease}
+    .opt.voted .bar{background:rgba(14,165,233,.18)}
     .opt-text,.opt-stat{position:relative;z-index:1}
-    .opt-stat{font-size:12px;color:#cbd5e1;white-space:nowrap}
-    .meta{font-size:12px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-    .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#22c55e;color:#06210f;font-weight:900;font-size:13px;padding:9px 16px;border-radius:999px;z-index:99;display:none}
+    .opt-stat{font-size:12px;color:#475569;font-weight:700;white-space:nowrap}
+    .meta{font-size:12px;color:#64748b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .toast{
+      position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+      background:#0f172a;color:#fff;font-weight:700;font-size:13px;
+      padding:10px 18px;border-radius:999px;z-index:99;
+      display:none;box-shadow:0 10px 28px rgba(15,23,42,.35);
+      max-width:90vw;text-align:center;
+    }
     .toast.show{display:block}
   </style>
 </head>
@@ -50,24 +162,24 @@
     <a class="brand" href="./">renposuto</a>
     <div class="nav-links">
       <a class="pill link" href="https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01" target="_blank" rel="noopener">🎲 renダイストーク</a>
-      <div class="pill" id="syncPill">リアルタイム同期: 接続中</div>
+      <div class="pill" id="syncPill">同期: 接続中</div>
     </div>
   </header>
 
   <main>
     <section class="card" id="createCard">
-      <div class="h">新しく投票をつくる（誰でもOK）</div>
-      <input id="pollTitle" class="inp" maxlength="80" placeholder="質問・お題（例: 今日の放課後なにする？）" />
+      <div class="h">新しく投票をつくる</div>
+      <input id="pollTitle" class="inp" maxlength="80" placeholder="質問・お題（例: 今日の夜なにする？）" />
       <div id="optInputs" style="display:flex;flex-direction:column;gap:8px">
         <input class="inp opt-inp" maxlength="40" placeholder="選択肢 1" />
         <input class="inp opt-inp" maxlength="40" placeholder="選択肢 2" />
       </div>
       <div class="row">
-        <button class="btn" id="addOptBtn" type="button">＋ 選択肢をふやす</button>
+        <button class="btn" id="addOptBtn" type="button">＋ 選択肢を追加</button>
         <button class="btn primary" id="createPollBtn" type="button">公開する</button>
       </div>
       <div id="createdBox" class="created-box">
-        <div style="font-size:13px;font-weight:800;color:#4ade80">🎉 投票できた！この専用リンクをみんなに送ってね</div>
+        <div style="font-size:13px;font-weight:700;color:#15803d">公開できました。この専用リンクを共有できます</div>
         <div id="createdUrl" class="url-box"></div>
         <div class="row">
           <button class="btn copy" id="createdCopyBtn" type="button">リンクコピー</button>
@@ -85,7 +197,7 @@
     <div id="pollList" style="display:flex;flex-direction:column;gap:14px"></div>
   </main>
 
-  <div id="toast" class="toast">コピーしたよ！</div>
+  <div id="toast" class="toast">コピーしました</div>
 
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -116,7 +228,7 @@
       const t = el('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
+      setTimeout(() => t.classList.remove('show'), 2800);
     };
 
     function shareUrl(pollId) {
@@ -127,7 +239,7 @@
       return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    async function copyText(text, msg = 'リンクをコピーしたよ！') {
+    async function copyText(text, msg = 'リンクをコピーしました') {
       try {
         await navigator.clipboard.writeText(text);
         toast(msg);
@@ -138,7 +250,7 @@
 
     async function sendToRenDice(title, link) {
       const text = `📊【投票】${title}\n${link}`;
-      await copyText(text, 'コピーしたよ！renダイストークに貼って送ってね');
+      await copyText(text, 'コピーしました。renダイストークに貼って送ってね');
       window.open(DICE_TALK_URL, '_blank', 'noopener');
     }
 
@@ -160,7 +272,10 @@
       if (options.length < 2) return toast('選択肢は2つ以上入れてね');
       const id = String(Date.now());
       const { error } = await sb.from('renposuto_polls').insert({ id, title, options, creator: 'みんな' });
-      if (error) return toast('作成に失敗したよ');
+      if (error) {
+        console.error(error);
+        return toast(`エラー: ${error.message}`);
+      }
       el('pollTitle').value = '';
       document.querySelectorAll('.opt-inp').forEach((i, idx) => {
         if (idx < 2) i.value = ''; else i.remove();
@@ -171,7 +286,7 @@
       el('createdCopyBtn').onclick = () => copyText(link);
       el('createdDiceBtn').onclick = () => sendToRenDice(title, link);
       el('createdBox').classList.add('show');
-      toast('公開したよ！');
+      toast('公開しました');
       await fetchAll();
     };
 
@@ -187,7 +302,7 @@
         }
       }
       if (!ordered.length) {
-        list.innerHTML = '<div class="card"><div class="meta">まだ投票がないよ。上のフォームから最初の1個を作ってみよう！</div></div>';
+        list.innerHTML = '<div class="card"><div class="meta">まだ投票がありません。上のフォームから最初の1件を作成できます。</div></div>';
         return;
       }
       list.innerHTML = ordered.map(p => {
@@ -241,10 +356,10 @@
             voter_name: '匿名',
             device_id: deviceId
           });
-          if (error) return toast('投票に失敗したよ');
+          if (error) return toast(`投票エラー: ${error.message}`);
           votedMap[pollId] = idx;
           saveVoted(votedMap);
-          toast('投票したよ！');
+          toast('投票しました');
           await fetchAll();
         };
       });
@@ -270,7 +385,7 @@
 
     async function init() {
       await fetchAll();
-      el('syncPill').textContent = 'リアルタイム同期: ON';
+      el('syncPill').textContent = '同期: ON';
       sb.channel('renposuto-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_polls' }, fetchAll)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_votes' }, fetchAll)
