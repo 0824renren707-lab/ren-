@@ -8,22 +8,31 @@
     *{box-sizing:border-box}
     html,body{margin:0;min-height:100%;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:#090d14;color:#e6edf3}
     header{position:sticky;top:0;z-index:20;background:#111827;border-bottom:1px solid rgba(148,163,184,.2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-    .brand{font-size:21px;font-weight:900;color:#22c55e;letter-spacing:.04em}
-    .pill{font-size:12px;font-weight:700;color:#cbd5e1;background:#1e293b;padding:5px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.2)}
+    .brand{font-size:21px;font-weight:900;color:#22c55e;letter-spacing:.04em;text-decoration:none}
+    .nav-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .pill{font-size:12px;font-weight:700;color:#cbd5e1;background:#1e293b;padding:6px 11px;border-radius:999px;border:1px solid rgba(148,163,184,.2);text-decoration:none}
+    .pill.link{background:#1d4ed8;color:#fff;border-color:transparent}
+    .pill.link:hover{background:#2563eb}
     main{max-width:720px;margin:0 auto;padding:16px 14px 60px;display:flex;flex-direction:column;gap:16px}
     .card{background:#111827;border:1px solid rgba(148,163,184,.22);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
     .card.pinned{border-color:rgba(245,158,11,.65);background:#171c26}
+    .card.focused{border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.35),0 16px 40px rgba(0,0,0,.4)}
     .h{font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#1e293b;color:#94a3b8}
     .badge.pin{background:rgba(245,158,11,.2);color:#fbbf24}
     .badge.lock{background:rgba(239,68,68,.2);color:#f87171}
-    .inp,textarea{width:100%;border:1px solid rgba(148,163,184,.28);background:#0f172a;color:#f8fafc;border-radius:10px;padding:10px 12px;font-size:14px}
-    .row{display:flex;gap:8px;flex-wrap:wrap}
-    .btn{border:1px solid rgba(148,163,184,.28);background:#1e293b;color:#f8fafc;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer;transition:.12s}
+    .badge.focus{background:rgba(34,197,94,.2);color:#4ade80}
+    .inp{width:100%;border:1px solid rgba(148,163,184,.28);background:#0f172a;color:#f8fafc;border-radius:10px;padding:10px 12px;font-size:14px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .btn{border:1px solid rgba(148,163,184,.28);background:#1e293b;color:#f8fafc;border-radius:11px;padding:9px 13px;font-size:13px;font-weight:800;cursor:pointer;transition:.12s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
     .btn:hover{background:#334155}
     .btn.primary{background:#22c55e;color:#06210f;border-color:transparent}
     .btn.line{background:#06c755;color:#fff;border-color:transparent}
+    .btn.dice{background:#6366f1;color:#fff;border-color:transparent}
     .btn.copy{background:#38bdf8;color:#082032;border-color:transparent}
+    .created-box{background:#0f172a;border:1px solid rgba(34,197,94,.45);border-radius:12px;padding:12px;display:none;flex-direction:column;gap:8px}
+    .created-box.show{display:flex}
+    .url-box{font-size:12px;color:#93c5fd;background:#090d14;border:1px solid rgba(148,163,184,.2);border-radius:8px;padding:7px 9px;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
     .opt{position:relative;width:100%;text-align:left;border:1px solid rgba(148,163,184,.25);background:#0f172a;color:#f8fafc;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:10px}
     .opt:hover:not(:disabled){border-color:#22c55e}
     .opt:disabled{cursor:default;opacity:.92}
@@ -38,14 +47,15 @@
 </head>
 <body>
   <header>
-    <div class="brand">renposuto</div>
-    <div class="row">
+    <a class="brand" href="./">renposuto</a>
+    <div class="nav-links">
+      <a class="pill link" href="https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01" target="_blank" rel="noopener">🎲 renダイストーク</a>
       <div class="pill" id="syncPill">リアルタイム同期: 接続中</div>
     </div>
   </header>
 
   <main>
-    <section class="card">
+    <section class="card" id="createCard">
       <div class="h">新しく投票をつくる（誰でもOK）</div>
       <input id="pollTitle" class="inp" maxlength="80" placeholder="質問・お題（例: 今日の放課後なにする？）" />
       <div id="optInputs" style="display:flex;flex-direction:column;gap:8px">
@@ -56,8 +66,21 @@
         <button class="btn" id="addOptBtn" type="button">＋ 選択肢をふやす</button>
         <button class="btn primary" id="createPollBtn" type="button">公開する</button>
       </div>
-      <div class="meta">※作ったお題はLINEやリンクでみんなに共有できるよ</div>
+      <div id="createdBox" class="created-box">
+        <div style="font-size:13px;font-weight:800;color:#4ade80">🎉 投票できた！この専用リンクをみんなに送ってね</div>
+        <div id="createdUrl" class="url-box"></div>
+        <div class="row">
+          <button class="btn copy" id="createdCopyBtn" type="button">リンクコピー</button>
+          <a class="btn line" id="createdLineBtn" target="_blank" rel="noopener">LINEで送る</a>
+          <button class="btn dice" id="createdDiceBtn" type="button">🎲 renダイスで送る</button>
+        </div>
+      </div>
     </section>
+
+    <div id="focusBanner" class="row" style="display:none;justify-content:space-between">
+      <span class="badge focus">🔗 共有された投票を表示中</span>
+      <a class="btn" href="./">すべての投票を見る</a>
+    </div>
 
     <div id="pollList" style="display:flex;flex-direction:column;gap:14px"></div>
   </main>
@@ -69,6 +92,7 @@
 
     const SUPABASE_URL = 'https://akhkfrsxjnjhquvssylb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_n3PZW3oH6eGwu5vVRiGk8g_cgxnF7Al';
+    const DICE_TALK_URL = 'https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01';
     const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const DEVICE_KEY = 'renposuto_device_id';
@@ -92,8 +116,31 @@
       const t = el('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1800);
+      setTimeout(() => t.classList.remove('show'), 2200);
     };
+
+    function shareUrl(pollId) {
+      return `${location.origin}${location.pathname}?poll=${encodeURIComponent(pollId)}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function copyText(text, msg = 'リンクをコピーしたよ！') {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(msg);
+      } catch {
+        prompt('このリンクをコピーしてね', text);
+      }
+    }
+
+    async function sendToRenDice(title, link) {
+      const text = `📊【投票】${title}\n${link}`;
+      await copyText(text, 'コピーしたよ！renダイストークに貼って送ってね');
+      window.open(DICE_TALK_URL, '_blank', 'noopener');
+    }
 
     el('addOptBtn').onclick = () => {
       const wrap = el('optInputs');
@@ -118,17 +165,15 @@
       document.querySelectorAll('.opt-inp').forEach((i, idx) => {
         if (idx < 2) i.value = ''; else i.remove();
       });
+      const link = shareUrl(id);
+      el('createdUrl').textContent = link;
+      el('createdLineBtn').href = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(link)}`;
+      el('createdCopyBtn').onclick = () => copyText(link);
+      el('createdDiceBtn').onclick = () => sendToRenDice(title, link);
+      el('createdBox').classList.add('show');
       toast('公開したよ！');
       await fetchAll();
     };
-
-    function shareUrl(pollId) {
-      return `${location.origin}${location.pathname}?poll=${encodeURIComponent(pollId)}`;
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
 
     function render() {
       const list = el('pollList');
@@ -136,7 +181,10 @@
       let ordered = [...polls];
       if (focusPollId) {
         const hit = ordered.find(p => p.id === focusPollId);
-        if (hit) ordered = [hit, ...ordered.filter(p => p.id !== focusPollId)];
+        if (hit) {
+          el('focusBanner').style.display = 'flex';
+          ordered = [hit, ...ordered.filter(p => p.id !== focusPollId)];
+        }
       }
       if (!ordered.length) {
         list.innerHTML = '<div class="card"><div class="meta">まだ投票がないよ。上のフォームから最初の1個を作ってみよう！</div></div>';
@@ -147,7 +195,9 @@
         const total = pv.length;
         const myChoice = votedMap[p.id];
         const opts = Array.isArray(p.options) ? p.options : [];
+        const isFocused = focusPollId && p.id === focusPollId;
         const badges = [
+          isFocused ? '<span class="badge focus">🔗 共有</span>' : '',
           p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
           p.is_locked ? '<span class="badge lock">🔒 締切</span>' : ''
         ].join(' ');
@@ -164,14 +214,16 @@
         }).join('');
         const link = shareUrl(p.id);
         const lineHref = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(link)}`;
-        return `<section class="card ${p.is_pinned ? 'pinned' : ''}">
+        return `<section class="card ${p.is_pinned ? 'pinned' : ''} ${isFocused ? 'focused' : ''}">
           <div class="h"><span>${escapeHtml(p.title)}</span><span>${badges}</span></div>
           <div style="display:flex;flex-direction:column;gap:8px">${optHtml}</div>
+          <div class="url-box">${escapeHtml(link)}</div>
           <div class="meta">
             <span>合計 ${total} 票 ・ 作成: ${escapeHtml(p.creator || '匿名')}</span>
             <span class="row">
               <button class="btn copy" data-copy="${escapeHtml(link)}" type="button">リンクコピー</button>
-              <a class="btn line" href="${lineHref}" target="_blank" rel="noopener" style="text-decoration:none">LINEで送る</a>
+              <a class="btn line" href="${lineHref}" target="_blank" rel="noopener">LINEで送る</a>
+              <button class="btn dice" data-dice-title="${escapeHtml(p.title)}" data-dice-link="${escapeHtml(link)}" type="button">🎲 renダイスで送る</button>
             </span>
           </div>
         </section>`;
@@ -198,10 +250,11 @@
       });
 
       list.querySelectorAll('[data-copy]').forEach(btn => {
-        btn.onclick = async () => {
-          try { await navigator.clipboard.writeText(btn.dataset.copy); toast('リンクをコピーしたよ！'); }
-          catch { toast('コピーできなかったよ'); }
-        };
+        btn.onclick = () => copyText(btn.dataset.copy);
+      });
+
+      list.querySelectorAll('[data-dice-link]').forEach(btn => {
+        btn.onclick = () => sendToRenDice(btn.dataset.diceTitle, btn.dataset.diceLink);
       });
     }
 
