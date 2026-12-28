@@ -1,8 +1,8 @@
 {
-  "notify_id": "notify-20261228-201757",
+  "notify_id": "notify-20261228-201930",
   "notify": true,
-  "countdown": 10,
-  "message": "イベントまで10秒カウントダウン",
+  "countdown": 60,
+  "message": "テスト通知（60秒）",
   "button_text": "",
   "button_url": ""
 }
