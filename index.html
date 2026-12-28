@@ -1403,8 +1403,9 @@
 </style>
 
 
+
 <script>
-/* REN_SEED_SCHOOL_POLL_V3 */
+/* REN_SEED_SCHOOL_POLL_V4 */
 (async () => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let client = null;
@@ -1416,48 +1417,50 @@
   if (!client) return;
 
   const title = "学校すき？";
-  const { data: rows } = await client
+  const { data: rows, error: selErr } = await client
     .from("renposuto_polls")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(20);
+    .select("id,title")
+    .eq("title", title)
+    .limit(1);
 
-  if (!rows) return;
-  if (rows.some((r) => r && (r.title === title || r.question === title))) return;
+  if (selErr) {
+    console.error("[REN_SEED_V4] select error:", selErr);
+    return;
+  }
+  if (rows && rows.length > 0) return;
 
-  // 既存の投票（たけのこ・きのこ や 俺の好きなokasi）のカラム構造をそのままコピーして合わせる
-  const baseRow = rows.find((r) => r && r.is_pinned) || rows[0];
-  let payload;
-  if (baseRow) {
-    payload = { ...baseRow };
-    delete payload.id;
-    delete payload.created_at;
-    delete payload.updated_at;
-    if ("title" in payload) payload.title = title;
-    if ("question" in payload) payload.question = title;
-    if ("options" in payload) payload.options = ["すき", "まあまあ", "きらい"];
-    if ("choices" in payload) payload.choices = ["すき", "まあまあ", "きらい"];
-    if ("votes" in payload) payload.votes = Array.isArray(payload.votes) ? [0, 0, 0] : {};
-    if ("counts" in payload) payload.counts = [0, 0, 0];
-    if ("creator" in payload) payload.creator = "ren";
-    if ("author" in payload) payload.author = "ren";
-    if ("is_admin" in payload) payload.is_admin = true;
-    if ("is_pinned" in payload) payload.is_pinned = true;
-    if ("is_locked" in payload) payload.is_locked = false;
-    if ("expires_at" in payload) payload.expires_at = null;
-  } else {
-    payload = {
+  const candidates = [
+    {
       title,
       options: ["すき", "まあまあ", "きらい"],
+      creator: "ren",
+      is_pinned: true,
+      is_locked: false,
+      expires_at: null,
+      title_color: "#facc15"
+    },
+    {
+      title,
+      options: ["すき", "まあまあ", "きらい"],
+      creator: "ren",
       is_pinned: true,
       is_locked: false,
       expires_at: null
-    };
-  }
+    },
+    {
+      title,
+      options: ["すき", "まあまあ", "きらい"]
+    }
+  ];
 
-  const { error } = await client.from("renposuto_polls").insert([payload]);
-  if (error) { console.error("[REN_SEED_V3] insert error:", error, "payload:", payload); } else { console.log("[REN_SEED_V3] inserted OK"); } if (!error && typeof fetchAll === "function") {
-    await fetchAll();
+  for (const payload of candidates) {
+    const { error } = await client.from("renposuto_polls").insert([payload]);
+    if (!error) {
+      console.log("[REN_SEED_V4] inserted OK:", payload);
+      if (typeof fetchAll === "function") await fetchAll();
+      return;
+    }
+    console.error("[REN_SEED_V4] insert failed:", error, "payload:", payload);
   }
 })();
 </script>
