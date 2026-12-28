@@ -369,7 +369,8 @@
     const SITE_ICON = './Gemini_Generated_Image_45b3c259cc645fce.jpeg';
     const BUILD_META_URL = './build.json';
     const CHECK_INTERVAL_MS = 10000;
-    const COUNTDOWN_SECONDS = 30;
+    const DEFAULT_COUNTDOWN_SECONDS = 30;
+    const DEFAULT_UPDATE_MESSAGE = 'アップデート検知：30秒後更新されます';
     const AUTO_HIDE_MS = 30 * 60 * 1000;
 
     const QUIZ_EVENT_END = new Date('2027-01-28T23:59:59+09:00').getTime();
@@ -412,7 +413,7 @@
     let currentBuildVersion = qs.get('v') || '';
     let pendingBuildVersion = '';
     let countdownTimer = null;
-    let remainingSec = COUNTDOWN_SECONDS;
+    let remainingSec = DEFAULT_COUNTDOWN_SECONDS;
 
     const el = (id) => document.getElementById(id);
     const isAdmin = () => currentUser === ADMIN_NAME;
@@ -1272,6 +1273,7 @@
       await fetchAll();
     };
 
+    // build.json 連動アップデート検知
     function ensureUpdateBanner() {
       if (el('deployBanner')) return;
       const bar = document.createElement('div');
@@ -1284,7 +1286,7 @@
         'box-shadow:0 12px 30px rgba(15,23,42,.4);max-width:94vw;'
       ].join('');
       bar.innerHTML = `
-        <span id="deployBannerText">🔄 コード更新を検知！あと30秒で最新に切り替わります</span>
+        <span id="deployBannerText">${DEFAULT_UPDATE_MESSAGE}</span>
         <button id="deployNowBtn" type="button" style="border:none;background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;padding:5px 12px;cursor:pointer;">今すぐ更新</button>
       `;
       document.body.appendChild(bar);
@@ -1305,17 +1307,21 @@
       location.replace(url.toString());
     }
 
-    function startDeployCountdown(nextVersion) {
+    function startDeployCountdown(nextVersion, customSec, customMsg) {
       if (pendingBuildVersion === nextVersion && countdownTimer) return;
       pendingBuildVersion = nextVersion;
-      remainingSec = COUNTDOWN_SECONDS;
+      remainingSec = Number.isFinite(customSec) && customSec > 0 ? Math.floor(customSec) : DEFAULT_COUNTDOWN_SECONDS;
+      const baseMsg = (typeof customMsg === 'string' && customMsg.trim())
+        ? customMsg.trim()
+        : DEFAULT_UPDATE_MESSAGE;
+
       ensureUpdateBanner();
       const bar = el('deployBanner');
       const txt = el('deployBannerText');
       bar.style.display = 'flex';
 
       const tick = () => {
-        txt.textContent = `🔄 コード更新を検知！あと${remainingSec}秒で最新に切り替わります`;
+        txt.textContent = `${baseMsg}（残り${remainingSec}秒）`;
         if (remainingSec <= 0) {
           applyBuildUpdate(nextVersion);
           return;
@@ -1342,7 +1348,7 @@
           return;
         }
         if (remoteVer !== currentBuildVersion && remoteVer !== appliedVer) {
-          startDeployCountdown(remoteVer);
+          startDeployCountdown(remoteVer, Number(meta?.countdown), meta?.message);
         }
       } catch {}
     }
