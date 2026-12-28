@@ -384,7 +384,7 @@
     const USER_KEY = 'renposuto_user_v1';
     const VOTED_KEY = 'renposuto_voted_v1';
     const SEEN_RESULTS_KEY = 'renposuto_seen_results_v1';
-    const APPLIED_VER_KEY = 'renposuto_applied_build_v1';
+    const SEEN_NOTIFY_KEY = 'renposuto_seen_notify_v1';
 
     let deviceId = localStorage.getItem(DEVICE_KEY);
     if (!deviceId) {
@@ -410,8 +410,7 @@
 
     const qs = new URLSearchParams(location.search);
     const focusPollId = qs.get('poll') || '';
-    let currentBuildVersion = qs.get('v') || '';
-    let pendingBuildVersion = '';
+    let pendingNotifyKey = '';
     let countdownTimer = null;
     let remainingSec = DEFAULT_COUNTDOWN_SECONDS;
 
@@ -1290,26 +1289,25 @@
         <button id="deployNowBtn" type="button" style="border:none;background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;padding:5px 12px;cursor:pointer;">今すぐ更新</button>
       `;
       document.body.appendChild(bar);
-      el('deployNowBtn').onclick = () => applyBuildUpdate(pendingBuildVersion);
+      el('deployNowBtn').onclick = () => applyBuildUpdate(pendingNotifyKey);
     }
 
-    function applyBuildUpdate(ver) {
+    function applyBuildUpdate(notifyKey) {
       if (countdownTimer) {
         clearInterval(countdownTimer);
         countdownTimer = null;
       }
-      if (ver) {
-        sessionStorage.setItem(APPLIED_VER_KEY, ver);
-        currentBuildVersion = ver;
+      if (notifyKey) {
+        localStorage.setItem(SEEN_NOTIFY_KEY, notifyKey);
       }
       const url = new URL(location.href);
       url.searchParams.delete('v');
       location.replace(url.toString());
     }
 
-    function startDeployCountdown(nextVersion, customSec, customMsg) {
-      if (pendingBuildVersion === nextVersion && countdownTimer) return;
-      pendingBuildVersion = nextVersion;
+    function startDeployCountdown(notifyKey, customSec, customMsg) {
+      if (pendingNotifyKey === notifyKey && countdownTimer) return;
+      pendingNotifyKey = notifyKey;
       remainingSec = Number.isFinite(customSec) && customSec > 0 ? Math.floor(customSec) : DEFAULT_COUNTDOWN_SECONDS;
       const baseMsg = (typeof customMsg === 'string' && customMsg.trim())
         ? customMsg.trim()
@@ -1323,7 +1321,7 @@
       const tick = () => {
         txt.textContent = `${baseMsg}（残り${remainingSec}秒）`;
         if (remainingSec <= 0) {
-          applyBuildUpdate(nextVersion);
+          applyBuildUpdate(notifyKey);
           return;
         }
         remainingSec -= 1;
@@ -1338,24 +1336,15 @@
         const res = await fetch(`${BUILD_META_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const meta = await res.json();
+        if (meta?.notify !== true) return;
+
         const remoteVer = String(meta?.version || '');
-        if (!remoteVer) return;
+        const notifyKey = String(meta?.notify_id || remoteVer || '');
+        if (!notifyKey) return;
 
-        // notify が true のときだけカウントダウンを出す
-        if (meta?.notify !== true) {
-          sessionStorage.setItem(APPLIED_VER_KEY, remoteVer);
-          currentBuildVersion = remoteVer;
-          return;
-        }
-
-        const appliedVer = sessionStorage.getItem(APPLIED_VER_KEY) || '';
-        if (!currentBuildVersion) {
-          currentBuildVersion = appliedVer || remoteVer;
-          if (!appliedVer) sessionStorage.setItem(APPLIED_VER_KEY, remoteVer);
-          return;
-        }
-        if (remoteVer !== currentBuildVersion && remoteVer !== appliedVer) {
-          startDeployCountdown(remoteVer, Number(meta?.countdown), meta?.message);
+        const seenNotify = localStorage.getItem(SEEN_NOTIFY_KEY) || '';
+        if (notifyKey !== seenNotify) {
+          startDeployCountdown(notifyKey, Number(meta?.countdown), meta?.message);
         }
       } catch {}
     }
