@@ -1393,16 +1393,147 @@
 
 
 
+
 <style>
 /* REN_ADMIN_YELLOW_V1 */
-[data-admin="1"], .admin-badge, .is-admin, .creator-admin {
-  color: #facc15 !important;
-  background: transparent !important;
-  -webkit-text-fill-color: #facc15 !important;
+#ren-school-pinned-card {
+  max-width: 680px;
+  margin: 18px auto 14px auto;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 2px solid #facc15;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+#ren-school-pinned-card .ren-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#ren-school-pinned-card .ren-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #facc15;
+}
+#ren-school-pinned-card .ren-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #facc15;
+  border: 1px solid #facc15;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+#ren-school-pinned-card .ren-opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin: 8px 0;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+#ren-school-pinned-card .ren-opt:hover {
+  background: rgba(51, 65, 85, 0.95);
+}
+#ren-school-pinned-card .ren-opt.voted {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.18);
+}
+#ren-school-pinned-card .ren-foot {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: #facc15;
+  display: flex;
+  justify-content: space-between;
 }
 </style>
+<script>
+/* REN_SCHOOL_PINNED_FINAL */
+(() => {
+  const KEY_VOTES = "ren_school_poll_votes_v1";
+  const KEY_MY = "ren_school_poll_my_v1";
+  const opts = ["すき", "まあまあ", "きらい"];
 
+  const loadVotes = () => {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY_VOTES) || "null");
+      if (Array.isArray(v) && v.length === 3) return v;
+    } catch (_) {}
+    return [0, 0, 0];
+  };
 
+  const render = () => {
+    if (document.getElementById("ren-school-pinned-card")) return;
+    const card = document.createElement("div");
+    card.id = "ren-school-pinned-card";
+
+    const votes = loadVotes();
+    const my = localStorage.getItem(KEY_MY);
+    const total = votes.reduce((a, b) => a + b, 0);
+
+    card.innerHTML = `
+      <div class="ren-head">
+        <div class="ren-title">📌 学校すき？</div>
+        <div class="ren-badge">管理者: ren / 固定</div>
+      </div>
+      <div class="ren-opts">
+        ${opts.map((label, i) => {
+          const pct = total ? Math.round((votes[i] / total) * 100) : 0;
+          const votedCls = my === String(i) ? "voted" : "";
+          const check = my === String(i) ? " ✓" : "";
+          return `<button type="button" class="ren-opt ${votedCls}" data-idx="${i}">
+            <span>${i + 1}. ${label}${check}</span>
+            <span>${votes[i]}票 (${pct}%)</span>
+          </button>`;
+        }).join("")}
+      </div>
+      <div class="ren-foot">
+        <span>期限なし</span>
+        <span>合計 ${total} 票</span>
+      </div>
+    `;
+
+    card.querySelectorAll(".ren-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-idx"));
+        const cur = loadVotes();
+        const prev = localStorage.getItem(KEY_MY);
+        if (prev !== null && prev !== String(idx)) {
+          const pIdx = Number(prev);
+          if (cur[pIdx] > 0) cur[pIdx]--;
+        }
+        if (prev !== String(idx)) {
+          cur[idx]++;
+          localStorage.setItem(KEY_MY, String(idx));
+          localStorage.setItem(KEY_VOTES, JSON.stringify(cur));
+        }
+        card.remove();
+        render();
+      });
+    });
+
+    const target = document.querySelector("main") || document.body;
+    target.insertBefore(card, target.firstChild);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", render);
+  } else {
+    render();
+  }
+})();
+</script>
 
 </body>
 </html>
