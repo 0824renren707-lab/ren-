@@ -124,7 +124,8 @@
       border-radius:12px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;
       transition:.15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
     }
-    .btn:hover{background:#f1f5f9}
+    .btn:hover:not(:disabled){background:#f1f5f9}
+    .btn:disabled{opacity:.45;cursor:default}
     .btn.primary{background:#0f172a;color:#fff;border-color:transparent}
     .btn.open{background:#0284c7;color:#fff;border-color:transparent}
     .btn.yes{background:#0ea5e9;color:#fff;border-color:transparent;font-size:14px;padding:10px 22px}
@@ -136,11 +137,6 @@
     .btn.danger{background:#fee2e2;color:#b91c1c;border-color:rgba(220,38,38,.3)}
     .img-preview{max-width:100%;max-height:260px;border-radius:14px;object-fit:cover;border:1px solid rgba(148,163,184,.35);display:none}
     .poll-img{width:100%;max-height:360px;object-fit:cover;border-radius:14px;border:1px solid rgba(148,163,184,.3)}
-    .created-box{
-      background:rgba(240,253,244,.95);border:1px solid rgba(34,197,94,.45);
-      border-radius:14px;padding:13px;display:none;flex-direction:column;gap:8px;
-    }
-    .created-box.show{display:flex}
     .url-box{
       font-size:12px;color:#334155;background:#f8fafc;border:1px solid rgba(148,163,184,.35);
       border-radius:9px;padding:7px 10px;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
@@ -178,7 +174,6 @@
     .tab{flex:1;border:none;background:transparent;color:#475569;padding:8px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer}
     .tab.active{background:#fff;color:#0f172a;box-shadow:0 2px 6px rgba(15,23,42,.08)}
 
-    /* Ubuntu (ren_admin.sh) から title_color='rainbow' にしたとき用 */
     @keyframes renRainbowShift{
       0%{background-position:0% 50%}
       50%{background-position:100% 50%}
@@ -269,18 +264,6 @@
         <button class="btn" id="addOptBtn" type="button">＋ 選択肢を増やす</button>
         <button class="btn primary" id="createPollBtn" type="button">公開して専用ページへ</button>
       </div>
-
-      <div id="createdBox" class="created-box">
-        <div style="font-size:13px;font-weight:700;color:#15803d">公開できました。専用ページが発行されました</div>
-        <div id="createdUrl" class="url-box"></div>
-        <div class="row">
-          <a class="btn open" id="createdOpenBtn" target="_blank" rel="noopener">別タブで開く</a>
-          <a class="btn" id="createdGoBtn">このタブで開く</a>
-          <button class="btn copy" id="createdCopyBtn" type="button">リンクコピー</button>
-          <a class="btn line" id="createdLineBtn" target="_blank" rel="noopener">LINEで送る</a>
-          <button class="btn dice" id="createdDiceBtn" type="button">🎲 renダイスで送る</button>
-        </div>
-      </div>
     </section>
 
     <div id="focusBanner" class="row" style="display:none;justify-content:space-between">
@@ -347,7 +330,7 @@
 
       <div class="row" style="justify-content:space-between;margin-top:6px">
         <button class="btn" id="quizCancelBtn" type="button">とじる</button>
-        <button class="btn primary" id="quizSubmitBtn" type="button">作成して投票に出す（期限1日）</button>
+        <button class="btn primary" id="quizSubmitBtn" type="button">1つにまとめて作成（期限1日）</button>
       </div>
     </section>
   </div>
@@ -387,7 +370,7 @@
     const BUILD_META_URL = './build.json';
     const CHECK_INTERVAL_MS = 10000;
     const COUNTDOWN_SECONDS = 30;
-    const AUTO_HIDE_MS = 30 * 60 * 1000; // 期限切れから30分で一覧から自動非表示
+    const AUTO_HIDE_MS = 30 * 60 * 1000;
 
     const QUIZ_EVENT_END = new Date('2027-01-28T23:59:59+09:00').getTime();
     const MAX_QUIZ_QUESTIONS = 5;
@@ -418,6 +401,7 @@
     let selectedImageData = '';
     let polls = [];
     let votes = [];
+    const quizStepMap = {};
 
     let quizQuestions = [];
     let quizCurrentImg = '';
@@ -730,6 +714,17 @@
       location.href = pollAppUrl(id);
     };
 
+    function parseQuizSet(poll) {
+      if (!poll || !Array.isArray(poll.options) || poll.options.length !== 1) return null;
+      try {
+        const parsed = JSON.parse(poll.options[0]);
+        if (parsed && parsed.__quizSet && Array.isArray(parsed.questions) && parsed.questions.length) {
+          return parsed.questions;
+        }
+      } catch {}
+      return null;
+    }
+
     function updateCountdowns() {
       document.querySelectorAll('[data-cd-expires]').forEach(badge => {
         const iso = badge.getAttribute('data-cd-expires');
@@ -758,28 +753,54 @@
       });
       if (!target) return;
 
+      const qsList = parseQuizSet(target);
       const pv = votes.filter(v => v.poll_id === target.id);
-      const total = pv.length;
-      const opts = Array.isArray(target.options) ? target.options : [];
-      const rows = opts.map((label, idx) => {
-        const cnt = pv.filter(v => v.option_index === idx).length;
-        const pct = total ? Math.round((cnt / total) * 100) : 0;
-        return { label, cnt, pct };
-      });
-      const maxCnt = Math.max(0, ...rows.map(r => r.cnt));
 
-      body.innerHTML = `
-        <div style="font-size:15px;font-weight:800;color:#0f172a;text-align:center">「${escapeHtml(target.title)}」</div>
-        ${rows.map(r => {
-          const isWin = maxCnt > 0 && r.cnt === maxCnt;
-          return `<div class="opt ${isWin ? 'voted' : ''}" style="cursor:default">
-            <span class="bar" style="width:${r.pct}%"></span>
-            <span class="opt-text">${isWin ? '👑 ' : ''}${escapeHtml(r.label)}</span>
-            <span class="opt-stat">${r.cnt}票 (${r.pct}%)</span>
-          </div>`;
-        }).join('')}
-        <div style="font-size:12px;color:#475569;text-align:right">合計 ${total} 票</div>
-      `;
+      if (qsList) {
+        body.innerHTML = `
+          <div style="font-size:15px;font-weight:800;color:#0f172a;text-align:center">「${escapeHtml(target.title)}」</div>
+          ${qsList.map((q, qIdx) => {
+            const qVotes = pv.filter(v => Math.floor(v.option_index / 100) === qIdx);
+            const total = qVotes.length;
+            const rows = q.options.map((label, idx) => {
+              const cnt = qVotes.filter(v => (v.option_index % 100) === idx).length;
+              const pct = total ? Math.round((cnt / total) * 100) : 0;
+              const isAns = q.correctIdx === idx;
+              return `<div class="opt ${isAns ? 'voted' : ''}" style="cursor:default">
+                <span class="bar" style="width:${pct}%"></span>
+                <span class="opt-text">${isAns ? '👑 ' : ''}${escapeHtml(label)}</span>
+                <span class="opt-stat">${cnt}票 (${pct}%)</span>
+              </div>`;
+            }).join('');
+            return `<div style="display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:13px;font-weight:800;color:#0f172a">第${qIdx + 1}問: ${escapeHtml(q.title)}</div>
+              ${rows}
+            </div>`;
+          }).join('')}
+        `;
+      } else {
+        const total = pv.length;
+        const opts = Array.isArray(target.options) ? target.options : [];
+        const rows = opts.map((label, idx) => {
+          const cnt = pv.filter(v => v.option_index === idx).length;
+          const pct = total ? Math.round((cnt / total) * 100) : 0;
+          return { label, cnt, pct };
+        });
+        const maxCnt = Math.max(0, ...rows.map(r => r.cnt));
+
+        body.innerHTML = `
+          <div style="font-size:15px;font-weight:800;color:#0f172a;text-align:center">「${escapeHtml(target.title)}」</div>
+          ${rows.map(r => {
+            const isWin = maxCnt > 0 && r.cnt === maxCnt;
+            return `<div class="opt ${isWin ? 'voted' : ''}" style="cursor:default">
+              <span class="bar" style="width:${r.pct}%"></span>
+              <span class="opt-text">${isWin ? '👑 ' : ''}${escapeHtml(r.label)}</span>
+              <span class="opt-stat">${r.cnt}票 (${r.pct}%)</span>
+            </div>`;
+          }).join('')}
+          <div style="font-size:12px;color:#475569;text-align:right">合計 ${total} 票</div>
+        `;
+      }
 
       el('resultCloseBtn').onclick = () => {
         overlay.classList.remove('show');
@@ -788,6 +809,69 @@
       };
 
       overlay.classList.add('show');
+    }
+
+    function renderManageBar(p, canManage) {
+      if (!canManage) return '';
+      return `
+        <div class="row" style="border-top:1px dashed rgba(148,163,184,.45);padding-top:10px;margin-top:4px">
+          <input class="inp" type="datetime-local" data-due-input="${p.id}" value="${toLocalInputValue(p.expires_at)}" style="width:auto;padding:6px 10px;font-size:12px" />
+          <button class="btn warn" data-save-due="${p.id}" type="button">期限保存</button>
+          <button class="btn" data-toggle-lock="${p.id}" data-locked="${p.is_locked ? '1' : '0'}" type="button">${p.is_locked ? '🔓 再開' : '🔒 締切'}</button>
+          ${isAdmin() ? `<button class="btn" data-toggle-pin="${p.id}" data-pinned="${p.is_pinned ? '1' : '0'}" type="button">${p.is_pinned ? '固定解除' : '📌 固定'}</button>` : ''}
+          <button class="btn danger" data-del-poll="${p.id}" type="button">削除</button>
+        </div>`;
+    }
+
+    function renderQuizSetCard(p, badges, titleHtml, creatorHtml, isClosed, canManage, appLink, lineHref, qsList) {
+      const votedMap = loadVoted();
+      const allAnswered = qsList.every((_, i) => votedMap[`${p.id}:${i}`] !== undefined);
+      const curIdx = Math.min(quizStepMap[p.id] ?? 0, qsList.length - 1);
+      const q = qsList[curIdx];
+      const myChoice = votedMap[`${p.id}:${curIdx}`];
+      const pvAll = votes.filter(v => v.poll_id === p.id);
+      const pv = pvAll.filter(v => Math.floor(v.option_index / 100) === curIdx);
+      const total = pv.length;
+      const imgHtml = q.imageData ? `<img class="poll-img" src="${q.imageData}" alt="${escapeHtml(q.title)}" />` : '';
+
+      const optHtml = q.options.map((label, idx) => {
+        const cnt = pv.filter(v => (v.option_index % 100) === idx).length;
+        const pct = total ? Math.round((cnt / total) * 100) : 0;
+        const isMine = myChoice === idx;
+        const isCorrect = allAnswered && q.correctIdx === idx;
+        const disabled = isClosed || myChoice !== undefined;
+        return `<button class="opt ${isMine || isCorrect ? 'voted' : ''}" data-quiz-poll="${p.id}" data-qidx="${curIdx}" data-idx="${idx}" ${disabled ? 'disabled' : ''}>
+          <span class="bar" style="width:${pct}%"></span>
+          <span class="opt-text">${isCorrect ? '👑 ' : ''}${escapeHtml(label)}${isMine ? ' ✓' : ''}</span>
+          <span class="opt-stat">${cnt}票 (${pct}%)</span>
+        </button>`;
+      }).join('');
+
+      const navHtml = `
+        <div class="row" style="justify-content:space-between;margin-top:4px">
+          <span class="badge focus">第 ${curIdx + 1} / ${qsList.length} 問：${escapeHtml(q.title)}</span>
+          <div class="row">
+            <button class="btn" data-quiz-prev="${p.id}" type="button" ${curIdx === 0 ? 'disabled' : ''}>← 前の問題</button>
+            <button class="btn primary" data-quiz-next="${p.id}" type="button" ${curIdx >= qsList.length - 1 ? 'disabled' : ''}>次の問題 →</button>
+          </div>
+        </div>`;
+
+      return `<section class="card pinned">
+        <div class="h">${titleHtml}<span>${badges}</span></div>
+        ${navHtml}
+        ${imgHtml}
+        <div style="display:flex;flex-direction:column;gap:8px">${optHtml}</div>
+        <div class="url-box">${escapeHtml(appLink)}</div>
+        <div class="meta">
+          <span>${allAnswered ? '全問回答済み！' : `この問題 ${total} 票`} ・ 作成: ${creatorHtml}</span>
+          <span class="row">
+            <button class="btn copy" data-copy-id="${escapeHtml(p.id)}" type="button">リンクコピー</button>
+            <a class="btn line" href="${lineHref}" target="_blank" rel="noopener">LINEで送る</a>
+            <button class="btn dice" data-dice-id="${escapeHtml(p.id)}" type="button">🎲 renダイスで送る</button>
+          </span>
+        </div>
+        ${renderManageBar(p, canManage)}
+      </section>`;
     }
 
     function render() {
@@ -861,6 +945,15 @@
           ? `<span class="admin-name">${escapeHtml(p.creator)}<img class="inline-icon" src="${SITE_ICON}" alt="" /></span>`
           : escapeHtml(p.creator || '匿名');
 
+        const appLink = pollAppUrl(p.id);
+        const quizQs = parseQuizSet(p);
+        const shareOpts = quizQs ? quizQs.map(q => q.title) : opts;
+        const lineHref = lineShareHref(p.title, shareOpts, appLink);
+
+        if (quizQs) {
+          return renderQuizSetCard(p, badges, titleHtml, creatorHtml, isClosed, canManage, appLink, lineHref, quizQs);
+        }
+
         const imgHtml = p.image_data
           ? `<img class="poll-img" src="${p.image_data}" alt="${escapeHtml(p.title)}" />`
           : '';
@@ -877,17 +970,6 @@
           </button>`;
         }).join('');
 
-        const manageHtml = canManage ? `
-          <div class="row" style="border-top:1px dashed rgba(148,163,184,.45);padding-top:10px;margin-top:4px">
-            <input class="inp" type="datetime-local" data-due-input="${p.id}" value="${toLocalInputValue(p.expires_at)}" style="width:auto;padding:6px 10px;font-size:12px" />
-            <button class="btn warn" data-save-due="${p.id}" type="button">期限保存</button>
-            <button class="btn" data-toggle-lock="${p.id}" data-locked="${p.is_locked ? '1' : '0'}" type="button">${p.is_locked ? '🔓 再開' : '🔒 締切'}</button>
-            ${isAdmin() ? `<button class="btn" data-toggle-pin="${p.id}" data-pinned="${p.is_pinned ? '1' : '0'}" type="button">${p.is_pinned ? '固定解除' : '📌 固定'}</button>` : ''}
-            <button class="btn danger" data-del-poll="${p.id}" type="button">削除</button>
-          </div>` : '';
-
-        const appLink = pollAppUrl(p.id);
-        const lineHref = lineShareHref(p.title, opts, appLink);
         return `<section class="card ${p.is_pinned || isOfficial ? 'pinned' : ''} ${isFocused ? 'focused' : ''}">
           <div class="h">${titleHtml}<span>${badges}</span></div>
           ${imgHtml}
@@ -902,7 +984,7 @@
               <button class="btn dice" data-dice-id="${escapeHtml(p.id)}" type="button">🎲 renダイスで送る</button>
             </span>
           </div>
-          ${manageHtml}
+          ${renderManageBar(p, canManage)}
         </section>`;
       }).join('');
 
@@ -924,6 +1006,59 @@
           saveVoted(votedMap);
           await fetchAll();
           el('afterVoteOverlay').classList.add('show');
+        };
+      });
+
+      list.querySelectorAll('[data-quiz-prev]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.quizPrev;
+          quizStepMap[id] = Math.max(0, (quizStepMap[id] ?? 0) - 1);
+          render();
+        };
+      });
+
+      list.querySelectorAll('[data-quiz-next]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.quizNext;
+          const p = polls.find(x => x.id === id);
+          const maxIdx = (parseQuizSet(p)?.length || 1) - 1;
+          quizStepMap[id] = Math.min(maxIdx, (quizStepMap[id] ?? 0) + 1);
+          render();
+        };
+      });
+
+      list.querySelectorAll('.opt[data-quiz-poll]').forEach(btn => {
+        btn.onclick = async () => {
+          const pollId = btn.dataset.quizPoll;
+          const qIdx = Number(btn.dataset.qidx);
+          const idx = Number(btn.dataset.idx);
+          const key = `${pollId}:${qIdx}`;
+          const votedMap = loadVoted();
+          if (votedMap[key] !== undefined) return;
+
+          const { error } = await sb.from('renposuto_votes').insert({
+            poll_id: pollId,
+            option_index: qIdx * 100 + idx,
+            voter_name: isAdmin() ? ADMIN_NAME : (currentUser || '匿名'),
+            device_id: deviceId
+          });
+          if (error) return toast(`投票エラー: ${error.message}`);
+
+          votedMap[key] = idx;
+          saveVoted(votedMap);
+          await fetchAll();
+
+          const p = polls.find(x => x.id === pollId);
+          const qsList = parseQuizSet(p) || [];
+          if (qIdx + 1 < qsList.length) {
+            toast(`第${qIdx + 1}問に投票！次の問題へ進むよ`);
+            setTimeout(() => {
+              quizStepMap[pollId] = qIdx + 1;
+              render();
+            }, 600);
+          } else {
+            el('afterVoteOverlay').classList.add('show');
+          }
         };
       });
 
@@ -985,7 +1120,9 @@
         btn.onclick = () => {
           const p = polls.find(x => x.id === btn.dataset.diceId);
           if (!p) return;
-          sendToRenDice(p.title, p.options, pollAppUrl(p.id));
+          const quizQs = parseQuizSet(p);
+          const opts = quizQs ? quizQs.map(q => q.title) : p.options;
+          sendToRenDice(p.title, opts, pollAppUrl(p.id));
         };
       });
     }
@@ -1106,23 +1243,32 @@
       const creator = isAdmin() ? ADMIN_NAME : (currentUser || '匿名');
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
-      for (let i = 0; i < all.length; i++) {
-        const q = all[i];
-        const prefix = all.length > 1 ? `【記念クイズ ${i + 1}/${all.length}】` : '【記念クイズ】';
-        const payload = {
-          id: `quiz-${Date.now()}-${i}`,
-          title: `${prefix}${q.title}`,
-          options: q.options.map((label, idx) => `${CIRCLED_NUMS[idx] || (idx + 1)} ${label}`),
-          creator,
-          expires_at: expiresAt
-        };
-        if (q.imageData) payload.image_data = q.imageData;
-        const { error } = await sb.from('renposuto_polls').insert(payload);
-        if (error) return toast(`作成エラー: ${error.message}`);
-      }
+      const quizPack = {
+        __quizSet: true,
+        questions: all.map((q, idx) => ({
+          index: idx,
+          title: q.title,
+          options: q.options.map((label, oIdx) => `${CIRCLED_NUMS[oIdx] || (oIdx + 1)} ${label}`),
+          correctIdx: q.correctIdx,
+          imageData: q.imageData || ''
+        }))
+      };
+
+      const payload = {
+        id: `quizset-${Date.now()}`,
+        title: `【記念クイズ（全${all.length}問）】${all[0].title}`,
+        options: [JSON.stringify(quizPack)],
+        creator,
+        expires_at: expiresAt
+      };
+      if (all[0].imageData) payload.image_data = all[0].imageData;
+      if (isAdmin()) payload.title_color = el('titleColorPicker').value;
+
+      const { error } = await sb.from('renposuto_polls').insert(payload);
+      if (error) return toast(`作成エラー: ${error.message}`);
 
       el('quizOverlay').classList.remove('show');
-      toast(`記念クイズを${all.length}問公開しました（期限1日）`);
+      toast(`記念クイズ（全${all.length}問）を1つにまとめて公開しました（期限1日）`);
       await fetchAll();
     };
 
