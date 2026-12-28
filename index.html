@@ -1390,6 +1390,7 @@
 
 
 
+
 <style>
 /* REN_ADMIN_YELLOW_V1 */
 [data-admin="1"], .admin-badge, .is-admin, .creator-admin {
@@ -1401,51 +1402,79 @@
 
 
 <script>
-/* REN_SEED_SCHOOL_POLL_V1 */
+/* REN_SEED_SCHOOL_POLL_V2 */
 (async () => {
-  try {
-    const waitSb = () => new Promise((resolve) => {
-      let n = 0;
-      const t = setInterval(() => {
-        n++;
-        if (window.sb || window.supabaseClient) { clearInterval(t); resolve(window.sb || window.supabaseClient); }
-        if (n > 40) { clearInterval(t); resolve(null); }
-      }, 150);
-    });
-    const client = await waitSb();
-    if (!client || !client.from) return;
+  const waitClient = () => new Promise((resolve) => {
+    let n = 0;
+    const t = setInterval(() => {
+      n++;
+      const c = window.sb || window.supabaseClient || (typeof sb !== "undefined" ? sb : null);
+      if (c && typeof c.from === "function") {
+        clearInterval(t);
+        resolve(c);
+      } else if (n > 50) {
+        clearInterval(t);
+        resolve(null);
+      }
+    }, 150);
+  });
 
-    const title = "学校すき？";
-    const { data: existing, error: selErr } = await client
-      .from("renposuto_polls")
-      .select("id,title")
-      .eq("title", title)
-      .limit(1);
+  const client = await waitClient();
+  if (!client) {
+    console.warn("[REN_SEED] Supabase client (sb) が見つかりませんでした");
+    return;
+  }
 
-    if (selErr || (existing && existing.length > 0)) return;
+  const title = "学校すき？";
+  const { data: existing, error: selErr } = await client
+    .from("renposuto_polls")
+    .select("*")
+    .eq("title", title)
+    .limit(1);
 
-    const payload = {
-      title,
-      options: ["すき", "まあまあ", "きらい"],
-      creator: "ren",
-      author: "ren",
-      is_admin: true,
-      is_pinned: true,
-      is_locked: false,
-      expires_at: null
-    };
+  if (selErr) {
+    console.error("[REN_SEED] select error:", selErr);
+    return;
+  }
 
-    // テーブルに存在しないカラムがあっても弾かれにくいよう段階的に試行
-    let res = await client.from("renposuto_polls").insert([payload]);
-    if (res.error) {
-      delete payload.author;
-      delete payload.is_admin;
-      res = await client.from("renposuto_polls").insert([payload]);
-    }
-    if (!res.error && typeof fetchAll === "function") {
-      await fetchAll();
-    }
-  } catch (_) {}
+  if (existing && existing.length > 0) {
+    console.log("[REN_SEED] すでに存在:", existing[0]);
+    return;
+  }
+
+  // 既存行のカラム構造を参考にして余計なカラムエラーを避ける
+  const { data: sample } = await client.from("renposuto_polls").select("*").limit(1);
+  const cols = sample && sample[0] ? Object.keys(sample[0]) : [];
+
+  const base = {
+    title,
+    options: ["すき", "まあまあ", "きらい"],
+    creator: "ren",
+    author: "ren",
+    is_admin: true,
+    is_pinned: true,
+    is_locked: false,
+    expires_at: null
+  };
+
+  let payload = cols.length
+    ? Object.fromEntries(Object.entries(base).filter(([k]) => cols.includes(k)))
+    : { title, options: ["すき", "まあまあ", "きらい"], is_pinned: true, is_locked: false, expires_at: null };
+
+  const { data: inserted, error: insErr } = await client
+    .from("renposuto_polls")
+    .insert([payload])
+    .select();
+
+  if (insErr) {
+    console.error("[REN_SEED] insert error:", insErr, "payload:", payload);
+    return;
+  }
+
+  console.log("[REN_SEED] 登録成功:", inserted);
+  if (typeof fetchAll === "function") {
+    await fetchAll();
+  }
 })();
 </script>
 
