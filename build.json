@@ -1,4 +1,18 @@
-{
-  "version": "20261228084249-8",
-  "updated_at": "2026-12-28T08:42:49Z"
-}
+    const NOTIFY_META_URL = './notify.json';
+
+    async function checkBuildVersion() {
+      try {
+        const res = await fetch(`${NOTIFY_META_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const meta = await res.json();
+        if (meta?.notify !== true) return;
+
+        const notifyKey = String(meta?.notify_id || '');
+        if (!notifyKey) return;
+
+        const seenNotify = localStorage.getItem(SEEN_NOTIFY_KEY) || '';
+        if (notifyKey !== seenNotify) {
+          startDeployCountdown(notifyKey, Number(meta?.countdown), meta?.message);
+        }
+      } catch {}
+    }
