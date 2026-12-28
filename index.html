@@ -103,6 +103,8 @@
     .badge.lock{background:#fee2e2;color:#b91c1c}
     .badge.focus{background:#e0f2fe;color:#0369a1}
     .badge.due{background:#f1f5f9;color:#334155}
+    .badge.cd{background:#fef9c3;color:#854d0e;font-variant-numeric:tabular-nums}
+    .badge.cd.urgent{background:#fee2e2;color:#b91c1c}
     .inp{
       width:100%;border:1px solid rgba(148,163,184,.48);background:rgba(255,255,255,.92);
       color:#0f172a;border-radius:12px;padding:11px 13px;font-size:14px;outline:none;transition:.15s;
@@ -188,7 +190,6 @@
   </header>
 
   <main>
-    <!-- 専用リンクを開いたとき一番上に出る案内バー -->
     <div id="inviteBar" class="invite-bar">
       <div class="invite-bar-title">✨ 自分も投票つくりますか？</div>
       <div class="row">
@@ -266,7 +267,6 @@
     <div id="pollList" style="display:flex;flex-direction:column;gap:14px"></div>
   </main>
 
-  <!-- 投票後に表示される「自分も作りますか？」モーダル -->
   <div id="afterVoteOverlay" class="overlay">
     <section class="card modal-card">
       <div class="h" style="justify-content:center">投票ありがとう！</div>
@@ -278,7 +278,6 @@
     </section>
   </div>
 
-  <!-- ログイン／新規登録モーダル -->
   <div id="authOverlay" class="overlay">
     <section class="card auth-card">
       <div class="h">renposuto へようこそ</div>
@@ -310,6 +309,10 @@
     const DICE_TALK_URL = 'https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01';
     const ADMIN_NAME = 'renポスト投票サイトクリエイター';
     const SITE_ICON = './Gemini_Generated_Image_45b3c259cc645fce.jpeg';
+    const BUILD_META_URL = './build.json';
+    const CHECK_INTERVAL_MS = 10000;
+    const COUNTDOWN_SECONDS = 30;
+
     const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const DEVICE_KEY = 'renposuto_device_id';
@@ -333,6 +336,11 @@
 
     const qs = new URLSearchParams(location.search);
     const focusPollId = qs.get('poll') || '';
+    let currentBuildVersion = qs.get('v') || '';
+    let pendingBuildVersion = '';
+    let countdownTimer = null;
+    let remainingSec = COUNTDOWN_SECONDS;
+
     const el = (id) => document.getElementById(id);
     const isAdmin = () => currentUser === ADMIN_NAME;
 
@@ -373,6 +381,22 @@
       const hh = String(d.getHours()).padStart(2, '0');
       const mi = String(d.getMinutes()).padStart(2, '0');
       return `${mm}/${dd} ${hh}:${mi}`;
+    }
+
+    function formatCountdown(iso) {
+      if (!iso) return null;
+      const diff = new Date(iso).getTime() - Date.now();
+      if (isNaN(diff) || diff <= 0) return null;
+      const sec = Math.floor(diff / 1000);
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return {
+        urgent: diff < 3600000,
+        text: d > 0 ? `⏳ 残り ${d}日 ${pad(h)}:${pad(m)}:${pad(s)}` : `⏳ 残り ${pad(h)}:${pad(m)}:${pad(s)}`
+      };
     }
 
     function toLocalInputValue(iso) {
@@ -438,15 +462,10 @@
     el('showAllBtn').onclick = () => { location.href = basePath(); };
     el('afterVoteYesBtn').onclick = () => {
       el('afterVoteOverlay').classList.remove('show');
-      if (focusPollId) {
-        location.href = basePath();
-      } else {
-        openCreateForm();
-      }
+      if (focusPollId) location.href = basePath();
+      else openCreateForm();
     };
-    el('afterVoteNoBtn').onclick = () => {
-      el('afterVoteOverlay').classList.remove('show');
-    };
+    el('afterVoteNoBtn').onclick = () => el('afterVoteOverlay').classList.remove('show');
 
     el('titleColorPicker').oninput = applyAdminTitlePreview;
     document.querySelectorAll('.swatch[data-color]').forEach(btn => {
@@ -609,33 +628,25 @@
       if (isAdmin()) payload.title_color = el('titleColorPicker').value;
 
       const { error } = await sb.from('renposuto_polls').insert(payload);
-      if (error) {
-        console.error(error);
-        return toast(`作成エラー: ${error.message}`);
-      }
-
-      el('pollTitle').value = '';
-      el('pollExpires').value = '';
-      selectedImageData = '';
-      el('pollImage').value = '';
-      el('imgPreview').style.display = 'none';
-      el('clearImgBtn').style.display = 'none';
-      el('optInputs').innerHTML = `
-        <div class="opt-row"><input class="inp opt-inp" maxlength="40" placeholder="選択肢 1" /></div>
-        <div class="opt-row"><input class="inp opt-inp" maxlength="40" placeholder="選択肢 2" /></div>
-      `;
+      if (error) return toast(`作成エラー: ${error.message}`);
 
       const appLink = pollAppUrl(id);
-      el('createdUrl').textContent = appLink;
-      el('createdOpenBtn').href = appLink;
-      el('createdGoBtn').href = appLink;
-      el('createdLineBtn').href = lineShareHref(title, options, appLink);
-      el('createdCopyBtn').onclick = () => copyText(appLink, '専用リンクをコピーしました');
-      el('createdDiceBtn').onclick = () => sendToRenDice(title, options, appLink);
-      el('createdBox').classList.add('show');
-
       location.href = appLink;
     };
+
+    function updateCountdowns() {
+      document.querySelectorAll('[data-cd-expires]').forEach(badge => {
+        const iso = badge.getAttribute('data-cd-expires');
+        const cd = formatCountdown(iso);
+        if (!cd) {
+          badge.textContent = '⏰ 期限切れ';
+          badge.className = 'badge lock';
+        } else {
+          badge.textContent = cd.text;
+          badge.className = cd.urgent ? 'badge cd urgent' : 'badge cd';
+        }
+      });
+    }
 
     function render() {
       const list = el('pollList');
@@ -675,11 +686,16 @@
         const isClosed = Boolean(p.is_locked || isExpired);
         const canManage = isAdmin() || (currentUser && p.creator === currentUser);
 
+        const cdBadge = (!p.is_locked && p.expires_at && !isExpired)
+          ? `<span class="badge cd" data-cd-expires="${escapeHtml(p.expires_at)}">⏳ 計算中...</span>`
+          : '';
+
         const badges = [
           isOfficial ? '<span class="admin-badge">👑 公式</span>' : '',
           isFocused ? '<span class="badge focus">🔗 専用ページ</span>' : '',
           p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
           p.is_locked ? '<span class="badge lock">🔒 締切</span>' : (isExpired ? '<span class="badge lock">⏰ 期限切れ</span>' : ''),
+          cdBadge,
           p.expires_at && !isExpired ? `<span class="badge due">⏰ 〜${formatDateTime(p.expires_at)}</span>` : ''
         ].join(' ');
 
@@ -733,6 +749,8 @@
           ${manageHtml}
         </section>`;
       }).join('');
+
+      updateCountdowns();
 
       list.querySelectorAll('.opt[data-poll]').forEach(btn => {
         btn.onclick = async () => {
@@ -816,6 +834,74 @@
       });
     }
 
+    function ensureUpdateBanner() {
+      if (el('deployBanner')) return;
+      const bar = document.createElement('div');
+      bar.id = 'deployBanner';
+      bar.style.cssText = [
+        'position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:250;',
+        'display:none;align-items:center;gap:10px;flex-wrap:wrap;',
+        'background:rgba(15,23,42,.95);color:#facc15;border:1px solid rgba(250,204,21,.7);',
+        'border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;',
+        'box-shadow:0 12px 30px rgba(15,23,42,.4);max-width:94vw;'
+      ].join('');
+      bar.innerHTML = `
+        <span id="deployBannerText">🔄 コード更新を検知！あと30秒で最新に切り替わります</span>
+        <button id="deployNowBtn" type="button" style="border:none;background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;padding:5px 12px;cursor:pointer;">今すぐ更新</button>
+      `;
+      document.body.appendChild(bar);
+      el('deployNowBtn').onclick = () => applyBuildUpdate(pendingBuildVersion);
+    }
+
+    function applyBuildUpdate(ver) {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      const url = new URL(location.href);
+      url.searchParams.set('v', ver || String(Date.now()));
+      location.replace(url.toString());
+    }
+
+    function startDeployCountdown(nextVersion) {
+      if (pendingBuildVersion === nextVersion && countdownTimer) return;
+      pendingBuildVersion = nextVersion;
+      remainingSec = COUNTDOWN_SECONDS;
+      ensureUpdateBanner();
+      const bar = el('deployBanner');
+      const txt = el('deployBannerText');
+      bar.style.display = 'flex';
+
+      const tick = () => {
+        txt.textContent = `🔄 コード更新を検知！あと${remainingSec}秒で最新に切り替わります`;
+        if (remainingSec <= 0) {
+          applyBuildUpdate(nextVersion);
+          return;
+        }
+        remainingSec -= 1;
+      };
+      tick();
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(tick, 1000);
+    }
+
+    async function checkBuildVersion() {
+      try {
+        const res = await fetch(`${BUILD_META_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const meta = await res.json();
+        const remoteVer = String(meta?.version || '');
+        if (!remoteVer) return;
+        if (!currentBuildVersion) {
+          currentBuildVersion = remoteVer;
+          return;
+        }
+        if (remoteVer !== currentBuildVersion) {
+          startDeployCountdown(remoteVer);
+        }
+      } catch {}
+    }
+
     async function fetchAll() {
       const [pRes, vRes] = await Promise.all([
         sb.from('renposuto_polls').select('*').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }),
@@ -829,11 +915,21 @@
     async function init() {
       updateUserUI();
       await fetchAll();
+      await checkBuildVersion();
       el('syncPill').textContent = '同期: ON';
+
       sb.channel('renposuto-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_polls' }, fetchAll)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_votes' }, fetchAll)
         .subscribe();
+
+      setInterval(updateCountdowns, 1000);
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          fetchAll();
+          checkBuildVersion();
+        }
+      }, CHECK_INTERVAL_MS);
     }
 
     init();
