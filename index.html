@@ -1404,67 +1404,6 @@
 
 
 
-<script>
-/* REN_SEED_SCHOOL_POLL_V4 */
-(async () => {
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  let client = null;
-  for (let i = 0; i < 60; i++) {
-    const c = window.sb || window.supabaseClient || (typeof sb !== "undefined" ? sb : null);
-    if (c && typeof c.from === "function") { client = c; break; }
-    await sleep(150);
-  }
-  if (!client) return;
-
-  const title = "学校すき？";
-  const { data: rows, error: selErr } = await client
-    .from("renposuto_polls")
-    .select("id,title")
-    .eq("title", title)
-    .limit(1);
-
-  if (selErr) {
-    console.error("[REN_SEED_V4] select error:", selErr);
-    return;
-  }
-  if (rows && rows.length > 0) return;
-
-  const candidates = [
-    {
-      title,
-      options: ["すき", "まあまあ", "きらい"],
-      creator: "ren",
-      is_pinned: true,
-      is_locked: false,
-      expires_at: null,
-      title_color: "#facc15"
-    },
-    {
-      title,
-      options: ["すき", "まあまあ", "きらい"],
-      creator: "ren",
-      is_pinned: true,
-      is_locked: false,
-      expires_at: null
-    },
-    {
-      title,
-      options: ["すき", "まあまあ", "きらい"]
-    }
-  ];
-
-  for (const payload of candidates) {
-    const { error } = await client.from("renposuto_polls").insert([payload]);
-    if (!error) {
-      console.log("[REN_SEED_V4] inserted OK:", payload);
-      if (typeof fetchAll === "function") await fetchAll();
-      return;
-    }
-    console.error("[REN_SEED_V4] insert failed:", error, "payload:", payload);
-  }
-})();
-</script>
-
 </body>
 </html>
 
