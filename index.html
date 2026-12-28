@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>renposuto</title>
 
+  <!-- タブ・スマホホーム画面アイコン -->
   <link rel="icon" type="image/jpeg" href="https://0824renren707-lab.github.io/ren-/icon.jpg" />
   <link rel="apple-touch-icon" href="https://0824renren707-lab.github.io/ren-/icon.jpg" />
 
+  <!-- LINE・SNSリンクプレビュー（OGP） -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="renposuto" />
   <meta property="og:title" content="renposuto" />
@@ -305,6 +307,29 @@
       setTimeout(() => t.classList.remove('show'), 3200);
     };
 
+    function basePath() {
+      return `${location.origin}${location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/')}`;
+    }
+
+    function pollAppUrl(pollId) {
+      return `${basePath()}?poll=${encodeURIComponent(pollId)}`;
+    }
+
+    function pollShareUrl(pollId) {
+      return `${basePath()}p/${encodeURIComponent(pollId)}/`;
+    }
+
+    function shareText(title, options, link) {
+      const optsLine = Array.isArray(options) && options.length
+        ? `\n選択肢: ${options.join(' / ')}`
+        : '';
+      return `【投票】${title}｜renposuto${optsLine}\n${link}`;
+    }
+
+    function lineShareHref(title, options, link) {
+      return `https://line.me/R/msg/text/?${encodeURIComponent(shareText(title, options, link))}`;
+    }
+
     function formatDateTime(iso) {
       if (!iso) return '';
       const d = new Date(iso);
@@ -322,11 +347,6 @@
       if (isNaN(d)) return '';
       const pad = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function lineShareHref(title, link) {
-      const text = `【投票】${title}｜renposuto\n${link}`;
-      return `https://line.me/R/msg/text/?${encodeURIComponent(text)}`;
     }
 
     async function hashPassword(pw) {
@@ -479,10 +499,6 @@
       el('clearImgBtn').style.display = 'none';
     };
 
-    function pollPageUrl(pollId) {
-      return `${location.origin}${location.pathname}?poll=${encodeURIComponent(pollId)}`;
-    }
-
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
@@ -492,9 +508,8 @@
       catch { prompt('このリンクをコピーしてね', text); }
     }
 
-    async function sendToRenDice(title, link) {
-      const text = `📊【投票】${title}｜renposuto\n${link}`;
-      await copyText(text, 'コピーしました。renダイストークに貼って送ってね');
+    async function sendToRenDice(title, options, link) {
+      await copyText(`📊${shareText(title, options, link)}`, 'コピーしました。renダイストークに貼って送ってね');
       window.open(DICE_TALK_URL, '_blank', 'noopener');
     }
 
@@ -557,17 +572,18 @@
         <div class="opt-row"><input class="inp opt-inp" maxlength="40" placeholder="選択肢 2" /></div>
       `;
 
-      const link = pollPageUrl(id);
-      el('createdUrl').textContent = link;
-      el('createdOpenBtn').href = link;
-      el('createdGoBtn').href = link;
-      el('createdLineBtn').href = lineShareHref(title, link);
-      el('createdCopyBtn').onclick = () => copyText(`【投票】${title}｜renposuto\n${link}`);
-      el('createdDiceBtn').onclick = () => sendToRenDice(title, link);
+      const appLink = pollAppUrl(id);
+      const shareLink = pollShareUrl(id);
+      el('createdUrl').textContent = appLink;
+      el('createdOpenBtn').href = appLink;
+      el('createdGoBtn').href = appLink;
+      el('createdLineBtn').href = lineShareHref(title, options, appLink);
+      el('createdCopyBtn').onclick = () => copyText(shareText(title, options, appLink));
+      el('createdDiceBtn').onclick = () => sendToRenDice(title, options, appLink);
       el('createdBox').classList.add('show');
 
-      window.open(link, '_blank', 'noopener');
-      toast('作成しました。別タブで投票ページを開いたよ');
+      window.open(appLink, '_blank', 'noopener');
+      toast('作成しました。別タブで専用ページを開いたよ');
       await fetchAll();
     };
 
@@ -639,20 +655,20 @@
             <button class="btn danger" data-del-poll="${p.id}" type="button">削除</button>
           </div>` : '';
 
-        const link = pollPageUrl(p.id);
-        const lineHref = lineShareHref(p.title, link);
+        const appLink = pollAppUrl(p.id);
+        const lineHref = lineShareHref(p.title, opts, appLink);
         return `<section class="card ${p.is_pinned || isOfficial ? 'pinned' : ''} ${isFocused ? 'focused' : ''}">
           <div class="h">${titleHtml}<span>${badges}</span></div>
           ${imgHtml}
           <div style="display:flex;flex-direction:column;gap:8px">${optHtml}</div>
-          <div class="url-box">${escapeHtml(link)}</div>
+          <div class="url-box">${escapeHtml(appLink)}</div>
           <div class="meta">
             <span>合計 ${total} 票 ・ 作成: ${creatorHtml}</span>
             <span class="row">
-              ${isFocused ? '' : `<a class="btn open" href="${escapeHtml(link)}" target="_blank" rel="noopener">別タブで開く</a>`}
-              <button class="btn copy" data-copy-title="${escapeHtml(p.title)}" data-copy-link="${escapeHtml(link)}" type="button">リンクコピー</button>
+              ${isFocused ? '' : `<a class="btn open" href="${escapeHtml(appLink)}" target="_blank" rel="noopener">別タブで開く</a>`}
+              <button class="btn copy" data-copy-id="${escapeHtml(p.id)}" type="button">リンクコピー</button>
               <a class="btn line" href="${lineHref}" target="_blank" rel="noopener">LINEで送る</a>
-              <button class="btn dice" data-dice-title="${escapeHtml(p.title)}" data-dice-link="${escapeHtml(link)}" type="button">🎲 renダイスで送る</button>
+              <button class="btn dice" data-dice-id="${escapeHtml(p.id)}" type="button">🎲 renダイスで送る</button>
             </span>
           </div>
           ${manageHtml}
@@ -724,12 +740,20 @@
         };
       });
 
-      list.querySelectorAll('[data-copy-link]').forEach(btn => {
-        btn.onclick = () => copyText(`【投票】${btn.dataset.copyTitle}｜renposuto\n${btn.dataset.copyLink}`);
+      list.querySelectorAll('[data-copy-id]').forEach(btn => {
+        btn.onclick = () => {
+          const p = polls.find(x => x.id === btn.dataset.copyId);
+          if (!p) return;
+          copyText(shareText(p.title, p.options, pollAppUrl(p.id)));
+        };
       });
 
-      list.querySelectorAll('[data-dice-link]').forEach(btn => {
-        btn.onclick = () => sendToRenDice(btn.dataset.diceTitle, btn.dataset.diceLink);
+      list.querySelectorAll('[data-dice-id]').forEach(btn => {
+        btn.onclick = () => {
+          const p = polls.find(x => x.id === btn.dataset.diceId);
+          if (!p) return;
+          sendToRenDice(p.title, p.options, pollAppUrl(p.id));
+        };
       });
     }
 
