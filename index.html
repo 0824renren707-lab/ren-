@@ -1386,66 +1386,49 @@
 
 
 
-<script>
-/* REN_DIRECT_SYNC_V1 */
-(() => {
-const SYNC_URL = "http://127.0.0.1:8787/api/notify";
-let timer = null;
-let lastKey = "";
 
-const ensureBanner = () => {
-if (typeof ensureUpdateBanner === "function") ensureUpdateBanner();
-let bar = document.getElementById("deployBanner");
-let txt = document.getElementById("deployBannerText");
-if (!bar) {
-  bar = document.createElement("div");
-  bar.id = "deployBanner";
-  bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;background:#111;color:#fff;padding:12px 16px;display:none;justify-content:center;font-weight:bold;";
-  txt = document.createElement("span");
-  txt.id = "deployBannerText";
-  bar.appendChild(txt);
-  document.body.prepend(bar);
-}
-return { bar, txt };
-};
-
-const applyBanner = (msg, endAt) => {
-const { bar, txt } = ensureBanner();
-if (!bar || !txt) return;
-if (timer) clearInterval(timer);
-
-const render = () => {
-  const rem = endAt ? Math.max(0, Math.ceil((Number(endAt) - Date.now()) / 1000)) : 0;
-  if (endAt && rem <= 0) {
-    bar.style.display = "none";
-    clearInterval(timer);
-    return;
-  }
-  txt.textContent = endAt ? `${msg}（残り${rem}秒）` : msg;
-  bar.style.display = "flex";
-};
-render();
-if (endAt) timer = setInterval(render, 250);
-};
-
-const poll = async () => {
-try {
-  const res = await fetch(`${SYNC_URL}?t=${Date.now()}`, { cache: "no-store" });
-  if (!res.ok) return;
-  const d = await res.json();
-  if (!d || !d.msg) return;
-  const key = `${d.msg}|${d.endAt || ""}`;
-  if (key !== lastKey) {
-    lastKey = key;
-    applyBanner(d.msg, d.endAt);
-  }
-} catch (_) {}
-};
-
-poll();
-setInterval(poll, 2000);
-})();
-</script>
 
 </body>
 </html>
+
+<script>
+/* REN_DIRECT_SYNC_V1 */
+(() => {
+  const SYNC_URL = "http://127.0.0.1:8787/api/notify";
+  let timer = null, lastKey = "";
+  const show = (msg, endAt) => {
+    let bar = document.getElementById("deployBanner");
+    let txt = document.getElementById("deployBannerText");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "deployBanner";
+      bar.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#111;color:#fff;padding:12px 16px;display:flex;justify-content:center;font-weight:700;";
+      txt = document.createElement("span");
+      txt.id = "deployBannerText";
+      bar.appendChild(txt);
+      (document.body || document.documentElement).prepend(bar);
+    }
+    if (timer) clearInterval(timer);
+    const tick = () => {
+      const rem = endAt ? Math.max(0, Math.ceil((Number(endAt) - Date.now()) / 1000)) : 0;
+      if (endAt && rem <= 0) { bar.style.display = "none"; clearInterval(timer); return; }
+      txt.textContent = endAt ? `${msg}（残り${rem}秒）` : msg;
+      bar.style.display = "flex";
+    };
+    tick();
+    if (endAt) timer = setInterval(tick, 250);
+  };
+  const poll = async () => {
+    try {
+      const r = await fetch(`${SYNC_URL}?t=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d || !d.msg) return;
+      const k = `${d.msg}|${d.endAt || ""}`;
+      if (k !== lastKey) { lastKey = k; show(d.msg, d.endAt); }
+    } catch (e) { console.error("REN_SYNC_ERR", e); }
+  };
+  poll();
+  setInterval(poll, 2000);
+})();
+</script>
