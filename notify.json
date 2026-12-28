@@ -1,8 +1,8 @@
 {
-  "notify_id": "notify-20261228-202213",
+  "notify_id": "notify-20261228-202246",
   "notify": true,
-  "countdown": 30,
-  "message": "投票締切まで30秒",
+  "countdown": 120,
+  "message": "投票締切まで120秒",
   "button_text": "",
   "button_url": ""
 }
