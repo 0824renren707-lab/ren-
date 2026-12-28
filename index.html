@@ -1388,6 +1388,67 @@
 
 
 
+
+
+<style>
+/* REN_ADMIN_YELLOW_V1 */
+[data-admin="1"], .admin-badge, .is-admin, .creator-admin {
+  color: #facc15 !important;
+  background: transparent !important;
+  -webkit-text-fill-color: #facc15 !important;
+}
+</style>
+
+
+<script>
+/* REN_SEED_SCHOOL_POLL_V1 */
+(async () => {
+  try {
+    const waitSb = () => new Promise((resolve) => {
+      let n = 0;
+      const t = setInterval(() => {
+        n++;
+        if (window.sb || window.supabaseClient) { clearInterval(t); resolve(window.sb || window.supabaseClient); }
+        if (n > 40) { clearInterval(t); resolve(null); }
+      }, 150);
+    });
+    const client = await waitSb();
+    if (!client || !client.from) return;
+
+    const title = "学校すき？";
+    const { data: existing, error: selErr } = await client
+      .from("renposuto_polls")
+      .select("id,title")
+      .eq("title", title)
+      .limit(1);
+
+    if (selErr || (existing && existing.length > 0)) return;
+
+    const payload = {
+      title,
+      options: ["すき", "まあまあ", "きらい"],
+      creator: "ren",
+      author: "ren",
+      is_admin: true,
+      is_pinned: true,
+      is_locked: false,
+      expires_at: null
+    };
+
+    // テーブルに存在しないカラムがあっても弾かれにくいよう段階的に試行
+    let res = await client.from("renposuto_polls").insert([payload]);
+    if (res.error) {
+      delete payload.author;
+      delete payload.is_admin;
+      res = await client.from("renposuto_polls").insert([payload]);
+    }
+    if (!res.error && typeof fetchAll === "function") {
+      await fetchAll();
+    }
+  } catch (_) {}
+})();
+</script>
+
 </body>
 </html>
 
