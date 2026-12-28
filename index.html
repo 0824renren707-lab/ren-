@@ -6,8 +6,9 @@
   <title>renposuto</title>
 
   <!-- タブ・スマホホーム画面アイコン -->
-  <link rel="icon" type="image/jpeg" href="https://0824renren707-lab.github.io/ren-/icon.jpg" />
-  <link rel="apple-touch-icon" href="https://0824renren707-lab.github.io/ren-/icon.jpg" />
+  <link rel="icon" type="image/jpeg" href="./icon.jpg?v=2" />
+  <link rel="shortcut icon" type="image/jpeg" href="./icon.jpg?v=2" />
+  <link rel="apple-touch-icon" href="./icon.jpg?v=2" />
 
   <!-- LINE・SNSリンクプレビュー（OGP） -->
   <meta property="og:type" content="website" />
@@ -15,11 +16,11 @@
   <meta property="og:title" content="renposuto" />
   <meta property="og:description" content="みんなでつくるリアルタイム投票サイト" />
   <meta property="og:url" content="https://0824renren707-lab.github.io/ren-/" />
-  <meta property="og:image" content="https://0824renren707-lab.github.io/ren-/icon.jpg" />
+  <meta property="og:image" content="https://0824renren707-lab.github.io/ren-/icon.jpg?v=2" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="renposuto" />
   <meta name="twitter:description" content="みんなでつくるリアルタイム投票サイト" />
-  <meta name="twitter:image" content="https://0824renren707-lab.github.io/ren-/icon.jpg" />
+  <meta name="twitter:image" content="https://0824renren707-lab.github.io/ren-/icon.jpg?v=2" />
 
   <style>
     *{box-sizing:border-box}
@@ -165,7 +166,7 @@
 </head>
 <body>
   <header>
-    <a class="brand" href="./"><img src="./icon.jpg" alt="renposuto" />renposuto</a>
+    <a class="brand" href="./"><img src="./icon.jpg?v=2" alt="renposuto" />renposuto</a>
     <div class="nav-links">
       <a class="pill link" href="https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01" target="_blank" rel="noopener">🎲 renダイストーク</a>
       <button class="pill" id="userPill" type="button">未ログイン</button>
@@ -273,7 +274,7 @@
     const SUPABASE_KEY = 'sb_publishable_n3PZW3oH6eGwu5vVRiGk8g_cgxnF7Al';
     const DICE_TALK_URL = 'https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01';
     const ADMIN_NAME = 'renポスト投票サイトクリエイター';
-    const SITE_ICON = './icon.jpg';
+    const SITE_ICON = './icon.jpg?v=2';
     const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const DEVICE_KEY = 'renposuto_device_id';
@@ -313,10 +314,6 @@
 
     function pollAppUrl(pollId) {
       return `${basePath()}?poll=${encodeURIComponent(pollId)}`;
-    }
-
-    function pollShareUrl(pollId) {
-      return `${basePath()}p/${encodeURIComponent(pollId)}/`;
     }
 
     function shareText(title, options, link) {
@@ -573,7 +570,6 @@
       `;
 
       const appLink = pollAppUrl(id);
-      const shareLink = pollShareUrl(id);
       el('createdUrl').textContent = appLink;
       el('createdOpenBtn').href = appLink;
       el('createdGoBtn').href = appLink;
