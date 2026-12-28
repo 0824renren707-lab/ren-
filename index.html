@@ -318,6 +318,7 @@
     const DEVICE_KEY = 'renposuto_device_id';
     const USER_KEY = 'renposuto_user_v1';
     const VOTED_KEY = 'renposuto_voted_v1';
+    const APPLIED_VER_KEY = 'renposuto_applied_build_v1';
 
     let deviceId = localStorage.getItem(DEVICE_KEY);
     if (!deviceId) {
@@ -630,8 +631,7 @@
       const { error } = await sb.from('renposuto_polls').insert(payload);
       if (error) return toast(`作成エラー: ${error.message}`);
 
-      const appLink = pollAppUrl(id);
-      location.href = appLink;
+      location.href = pollAppUrl(id);
     };
 
     function updateCountdowns() {
@@ -858,8 +858,12 @@
         clearInterval(countdownTimer);
         countdownTimer = null;
       }
+      if (ver) {
+        sessionStorage.setItem(APPLIED_VER_KEY, ver);
+        currentBuildVersion = ver;
+      }
       const url = new URL(location.href);
-      url.searchParams.set('v', ver || String(Date.now()));
+      url.searchParams.delete('v');
       location.replace(url.toString());
     }
 
@@ -892,11 +896,14 @@
         const meta = await res.json();
         const remoteVer = String(meta?.version || '');
         if (!remoteVer) return;
+
+        const appliedVer = sessionStorage.getItem(APPLIED_VER_KEY) || '';
         if (!currentBuildVersion) {
-          currentBuildVersion = remoteVer;
+          currentBuildVersion = appliedVer || remoteVer;
+          if (!appliedVer) sessionStorage.setItem(APPLIED_VER_KEY, remoteVer);
           return;
         }
-        if (remoteVer !== currentBuildVersion) {
+        if (remoteVer !== currentBuildVersion && remoteVer !== appliedVer) {
           startDeployCountdown(remoteVer);
         }
       } catch {}
