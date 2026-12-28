@@ -1,6 +1,6 @@
 {
-  "notify_id": "update-2",
+  "notify_id": "event-10s-1",
   "notify": true,
-  "countdown": 30,
-  "message": "アップデート検知しました"
+  "countdown": 10,
+  "message": "イベントまで10秒カウントダウン"
 }
