@@ -1,5 +1,5 @@
 {
-  "notify_id": "update-1",
+  "notify_id": "update-2",
   "notify": true,
   "countdown": 30,
   "message": "アップデート検知しました"
