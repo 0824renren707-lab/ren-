@@ -177,6 +177,31 @@
     .tabs{display:flex;gap:6px;background:#e2e8f0;padding:4px;border-radius:12px}
     .tab{flex:1;border:none;background:transparent;color:#475569;padding:8px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer}
     .tab.active{background:#fff;color:#0f172a;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+
+    @keyframes renRainbowShift{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+    .rainbow-admin{
+      background:linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444) !important;
+      background-size:260% 100% !important;
+      -webkit-background-clip:text !important;
+      background-clip:text !important;
+      color:transparent !important;
+      -webkit-text-fill-color:transparent !important;
+      font-weight:900 !important;
+      animation:renRainbowShift 3.5s linear infinite !important;
+      text-shadow:none !important;
+    }
+    .admin-badge.rainbow-badge{
+      background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7) !important;
+      background-size:240% 100% !important;
+      color:#fff !important;
+      -webkit-text-fill-color:#fff !important;
+      border-color:rgba(255,255,255,.8) !important;
+      animation:renRainbowShift 4.5s linear infinite !important;
+    }
   </style>
 </head>
 <body>
@@ -415,12 +440,15 @@
     }
 
     function applyAdminTitlePreview() {
+      const titleInput = el('pollTitle');
+      if (!titleInput) return;
       if (isAdmin()) {
-        el('pollTitle').style.color = el('titleColorPicker').value;
-        el('pollTitle').style.fontWeight = '700';
+        titleInput.classList.add('rainbow-admin');
+        titleInput.style.fontWeight = '900';
       } else {
-        el('pollTitle').style.color = '#0f172a';
-        el('pollTitle').style.fontWeight = '400';
+        titleInput.classList.remove('rainbow-admin');
+        titleInput.style.color = '#0f172a';
+        titleInput.style.fontWeight = '400';
       }
     }
 
@@ -433,13 +461,14 @@
           el('adminColorBar').classList.add('show');
           el('creatorName').value = ADMIN_NAME;
           el('creatorName').readOnly = true;
-          el('creatorName').style.color = '#eab308';
-          el('creatorName').style.fontWeight = '800';
+          el('creatorName').classList.add('rainbow-admin');
+          el('creatorName').style.fontWeight = '900';
         } else {
           pill.textContent = `👤 ${currentUser}（ログアウト）`;
           pill.classList.remove('admin');
           el('adminColorBar').classList.remove('show');
           el('creatorName').readOnly = false;
+          el('creatorName').classList.remove('rainbow-admin');
           el('creatorName').style.color = '#0f172a';
           el('creatorName').style.fontWeight = '400';
           if (!el('creatorName').value.trim()) el('creatorName').value = currentUser;
@@ -449,22 +478,29 @@
         pill.textContent = 'ログイン / 登録';
         pill.classList.remove('admin');
         el('adminColorBar').classList.remove('show');
+        el('creatorName').classList.remove('rainbow-admin');
         el('authOverlay').classList.add('show');
       }
       applyAdminTitlePreview();
     }
 
     function openCreateForm() {
-      el('createCard').style.display = 'flex';
-      el('createCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const card = el('createCard');
+      if (!card) return;
+      if (location.search.includes('poll=')) {
+        history.replaceState(null, '', basePath());
+      }
+      el('inviteBar').classList.remove('show');
+      el('focusBanner').style.display = 'none';
+      card.style.display = 'flex';
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     el('inviteCreateBtn').onclick = openCreateForm;
     el('showAllBtn').onclick = () => { location.href = basePath(); };
     el('afterVoteYesBtn').onclick = () => {
       el('afterVoteOverlay').classList.remove('show');
-      if (focusPollId) location.href = basePath();
-      else openCreateForm();
+      openCreateForm();
     };
     el('afterVoteNoBtn').onclick = () => el('afterVoteOverlay').classList.remove('show');
 
@@ -691,7 +727,7 @@
           : '';
 
         const badges = [
-          isOfficial ? '<span class="admin-badge">👑 公式</span>' : '',
+          isOfficial ? '<span class="admin-badge rainbow-badge">🌈 公式</span>' : '',
           isFocused ? '<span class="badge focus">🔗 専用ページ</span>' : '',
           p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
           p.is_locked ? '<span class="badge lock">🔒 締切</span>' : (isExpired ? '<span class="badge lock">⏰ 期限切れ</span>' : ''),
@@ -699,12 +735,11 @@
           p.expires_at && !isExpired ? `<span class="badge due">⏰ 〜${formatDateTime(p.expires_at)}</span>` : ''
         ].join(' ');
 
-        const safeColor = isOfficial && /^#[0-9a-fA-F]{6}$/.test(p.title_color || '') ? p.title_color : '#eab308';
         const titleHtml = isOfficial
-          ? `<span style="color:${safeColor};font-weight:900;text-shadow:0 1px 2px rgba(15,23,42,.3)">${escapeHtml(p.title)}</span>`
+          ? `<span class="rainbow-admin">${escapeHtml(p.title)}</span>`
           : `<span>${escapeHtml(p.title)}</span>`;
         const creatorHtml = isOfficial
-          ? `<span class="admin-name">${escapeHtml(p.creator)}<img class="inline-icon" src="${SITE_ICON}" alt="" /></span>`
+          ? `<span class="rainbow-admin">${escapeHtml(p.creator)}<img class="inline-icon" src="${SITE_ICON}" alt="" /></span>`
           : escapeHtml(p.creator || '匿名');
         const imgHtml = p.image_data
           ? `<img class="poll-img" src="${p.image_data}" alt="${escapeHtml(p.title)}" />`
