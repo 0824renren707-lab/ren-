@@ -367,7 +367,7 @@
     const DICE_TALK_URL = 'https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01';
     const ADMIN_NAME = 'renポスト投票サイトクリエイター';
     const SITE_ICON = './Gemini_Generated_Image_45b3c259cc645fce.jpeg';
-    const BUILD_META_URL = './build.json';
+    const NOTIFY_META_URL = './notify.json';
     const CHECK_INTERVAL_MS = 10000;
     const DEFAULT_COUNTDOWN_SECONDS = 30;
     const DEFAULT_UPDATE_MESSAGE = 'アップデート検知：30秒後更新されます';
@@ -1272,7 +1272,7 @@
       await fetchAll();
     };
 
-    // build.json 連動アップデート検知（notify: true のときだけカウントダウン）
+    // notify.json 専用（GitHub Actions の build.json とは完全に分離）
     function ensureUpdateBanner() {
       if (el('deployBanner')) return;
       const bar = document.createElement('div');
@@ -1331,15 +1331,14 @@
       countdownTimer = setInterval(tick, 1000);
     }
 
-    async function checkBuildVersion() {
+    async function checkNotify() {
       try {
-        const res = await fetch(`${BUILD_META_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`${NOTIFY_META_URL}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const meta = await res.json();
         if (meta?.notify !== true) return;
 
-        const remoteVer = String(meta?.version || '');
-        const notifyKey = String(meta?.notify_id || remoteVer || '');
+        const notifyKey = String(meta?.notify_id || '');
         if (!notifyKey) return;
 
         const seenNotify = localStorage.getItem(SEEN_NOTIFY_KEY) || '';
@@ -1364,7 +1363,7 @@
       initQuizEvent();
       await fetchAll();
       showExpiredResultPopup();
-      await checkBuildVersion();
+      await checkNotify();
       el('syncPill').textContent = '同期: ON';
 
       sb.channel('renposuto-sync')
@@ -1376,7 +1375,7 @@
       setInterval(() => {
         if (document.visibilityState === 'visible') {
           fetchAll();
-          checkBuildVersion();
+          checkNotify();
         }
       }, CHECK_INTERVAL_MS);
     }
