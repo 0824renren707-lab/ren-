@@ -81,6 +81,16 @@
     }
     .card.pinned{background:rgba(255,252,240,.86);border-color:rgba(234,179,8,.6)}
     .card.focused{border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.35),0 18px 42px rgba(15,23,42,.28)}
+    .invite-bar{
+      display:none;
+      background:linear-gradient(135deg, rgba(15,23,42,.92), rgba(30,58,95,.92));
+      color:#fff;border:1px solid rgba(255,255,255,.35);
+      border-radius:18px;padding:14px 16px;
+      align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      box-shadow:0 14px 32px rgba(15,23,42,.28);
+    }
+    .invite-bar.show{display:flex}
+    .invite-bar-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
     .h{font-size:17px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .admin-name{color:#eab308;font-weight:900;text-shadow:0 1px 2px rgba(15,23,42,.35)}
     .admin-badge{
@@ -115,6 +125,8 @@
     .btn:hover{background:#f1f5f9}
     .btn.primary{background:#0f172a;color:#fff;border-color:transparent}
     .btn.open{background:#0284c7;color:#fff;border-color:transparent}
+    .btn.yes{background:#0ea5e9;color:#fff;border-color:transparent;font-size:14px;padding:10px 22px}
+    .btn.no{background:#e2e8f0;color:#334155;border-color:transparent;font-size:14px;padding:10px 22px}
     .btn.line{background:#06c755;color:#fff;border-color:transparent}
     .btn.dice{background:#4f46e5;color:#fff;border-color:transparent}
     .btn.copy{background:#e0f2fe;color:#0369a1;border-color:rgba(3,105,161,.2)}
@@ -152,13 +164,14 @@
       box-shadow:0 10px 28px rgba(15,23,42,.35);max-width:90vw;text-align:center;
     }
     .toast.show{display:block}
-    .auth-overlay{
-      position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.48);
+    .overlay{
+      position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.52);
       backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
       display:none;align-items:center;justify-content:center;padding:16px;
     }
-    .auth-overlay.show{display:flex}
-    .auth-card{width:100%;max-width:420px;background:rgba(255,255,255,.88)}
+    .overlay.show{display:flex}
+    .modal-card{width:100%;max-width:420px;background:rgba(255,255,255,.94);text-align:center}
+    .auth-card{width:100%;max-width:420px;background:rgba(255,255,255,.90)}
     .tabs{display:flex;gap:6px;background:#e2e8f0;padding:4px;border-radius:12px}
     .tab{flex:1;border:none;background:transparent;color:#475569;padding:8px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer}
     .tab.active{background:#fff;color:#0f172a;box-shadow:0 2px 6px rgba(15,23,42,.08)}
@@ -175,6 +188,15 @@
   </header>
 
   <main>
+    <!-- 専用リンクを開いたとき一番上に出る案内バー -->
+    <div id="inviteBar" class="invite-bar">
+      <div class="invite-bar-title">✨ 自分も投票つくりますか？</div>
+      <div class="row">
+        <button class="btn open" id="inviteCreateBtn" type="button">自分も投票つくりますか？</button>
+        <button class="btn" id="showAllBtn" type="button" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)">一覧を見る</button>
+      </div>
+    </div>
+
     <section class="card" id="createCard">
       <div class="h">新しく投票をつくる</div>
 
@@ -244,7 +266,20 @@
     <div id="pollList" style="display:flex;flex-direction:column;gap:14px"></div>
   </main>
 
-  <div id="authOverlay" class="auth-overlay">
+  <!-- 投票後に表示される「自分も作りますか？」モーダル -->
+  <div id="afterVoteOverlay" class="overlay">
+    <section class="card modal-card">
+      <div class="h" style="justify-content:center">投票ありがとう！</div>
+      <div style="font-size:15px;font-weight:700;color:#0f172a">自分も投票つくりますか？</div>
+      <div class="row" style="justify-content:center;margin-top:4px">
+        <button class="btn yes" id="afterVoteYesBtn" type="button">はい</button>
+        <button class="btn no" id="afterVoteNoBtn" type="button">いいえ</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ログイン／新規登録モーダル -->
+  <div id="authOverlay" class="overlay">
     <section class="card auth-card">
       <div class="h">renposuto へようこそ</div>
       <div style="font-size:13px;color:#334155">はじめて使う人はアカウント名とパスワードを決めて登録してね。</div>
@@ -309,7 +344,9 @@
     };
 
     function basePath() {
-      return `${location.origin}${location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/')}`;
+      const path = location.pathname.replace(/index\.html$/, '');
+      const dir = path.endsWith('/') ? path : `${path}/`;
+      return `${location.origin}${dir}`;
     }
 
     function pollAppUrl(pollId) {
@@ -391,6 +428,25 @@
       }
       applyAdminTitlePreview();
     }
+
+    function openCreateForm() {
+      el('createCard').style.display = 'flex';
+      el('createCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    el('inviteCreateBtn').onclick = openCreateForm;
+    el('showAllBtn').onclick = () => { location.href = basePath(); };
+    el('afterVoteYesBtn').onclick = () => {
+      el('afterVoteOverlay').classList.remove('show');
+      if (focusPollId) {
+        location.href = basePath();
+      } else {
+        openCreateForm();
+      }
+    };
+    el('afterVoteNoBtn').onclick = () => {
+      el('afterVoteOverlay').classList.remove('show');
+    };
 
     el('titleColorPicker').oninput = applyAdminTitlePreview;
     document.querySelectorAll('.swatch[data-color]').forEach(btn => {
@@ -574,13 +630,11 @@
       el('createdOpenBtn').href = appLink;
       el('createdGoBtn').href = appLink;
       el('createdLineBtn').href = lineShareHref(title, options, appLink);
-      el('createdCopyBtn').onclick = () => copyText(shareText(title, options, appLink));
+      el('createdCopyBtn').onclick = () => copyText(appLink, '専用リンクをコピーしました');
       el('createdDiceBtn').onclick = () => sendToRenDice(title, options, appLink);
       el('createdBox').classList.add('show');
 
-      window.open(appLink, '_blank', 'noopener');
-      toast('作成しました。別タブで専用ページを開いたよ');
-      await fetchAll();
+      location.href = appLink;
     };
 
     function render() {
@@ -590,11 +644,20 @@
       if (focusPollId) {
         const hit = ordered.find(p => p.id === focusPollId);
         if (hit) {
+          el('createCard').style.display = 'none';
+          el('inviteBar').classList.add('show');
           el('focusBanner').style.display = 'flex';
           document.title = `${hit.title}｜renposuto`;
           ordered = [hit];
+        } else {
+          el('createCard').style.display = 'flex';
+          el('inviteBar').classList.remove('show');
+          el('focusBanner').style.display = 'none';
         }
       } else {
+        el('createCard').style.display = 'flex';
+        el('inviteBar').classList.remove('show');
+        el('focusBanner').style.display = 'none';
         document.title = 'renposuto';
       }
       if (!ordered.length) {
@@ -685,8 +748,8 @@
           if (error) return toast(`投票エラー: ${error.message}`);
           votedMap[pollId] = idx;
           saveVoted(votedMap);
-          toast('投票しました');
           await fetchAll();
+          el('afterVoteOverlay').classList.add('show');
         };
       });
 
@@ -740,7 +803,7 @@
         btn.onclick = () => {
           const p = polls.find(x => x.id === btn.dataset.copyId);
           if (!p) return;
-          copyText(shareText(p.title, p.options, pollAppUrl(p.id)));
+          copyText(pollAppUrl(p.id), '専用リンクをコピーしました');
         };
       });
 
