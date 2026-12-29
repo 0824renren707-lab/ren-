@@ -230,6 +230,25 @@
 /* REN_SPEAKER_MAIN_CARD_V1 */
 .card.ren-speaker-special{background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.42),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.46),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;color:#f8fafc !important;border:1px solid rgba(234,179,8,.78) !important;box-shadow:0 12px 32px rgba(88,28,135,.46),0 0 0 1px rgba(234,179,8,.28) inset !important}
 .card.ren-speaker-special .muted,.card.ren-speaker-special .meta,.card.ren-speaker-special .h,.card.ren-speaker-special h3{color:#f8fafc !important}
+
+/* REN_SPEAKER_STYLE_SAFE_V1 */
+.card.ren-speaker-special,
+.card.pinned.ren-speaker-special{
+  background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.42),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.46),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;
+  color:#f8fafc !important;
+  border:1px solid rgba(234,179,8,.78) !important;
+  box-shadow:0 12px 32px rgba(88,28,135,.46),0 0 0 1px rgba(234,179,8,.28) inset !important;
+}
+.card.ren-speaker-special .muted,
+.card.ren-speaker-special .meta,
+.card.ren-speaker-special .h,
+.card.ren-speaker-special h3{color:#f8fafc !important;}
+.badge.ren-creator-badge{
+  background:linear-gradient(90deg,rgba(234,179,8,.28),rgba(168,85,247,.38));
+  color:#fde047;
+  border:1px solid rgba(234,179,8,.7);
+}
+
 </style>
 
 </head>
@@ -998,6 +1017,28 @@
   })();
 
   function render() {
+
+    // REN_SPEAKER_INJECT_SAFE_V1
+    try {
+      if (typeof polls !== 'undefined' && Array.isArray(polls)) {
+        const sid = 'poll_speaker_default';
+        const stitle = 'スピーカー好きですか？';
+        if (!polls.some(x => x && (String(x.id) === sid || String(x.title || '') === stitle))) {
+          polls.unshift({
+            id: sid,
+            title: stitle,
+            creator: (typeof ADMIN_NAME !== 'undefined' ? ADMIN_NAME : 'renポスト投票サイトクリエイター'),
+            options: ['はい', 'まあまあ', 'いいえ'],
+            is_pinned: true,
+            is_locked: false,
+            expires_at: null,
+            image_data: null,
+            title_color: null
+          });
+        }
+      }
+    } catch (_) {}
+
   try {
     if (typeof polls !== 'undefined' && Array.isArray(polls)) {
       const Q = 'スピーカー好きですか？';
