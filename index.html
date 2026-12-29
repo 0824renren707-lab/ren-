@@ -1958,5 +1958,68 @@
 })();
 </script>
 
+
+<!-- REN_FORCE_OWNER_UI_V1 -->
+<script>
+(() => {
+  const OWNER_NAME = 'renポスト投票サイトクリエイター';
+  const SHOP_KEY = 'ren_post_plan_shop_v1';
+  const ADMIN_KEY = 'ren_admin_session_v1';
+
+  function forceOwnerEverywhere() {
+    // 1. ログイン表示・作成者表示を強制統一
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const v = node.nodeValue || '';
+      if (v.includes('ログアウト') && !v.includes(OWNER_NAME)) {
+        node.nodeValue = v.replace(/[^\s(]+\s*\(ログアウト\)/, `${OWNER_NAME} (ログアウト)`);
+      } else if (v.includes('作成:') && !v.includes(OWNER_NAME)) {
+        node.nodeValue = v.replace(/作成:\s*[^\s・
+]+/, `作成: ${OWNER_NAME}`);
+      }
+    }
+
+    // 2. 表示名入力欄を強制固定
+    document.querySelectorAll('input[type="text"], input:not([type])').forEach((inp) => {
+      const lbl = (inp.closest('label,div')?.textContent || '');
+      if (lbl.includes('名前') || lbl.includes('表示名') || (inp.value || '').trim() === 'ren') {
+        if (inp.value !== OWNER_NAME) inp.value = OWNER_NAME;
+      }
+    });
+  }
+
+  // 3. 画面上部に「強制オーナーUI」バーを常時表示
+  const bar = document.createElement('div');
+  bar.id = 'ren-force-owner-bar';
+  bar.style.cssText = 'position:fixed;left:14px;top:52px;z-index:999999;display:flex;align-items:center;gap:8px;background:#0f172a;color:#fef9c3;border:2px solid #38bdf8;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.45);';
+
+  const label = document.createElement('span');
+  label.textContent = `👑 ${OWNER_NAME}（強制UI）`;
+
+  const syncBtn = document.createElement('button');
+  syncBtn.type = 'button';
+  syncBtn.textContent = '管理者同期';
+  syncBtn.style.cssText = 'border:0;border-radius:999px;padding:3px 9px;background:#38bdf8;color:#0f172a;font-weight:800;font-size:11px;cursor:pointer;';
+  syncBtn.onclick = () => {
+    try {
+      localStorage.setItem(ADMIN_KEY, '1');
+      const shop = JSON.parse(localStorage.getItem(SHOP_KEY) || '{}');
+      shop.plan = 'premium';
+      shop.autoRenew = true;
+      localStorage.setItem(SHOP_KEY, JSON.stringify(shop));
+    } catch (_) {}
+    forceOwnerEverywhere();
+  };
+
+  bar.append(label, syncBtn);
+  document.body.appendChild(bar);
+
+  forceOwnerEverywhere();
+  setInterval(forceOwnerEverywhere, 1000);
+  new MutationObserver(forceOwnerEverywhere).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
