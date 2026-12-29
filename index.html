@@ -2590,5 +2590,114 @@
 })();
 </script>
 
+
+<!-- REN_STYLE_SPEAKER_ADMIN_V1 -->
+<style>
+  .ren-admin-speaker-card {
+    background: linear-gradient(145deg, #09090b 0%, #2e1065 55%, #4c1d95 85%, #eab308 190%) !important;
+    border: 2px solid #facc15 !important;
+    box-shadow: 0 10px 26px rgba(88, 28, 135, 0.45) !important;
+    color: #fef9c3 !important;
+  }
+  .ren-admin-badge-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #facc15 0%, #09090b 55%, #6b21a8 100%);
+    color: #fef08a;
+    border: 1px solid #facc15;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+    vertical-align: middle;
+  }
+  .ren-pin-badge-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b0764 0%, #09090b 55%, #eab308 140%);
+    color: #fef08a;
+    border: 1px solid #facc15;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+    vertical-align: middle;
+  }
+</style>
+<script>
+(() => {
+  const TARGET_QUESTION = 'スピーカー好きですか？';
+  const AUTHOR = 'renポスト投票サイトクリエイター';
+
+  function decorate() {
+    const els = Array.from(document.querySelectorAll('div, section, article'));
+    const card = els.find((el) => {
+      const txt = el.textContent || '';
+      const r = el.getBoundingClientRect();
+      return txt.includes(TARGET_QUESTION) && txt.includes('作成:') && r.width > 200 && r.height > 120 && r.height < 1200;
+    });
+    if (!card) return;
+
+    // 1. カード自体に黒・紫・黄のテーマを当てる
+    card.classList.add('ren-admin-speaker-card');
+
+    // 2. 作成者名＋アイコンの後ろに「👑 管理者」と「📌 固定」をまとめて追加
+    if (!card.querySelector('.ren-admin-badge-inline')) {
+      const authorNode = Array.from(card.querySelectorAll('span, strong, b, a')).find(
+        (el) => (el.textContent || '').trim() === AUTHOR
+      );
+      if (authorNode) {
+        let insertAfter = authorNode;
+        const next = authorNode.nextElementSibling;
+        if (next && (next.tagName === 'IMG' || next.tagName === 'SVG' || next.tagName === 'CANVAS' || next.getBoundingClientRect().width <= 28)) {
+          insertAfter = next;
+        }
+
+        const pinBadge = document.createElement('span');
+        pinBadge.className = 'ren-pin-badge-inline';
+        pinBadge.textContent = '📌 固定';
+
+        const adminBadge = document.createElement('span');
+        adminBadge.className = 'ren-admin-badge-inline';
+        adminBadge.textContent = '👑 管理者';
+
+        insertAfter.insertAdjacentElement('afterend', pinBadge);
+        insertAfter.insertAdjacentElement('afterend', adminBadge);
+      }
+    }
+
+    // 3. カード上部にも固定表示が無ければ追加（元のバッジ構成は壊さない）
+    const cardText = card.textContent || '';
+    if (!cardText.includes('固定') && !card.querySelector('.ren-pin-badge-top')) {
+      const titleEl = Array.from(card.querySelectorAll('h1,h2,h3,h4,div,span,p')).find((el) => {
+        const t = (el.textContent || '').trim();
+        return t === TARGET_QUESTION || (t.includes(TARGET_QUESTION) && t.length < 40 && el.children.length === 0);
+      });
+      if (titleEl && titleEl.parentElement) {
+        const topPin = document.createElement('span');
+        topPin.className = 'ren-pin-badge-inline ren-pin-badge-top';
+        topPin.textContent = '📌 固定';
+        titleEl.insertAdjacentElement('afterend', topPin);
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', decorate);
+  } else {
+    decorate();
+  }
+  setTimeout(decorate, 400);
+  setTimeout(decorate, 1200);
+  new MutationObserver(decorate).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
