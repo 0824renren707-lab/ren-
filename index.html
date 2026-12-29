@@ -1427,36 +1427,50 @@
 
 
 
-<!-- REN_AUTO_REFRESH_20S_V2 -->
-<div id="ren-cd-banner" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:999999;background:#0f172a;color:#f8fafc;border:2px solid #38bdf8;padding:12px 20px;border-radius:16px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);">
-  <span id="ren-cd-label">⏳ 次の更新まで 20秒</span>
-  <button id="ren-cd-force" type="button" style="border:0;border-radius:10px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:700;background:#38bdf8;color:#0f172a;">今すぐ更新</button>
-</div>
+
+<!-- REN_AUTO_REFRESH_ONCE_20S -->
 <script>
 (() => {
+  const DONE_KEY = 'ren_cd_done_once';
+  if (sessionStorage.getItem(DONE_KEY) === '1') return;
+
   const INTERVAL = 20;
   let left = INTERVAL;
   let reloading = false;
-  const label = document.getElementById('ren-cd-label');
-  const btn = document.getElementById('ren-cd-force');
-  if (!label || !btn) return;
 
-  function forceRefresh() {
+  const banner = document.createElement('div');
+  banner.id = 'ren-cd-banner';
+  banner.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:999999;background:#0f172a;color:#f8fafc;border:2px solid #38bdf8;padding:12px 20px;border-radius:16px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);';
+
+  const label = document.createElement('span');
+  label.textContent = `⏳ 次の更新まで ${left}秒`;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = '今すぐ更新';
+  btn.style.cssText = 'border:0;border-radius:10px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:700;background:#38bdf8;color:#0f172a;';
+
+  banner.append(label, btn);
+  document.body.appendChild(banner);
+
+  function refreshOnce() {
     if (reloading) return;
     reloading = true;
+    sessionStorage.setItem(DONE_KEY, '1');
     label.textContent = '🔄 更新中...';
     const url = new URL(location.href);
     url.searchParams.set('reload_at', String(Date.now()));
     location.replace(url.toString());
   }
 
-  btn.addEventListener('click', forceRefresh);
+  btn.addEventListener('click', refreshOnce);
 
-  setInterval(() => {
+  const timer = setInterval(() => {
     if (reloading) return;
     left -= 1;
     if (left <= 0) {
-      forceRefresh();
+      clearInterval(timer);
+      refreshOnce();
     } else {
       label.textContent = `⏳ 次の更新まで ${left}秒`;
     }
