@@ -892,22 +892,24 @@
   function syncCreatorIcon(card) {
     const slot = card.querySelector('[data-ren-creator-icon]');
     if (!slot) return;
-    // 下の通常カードから作成者横の img / svg を探してコピー
-    const refImg = Array.from(document.querySelectorAll('img')).find((img) => {
+    const refs = Array.from(document.querySelectorAll('img')).filter((img) => {
       if (card.contains(img)) return false;
       const r = img.getBoundingClientRect();
-      return r.width > 0 && r.width <= 28 && r.height > 0 && r.height <= 28 &&
-        (img.closest('*')?.textContent || '').includes('作成');
+      if (r.width < 10 || r.width > 36 || r.height < 10 || r.height > 36) return false;
+      const rowText = (img.closest('div,p,span,li')?.textContent || '');
+      return rowText.includes('作成') || rowText.includes('renポスト投票サイトクリエイター');
     });
-    if (refImg) {
-      const clone = refImg.cloneNode(true);
-      clone.style.width = '16px';
-      clone.style.height = '16px';
-      clone.style.borderRadius = '4px';
-      clone.style.objectFit = 'cover';
-      clone.style.verticalAlign = 'middle';
-      slot.replaceChildren(clone);
+    const refImg = refs[0];
+    if (refImg && refImg.currentSrc) {
+      const img = document.createElement('img');
+      img.src = refImg.currentSrc;
+      img.alt = '';
+      img.style.cssText = 'width:16px;height:16px;border-radius:4px;object-fit:cover;display:block;';
+      slot.replaceChildren(img);
+      slot.style.background = 'transparent';
+      slot.style.border = 'none';
     } else {
+      slot.replaceChildren();
       slot.textContent = '👑';
       slot.style.fontSize = '12px';
     }
@@ -2487,12 +2489,13 @@
 
     card.style.cssText = [
       'background:linear-gradient(145deg,#09090b 0%,#2e1065 55%,#4c1d95 85%,#eab308 195%)',
-      'border:2px solid #facc15',
-      'border-radius:24px',
-      'padding:18px 20px',
-      'margin:12px 0',
-      'box-shadow:0 14px 32px rgba(88,28,135,0.45)',
+      'border:1.5px solid #facc15',
+      'border-radius:18px',
+      'padding:14px 16px',
+      'margin:10px 0',
+      'box-shadow:0 8px 20px rgba(88,28,135,0.35)',
       'color:#fef9c3',
+      'font-size:13px',
       'font-family:inherit'
     ].join(';');
 
@@ -2539,7 +2542,7 @@
       <input type="text" readonly value="${SHARE_URL}" style="
         width:100%;
         box-sizing:border-box;
-        padding:11px 14px;
+        padding:8px 11px;
         border-radius:12px;
         border:1px solid rgba(250,204,21,0.45);
         background:#09090b;
@@ -2558,18 +2561,18 @@
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid rgba(250,204,21,0.3);margin-bottom:14px;">
-        <button type="button" data-act="open" style="padding:9px 14px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">別タブで開く</button>
-        <button type="button" data-act="copy" style="padding:9px 14px;border-radius:10px;border:1px solid #facc15;background:#18181b;color:#fde047;font-weight:700;cursor:pointer;">リンクコピー</button>
-        <button type="button" data-act="line" style="padding:9px 14px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:700;cursor:pointer;">LINEで送る</button>
-        <button type="button" data-act="dice" style="padding:9px 14px;border-radius:10px;border:none;background:#6b21a8;color:#fef08a;font-weight:700;cursor:pointer;">🎲 renダイスで送る</button>
+        <button type="button" data-act="open" style="padding:6px 11px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">別タブで開く</button>
+        <button type="button" data-act="copy" style="padding:6px 11px;border-radius:10px;border:1px solid #facc15;background:#18181b;color:#fde047;font-weight:700;cursor:pointer;">リンクコピー</button>
+        <button type="button" data-act="line" style="padding:6px 11px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:700;cursor:pointer;">LINEで送る</button>
+        <button type="button" data-act="dice" style="padding:6px 11px;border-radius:10px;border:none;background:#6b21a8;color:#fef08a;font-weight:700;cursor:pointer;">🎲 renダイスで送る</button>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <input type="datetime-local" data-dl value="${st.deadline}" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(250,204,21,0.5);background:#09090b;color:#fef9c3;font-size:13px;" />
-        <button type="button" data-act="save-dl" style="padding:8px 14px;border-radius:10px;border:none;background:#facc15;color:#18181b;font-weight:800;cursor:pointer;">期限保存</button>
-        <button type="button" data-act="close" style="padding:8px 14px;border-radius:10px;border:1px solid #facc15;background:#2e1065;color:#fef08a;font-weight:700;cursor:pointer;">🔒 ${st.closed ? '解除' : '締切'}</button>
-        <button type="button" data-act="pin" style="padding:8px 14px;border-radius:10px;border:1px solid #c084fc;background:#18181b;color:#e9d5ff;font-weight:700;cursor:pointer;">${st.pinned ? '固定解除' : '固定する'}</button>
-        <button type="button" data-act="reset" style="padding:8px 14px;border-radius:10px;border:1px solid #f87171;background:#450a0a;color:#fecaca;font-weight:700;cursor:pointer;">削除</button>
+        <button type="button" data-act="save-dl" style="padding:6px 10px;border-radius:10px;border:none;background:#facc15;color:#18181b;font-weight:800;cursor:pointer;">期限保存</button>
+        <button type="button" data-act="close" style="padding:6px 10px;border-radius:10px;border:1px solid #facc15;background:#2e1065;color:#fef08a;font-weight:700;cursor:pointer;">🔒 ${st.closed ? '解除' : '締切'}</button>
+        <button type="button" data-act="pin" style="padding:6px 10px;border-radius:10px;border:1px solid #c084fc;background:#18181b;color:#e9d5ff;font-weight:700;cursor:pointer;">${st.pinned ? '固定解除' : '固定する'}</button>
+        <button type="button" data-act="reset" style="padding:6px 10px;border-radius:10px;border:1px solid #f87171;background:#450a0a;color:#fecaca;font-weight:700;cursor:pointer;">削除</button>
       </div>
     `;
 
