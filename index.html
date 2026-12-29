@@ -1428,62 +1428,38 @@
 
 
 
-<!-- REN_AUTO_REFRESH_ONCE_20S -->
+
+
+<!-- REN_REFRESH_AND_NEWYEAR -->
 <script>
 (() => {
-  const DONE_KEY = 'ren_cd_done_once';
-  if (sessionStorage.getItem(DONE_KEY) === '1') return;
+  // 1) お正月カウントダウン（2027-01-01 00:00:00 JST まで）
+  const nyBar = document.createElement('div');
+  nyBar.id = 'ren-newyear-bar';
+  nyBar.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:999998;background:linear-gradient(90deg,#991b1b,#b45309);color:#fef9c3;border:2px solid #fde047;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap;';
+  document.body.appendChild(nyBar);
 
-  const INTERVAL = 20;
-  let left = INTERVAL;
-  let reloading = false;
-
-  const banner = document.createElement('div');
-  banner.id = 'ren-cd-banner';
-  banner.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:999999;background:#0f172a;color:#f8fafc;border:2px solid #38bdf8;padding:12px 20px;border-radius:16px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);';
-
-  const label = document.createElement('span');
-  label.textContent = `⏳ 次の更新まで ${left}秒`;
-
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.textContent = '今すぐ更新';
-  btn.style.cssText = 'border:0;border-radius:10px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:700;background:#38bdf8;color:#0f172a;';
-
-  banner.append(label, btn);
-  document.body.appendChild(banner);
-
-  function refreshOnce() {
-    if (reloading) return;
-    reloading = true;
-    sessionStorage.setItem(DONE_KEY, '1');
-    label.textContent = '🔄 更新中...';
-    const url = new URL(location.href);
-    url.searchParams.set('reload_at', String(Date.now()));
-    location.replace(url.toString());
-  }
-
-  btn.addEventListener('click', refreshOnce);
-
-  const timer = setInterval(() => {
-    if (reloading) return;
-    left -= 1;
-    if (left <= 0) {
-      clearInterval(timer);
-      refreshOnce();
-    } else {
-      label.textContent = `⏳ 次の更新まで ${left}秒`;
+  const targetTs = new Date('2027-01-01T00:00:00+09:00').getTime();
+  function updateNewYear() {
+    const diff = targetTs - Date.now();
+    if (diff <= 0) {
+      nyBar.textContent = '🎍 あけましておめでとうございます！🎉';
+      return;
     }
-  }, 1000);
-})();
-</script>
+    const totalSec = Math.floor(diff / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const sec = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    nyBar.textContent = `🎍 お正月まで あと ${d}日 ${pad(h)}:${pad(m)}:${pad(sec)}`;
+  }
+  updateNewYear();
+  setInterval(updateNewYear, 1000);
 
-
-<!-- REN_AUTO_REFRESH_ONCE_20S -->
-<script>
-(() => {
-  const DONE_KEY = 'ren_cd_done_once';
-  if (sessionStorage.getItem(DONE_KEY) === '1') return;
+  // 2) 更新カウントダウン（ブラウザ全体で1回だけ。入り直しても再発しない）
+  const DONE_KEY = 'ren_cd_done_forever_v1';
+  if (localStorage.getItem(DONE_KEY) === '1') return;
 
   const INTERVAL = 20;
   let left = INTERVAL;
@@ -1507,7 +1483,7 @@
   function refreshOnce() {
     if (reloading) return;
     reloading = true;
-    sessionStorage.setItem(DONE_KEY, '1');
+    localStorage.setItem(DONE_KEY, '1');
     label.textContent = '🔄 更新中...';
     const url = new URL(location.href);
     url.searchParams.set('reload_at', String(Date.now()));
