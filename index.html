@@ -856,7 +856,7 @@
         const disabled = isClosed || myChoice !== undefined;
         return `<button class="opt ${isMine || isCorrect ? 'voted' : ''}" data-quiz-poll="${p.id}" data-qidx="${curIdx}" data-idx="${idx}" ${disabled ? 'disabled' : ''}>
           <span class="bar" style="width:${pct}%"></span>
-          <span class="opt-text">${isCorrect ? '⭕ ' : ''}${escapeHtml(label)}${isMine ? ' 🙋' : ''}</span>
+          <span class="opt-text">${isCorrect ? '⭕ ' : ''}${escapeHtml(label)}${isMine ? ' 👑' : ''}</span>
           <span class="opt-stat">${cnt}票 (${pct}%)</span>
         </button>`;
       }).join('');
@@ -982,7 +982,7 @@
           const disabled = isClosed || myChoice !== undefined;
           return `<button class="opt ${isMine ? 'voted' : ''}" data-poll="${p.id}" data-idx="${idx}" ${disabled ? 'disabled' : ''}>
             <span class="bar" style="width:${pct}%"></span>
-            <span class="opt-text">${escapeHtml(label)}${isMine ? ' 🙋' : ''}</span>
+            <span class="opt-text">${escapeHtml(label)}${isMine ? ' 👑' : ''}</span>
             <span class="opt-stat">${cnt}票 (${pct}%)</span>
           </button>`;
         }).join('');
