@@ -943,13 +943,13 @@
           : '';
 
         const badges = [
-          isOfficial ? '<span class="admin-badge">?? 公式</span>' : '',
-          isFocused ? '<span class="badge focus">?? 専用ページ</span>' : '',
-          p.is_pinned ? '<span class="badge pin">?? 固定</span>' : '',
-          String(p.id) === '1798510240170' ? '<span class="badge ren-creator-badge">? クリエイター</span>' : '',
-          p.is_locked ? '<span class="badge lock">?? 締切</span>' : (isExpired ? '<span class="badge lock">? 期限切れ</span>' : ''),
+          isOfficial ? '<span class="admin-badge">👑 公式</span>' : '',
+          isFocused ? '<span class="badge focus">🔗 専用ページ</span>' : '',
+          p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
+          String(p.id) === '1798510240170' ? '<span class="badge ren-creator-badge">✨ クリエイター</span>' : '',
+          p.is_locked ? '<span class="badge lock">🔒 締切</span>' : (isExpired ? '<span class="badge lock">⏰ 期限切れ</span>' : ''),
           cdBadge,
-          p.expires_at && !isExpired ? `<span class="badge due">? ?${formatDateTime(p.expires_at)}</span>` : ''
+          p.expires_at && !isExpired ? `<span class="badge due">⏰ ${formatDateTime(p.expires_at)}</span>` : ''
         ].join(' ');
 
         const titleHtml = p.title_color === 'rainbow'
@@ -1427,4 +1427,3 @@
 
 </body>
 </html>
-
