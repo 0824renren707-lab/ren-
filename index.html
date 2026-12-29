@@ -91,7 +91,7 @@
     }
     .invite-bar.show{display:flex}
     .invite-bar-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
-    .h{font-size:17px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .h{font-size:15px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .admin-name{color:#eab308;font-weight:900;text-shadow:0 1px 2px rgba(15,23,42,.35)}
     .admin-badge{
       display:inline-flex;align-items:center;gap:4px;background:#0f172a;color:#facc15;
@@ -888,7 +888,32 @@
       </section>`;
     }
 
-    function render() {
+  
+  function syncCreatorIcon(card) {
+    const slot = card.querySelector('[data-ren-creator-icon]');
+    if (!slot) return;
+    // 下の通常カードから作成者横の img / svg を探してコピー
+    const refImg = Array.from(document.querySelectorAll('img')).find((img) => {
+      if (card.contains(img)) return false;
+      const r = img.getBoundingClientRect();
+      return r.width > 0 && r.width <= 28 && r.height > 0 && r.height <= 28 &&
+        (img.closest('*')?.textContent || '').includes('作成');
+    });
+    if (refImg) {
+      const clone = refImg.cloneNode(true);
+      clone.style.width = '16px';
+      clone.style.height = '16px';
+      clone.style.borderRadius = '4px';
+      clone.style.objectFit = 'cover';
+      clone.style.verticalAlign = 'middle';
+      slot.replaceChildren(clone);
+    } else {
+      slot.textContent = '👑';
+      slot.style.fontSize = '12px';
+    }
+  }
+
+  function render() {
       const list = el('pollList');
       const votedMap = loadVoted();
       const now = Date.now();
@@ -2464,8 +2489,8 @@
       'background:linear-gradient(145deg,#09090b 0%,#2e1065 55%,#4c1d95 85%,#eab308 195%)',
       'border:2px solid #facc15',
       'border-radius:24px',
-      'padding:24px 26px',
-      'margin:18px 0',
+      'padding:18px 20px',
+      'margin:12px 0',
       'box-shadow:0 14px 32px rgba(88,28,135,0.45)',
       'color:#fef9c3',
       'font-family:inherit'
@@ -2481,12 +2506,12 @@
           display:flex;
           justify-content:space-between;
           align-items:center;
-          padding:14px 18px;
+          padding:11px 15px;
           border-radius:14px;
           border:2px solid ${active ? '#facc15' : 'rgba(216,180,254,0.45)'};
           background:${active ? 'rgba(250,204,21,0.22)' : 'rgba(15,10,30,0.78)'};
           color:#ffffff;
-          font-size:17px;
+          font-size:15px;
           font-weight:700;
           cursor:${st.closed ? 'not-allowed' : 'pointer'};
         ">
@@ -2498,7 +2523,7 @@
 
     card.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
-        <div style="font-size:20px;font-weight:800;color:#facc15;">${QUESTION}</div>
+        <div style="font-size:18px;font-weight:800;color:#facc15;">${QUESTION}</div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:#18181b;color:#facc15;border:1px solid #facc15;font-size:13px;font-weight:800;">👑 公式</span>
           ${st.pinned ? '<span style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:#3b0764;color:#fef08a;border:1px solid #c084fc;font-size:13px;font-weight:800;">📌 固定</span>' : ''}
@@ -2507,7 +2532,7 @@
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
         ${optionRows}
       </div>
 
@@ -2527,7 +2552,7 @@
         <span>合計 ${total} 票・作成:</span>
         <span style="display:inline-flex;align-items:center;gap:5px;vertical-align:middle;">
           <strong style="color:#facc15;font-size:13px;font-weight:700;line-height:1.2;">${AUTHOR}</strong>
-          <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:#18181b;border:1px solid rgba(250,204,21,0.7);font-size:10px;line-height:1;">🗳️</span>
+          <span data-ren-creator-icon style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;vertical-align:middle;"></span>
         </span>
         <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:#18181b;color:#facc15;border:1px solid #facc15;font-size:11px;font-weight:700;line-height:1.2;">👑 公式・固定</span>
       </div>
@@ -2547,6 +2572,8 @@
         <button type="button" data-act="reset" style="padding:8px 14px;border-radius:10px;border:1px solid #f87171;background:#450a0a;color:#fecaca;font-weight:700;cursor:pointer;">削除</button>
       </div>
     `;
+
+    syncCreatorIcon(card);
 
     card.querySelectorAll('button[data-opt]').forEach((btn) => {
       btn.onclick = () => {
