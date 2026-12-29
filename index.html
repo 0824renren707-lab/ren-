@@ -481,7 +481,7 @@
       const pad = n => String(n).padStart(2, '0');
       return {
         urgent: diff < 3600000,
-        text: d > 0 ? `? 残り ${d}日 ${pad(h)}:${pad(m)}:${pad(s)}` : `? 残り ${pad(h)}:${pad(m)}:${pad(s)}`
+        text: d > 0 ? `⏳ 残り ${d}日 ${pad(h)}:${pad(m)}:${pad(s)}` : `⏳ 残り ${pad(h)}:${pad(m)}:${pad(s)}`
       };
     }
 
