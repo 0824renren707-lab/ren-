@@ -249,20 +249,6 @@
   border:1px solid rgba(234,179,8,.7);
 }
 
-
-/* REN_SPEAKER_COLOR_BOOST_V1 */
-section.card.ren-speaker-special,
-section.card.pinned.ren-speaker-special{
-  background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.42),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.46),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;
-  color:#f8fafc !important;
-  border:1px solid rgba(234,179,8,.78) !important;
-  box-shadow:0 12px 32px rgba(88,28,135,.46),0 0 0 1px rgba(234,179,8,.28) inset !important;
-}
-section.card.ren-speaker-special .muted,
-section.card.ren-speaker-special .meta,
-section.card.ren-speaker-special .h,
-section.card.ren-speaker-special h3{color:#f8fafc !important;}
-
 </style>
 
 </head>
@@ -1031,28 +1017,6 @@ section.card.ren-speaker-special h3{color:#f8fafc !important;}
   })();
 
   function render() {
-
-    // REN_SPEAKER_IN_LIST_SAFE
-    try {
-      if (typeof polls !== 'undefined' && Array.isArray(polls)) {
-        const sid = 'poll_speaker_default';
-        const stitle = 'スピーカー好きですか？';
-        if (!polls.some(x => x && (String(x.id) === sid || String(x.title || '') === stitle))) {
-          polls.unshift({
-            id: sid,
-            title: stitle,
-            creator: (typeof ADMIN_NAME !== 'undefined' ? ADMIN_NAME : 'renポスト投票サイトクリエイター'),
-            options: ['はい', 'まあまあ', 'いいえ'],
-            is_pinned: true,
-            is_locked: false,
-            expires_at: null,
-            image_data: null,
-            title_color: null
-          });
-        }
-      }
-    } catch (_) {}
-
 
     // REN_SPEAKER_INJECT_SAFE_V1
     try {
@@ -2603,7 +2567,7 @@ section.card.ren-speaker-special h3{color:#f8fafc !important;}
 <!-- REN_RESTORE_SPEAKER_IN_POLLS_V1 -->
 <script>
 (() => {
-  const Q = 'スピーカー好きですか？';
+//   const Q = 'スピーカー好きですか？';
   const AUTHOR = 'renポスト投票サイトクリエイター';
   const OPTS = ['はい', 'まあまあ', 'いいえ'];
 
@@ -2650,103 +2614,7 @@ section.card.ren-speaker-special h3{color:#f8fafc !important;}
 
 
 
-<script id="REN_SPEAKER_COMPLETE_V1">
-(() => {
-  const ID = 'poll_speaker_default';
-  const ALT_ID = 'speaker-poll-creator-fixed';
-  const Q = 'スピーカー好きですか？';
-  const AUTHOR = 'renポスト投票サイトクリエイター';
-  const OPTS = ['はい', 'まあまあ', 'いいえ'];
-
-  const makePoll = (base = {}) => ({
-    ...base,
-    id: ID,
-    title: Q,
-    question: Q,
-    author: AUTHOR,
-    creator: AUTHOR,
-    is_pinned: true,
-    pinned: true,
-    is_official: true,
-    official: true,
-    options: OPTS.map((label, i) => ({ id: 'opt_' + i, label, text: label, count: 0, votes: 0 })),
-    votes: [0, 0, 0],
-    counts: [0, 0, 0],
-    createdAt: base.createdAt || Date.now(),
-  });
-
-  // A. localStorage 内の配列型投票データへ直接投入
-  let lsChanged = false;
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (!k || /used_names|session|token|auth/i.test(k)) continue;
-    const raw = localStorage.getItem(k);
-    if (!raw || !raw.trim().startsWith('[')) continue;
-    try {
-      const arr = JSON.parse(raw);
-      if (!Array.isArray(arr) || !arr.length) continue;
-      const looksLikePolls = arr.some((x) => x && typeof x === 'object' && ('title' in x || 'question' in x || 'options' in x || 'is_pinned' in x));
-      if (!looksLikePolls) continue;
-      const exists = arr.some((x) => x && (x.id === ID || x.id === ALT_ID || String(x.title || x.question || '').includes(Q)));
-      if (!exists) {
-        arr.unshift(makePoll(arr[0]));
-        localStorage.setItem(k, JSON.stringify(arr));
-        lsChanged = true;
-      }
-    } catch (_) {}
-  }
-
-  // B. グローバル polls / window.polls へも投入して render()
-  const patchGlobal = () => {
-    const arr = (typeof window.polls !== 'undefined' && Array.isArray(window.polls))
-      ? window.polls
-      : ((typeof polls !== 'undefined' && Array.isArray(polls)) ? polls : null);
-    if (!arr) return false;
-    const exists = arr.some((x) => x && (x.id === ID || x.id === ALT_ID || String(x.title || x.question || '').includes(Q)));
-    if (!exists) {
-      arr.unshift(makePoll(arr[0] || {}));
-      if (typeof savePolls === 'function') { try { savePolls(arr); } catch (_) {} }
-      if (typeof render === 'function') { try { render(); } catch (_) {} }
-    }
-    return true;
-  };
-
-  if (!patchGlobal()) {
-    let tries = 0;
-    const t = setInterval(() => { if (patchGlobal() || ++tries > 30) clearInterval(t); }, 250);
-  }
-
-  // C. それでも画面に無ければ、本体と同じ見た目のカードを1枚だけフォールバック描画
-  const ensureDom = () => {
-    if (document.getElementById('ren-speaker-fallback-card')) return;
-    const hasCard = Array.from(document.querySelectorAll('section.card')).some((el) => (el.textContent || '').includes(Q));
-    if (hasCard) return;
-    const host = document.querySelector('#polls, #list, main, .container') || document.body;
-    if (!host) return;
-    const sec = document.createElement('section');
-    sec.id = 'ren-speaker-fallback-card';
-// removed top duplicate speaker card
-    sec.innerHTML = `
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
-        <span class="badge pin">📌 固定</span>
-        <span class="badge ren-creator-badge">👑 管理者</span>
-      </div>
-      <h3 style="margin:0 0 8px;">${Q}</h3>
-      <div class="meta" style="margin-bottom:10px;">作成: ${AUTHOR}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        ${OPTS.map((o) => `<button type="button" class="btn" onclick="this.dataset.v=(Number(this.dataset.v||0)+1);this.textContent='${o} ('+this.dataset.v+')'">${o}</button>`).join('')}
-      </div>
-    `;
-    host.prepend(sec);
-  };
-
-  if (lsChanged) {
-    setTimeout(() => { if (typeof render === 'function') { try { render(); } catch (_) {} } ensureDom(); }, 200);
-  }
-  setTimeout(ensureDom, 800);
-  setTimeout(ensureDom, 2000);
-})();
-</script>
+<!-- removed duplicate speaker script -->
 
 </body>
 </html>
