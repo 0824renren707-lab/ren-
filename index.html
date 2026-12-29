@@ -950,24 +950,18 @@
   try {
     if (typeof polls !== 'undefined' && Array.isArray(polls)) {
       const Q = 'スピーカー好きですか？';
-      const exists = polls.some((x) => x && (x.id === 'poll_speaker_default' || x.title === Q || x.question === Q));
+      const exists = polls.some((x) => x && (x.id === 'poll_speaker_default' || x.title === Q));
       if (!exists) {
-        const base = (polls[0] && typeof polls[0] === 'object') ? polls[0] : {};
         polls.unshift({
-          ...base,
           id: 'poll_speaker_default',
           title: Q,
-          question: Q,
-          author: 'renポスト投票サイトクリエイター',
-          creator: 'renポスト投票サイトクリエイター',
+          creator: (typeof ADMIN_NAME !== 'undefined' ? ADMIN_NAME : 'renポスト投票サイトクリエイター'),
+          options: ['はい', 'まあまあ', 'いいえ'],
           is_pinned: true,
-          pinned: true,
-          is_official: true,
-          official: true,
-          options: ['はい', 'まあまあ', 'いいえ'].map((label, i) => ({ id: 'opt_' + i, label, text: label, count: 0, votes: 0 })),
-          votes: [0, 0, 0],
-          counts: [0, 0, 0],
-          createdAt: Date.now()
+          is_locked: false,
+          expires_at: null,
+          image_data: null,
+          title_color: null
         });
       }
     }
