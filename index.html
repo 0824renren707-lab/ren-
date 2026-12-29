@@ -535,6 +535,7 @@
     }
 
     function openCreateForm() {
+      window.__renCreatingPoll = true;
       const card = el('createCard');
       if (!card) return;
       if (location.search.includes('poll=')) {
@@ -696,7 +697,7 @@
       wrap.appendChild(row);
     };
 
-    el('createPollBtn').onclick = async () => {
+    el('createPollBtn').onclick = async () => { window.__renCreatingPoll = false;
       if (!currentUser) {
         el('authOverlay').classList.add('show');
         return toast('先にアカウント登録・ログインしてね');
@@ -892,7 +893,9 @@
         return isNaN(exp) || (now - exp) < AUTO_HIDE_MS;
       });
 
-      if (focusPollId) {
+      const __renActiveInput = el('createCard')?.contains(document.activeElement);
+    const __renHasDraft = [...(el('createCard')?.querySelectorAll('input, textarea') || [])].some(i => i.value && i.value.trim());
+    if (focusPollId && !(window.__renCreatingPoll && (__renActiveInput || __renHasDraft))) {
         const hit = ordered.find(p => p.id === focusPollId);
         if (hit) {
           el('createCard').style.display = 'none';
