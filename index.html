@@ -2443,6 +2443,7 @@
 </script>
 
 
+
 <!-- REN_DARK_PURPLE_SPEAKER_POLL_V1 -->
 <script>
 (() => {
@@ -2484,42 +2485,88 @@
     } catch (_) {}
   }
 
-  function findPollContainer() {
+  function findRefCard(excludeCard) {
     const all = Array.from(document.querySelectorAll('div, section, article'));
-    const ref = all.find((el) => {
-      const txt = (el.textContent || '');
-      return (txt.includes('たけのこ派') || txt.includes('お正月何する')) && txt.includes('公式') && el.offsetHeight > 180 && el.offsetHeight < 900;
+    return all.find((el) => {
+      if (el === excludeCard || el.contains(excludeCard) || excludeCard.contains(el)) return false;
+      const txt = el.textContent || '';
+      const r = el.getBoundingClientRect();
+      return (txt.includes('たけのこ派') || txt.includes('お正月何する')) &&
+        txt.includes('作成:') &&
+        r.width > 200 && r.height > 180 && r.height < 1200;
+    }) || null;
+  }
+
+  function syncCreatorIcon(card, refCard) {
+    const slot = card.querySelector('[data-ren-creator-icon]');
+    if (!slot) return;
+
+    const fallback = () => {
+      slot.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" style="display:block;border-radius:4px;border:1px solid #facc15;background:#18181b;"><rect x="2" y="3" width="12" height="10" rx="2" fill="#3b0764"/><path d="M4 6h8M4 9h5" stroke="#facc15" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    };
+
+    if (!refCard) return fallback();
+
+    const candidates = Array.from(refCard.querySelectorAll('img, canvas, svg')).filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width >= 10 && r.width <= 36 && r.height >= 10 && r.height <= 36;
     });
-    if (ref && ref.parentElement) {
-      return { parent: ref.parentElement, before: ref };
+    const ref = candidates[0];
+    if (!ref) return fallback();
+
+    if (ref.tagName === 'IMG' && ref.currentSrc) {
+      const img = document.createElement('img');
+      img.src = ref.currentSrc;
+      img.alt = '';
+      img.style.cssText = 'width:16px;height:16px;border-radius:4px;object-fit:cover;display:block;';
+      slot.replaceChildren(img);
+    } else if (ref.tagName === 'CANVAS') {
+      try {
+        const img = document.createElement('img');
+        img.src = ref.toDataURL('image/png');
+        img.alt = '';
+        img.style.cssText = 'width:16px;height:16px;border-radius:4px;object-fit:cover;display:block;';
+        slot.replaceChildren(img);
+      } catch (_) {
+        fallback();
+      }
+    } else {
+      const clone = ref.cloneNode(true);
+      clone.setAttribute('width', '16');
+      clone.setAttribute('height', '16');
+      clone.style.cssText = 'width:16px;height:16px;display:block;';
+      slot.replaceChildren(clone);
     }
-    return null;
   }
 
   function render() {
     if (!document.body) return;
-    const loc = findPollContainer();
-    if (!loc) return;
-
     let card = document.getElementById(POLL_ID);
+    const refCard = findRefCard(card || document.createElement('div'));
+    if (!refCard || !refCard.parentElement) return;
+
     if (!card) {
       card = document.createElement('div');
       card.id = POLL_ID;
-      loc.parent.insertBefore(card, loc.before);
+      refCard.parentElement.insertBefore(card, refCard);
     }
 
+    const refRect = refCard.getBoundingClientRect();
+    const refStyle = getComputedStyle(refCard);
     const st = loadState();
     const total = st.counts.reduce((a, b) => a + b, 0);
 
     card.style.cssText = [
+      'box-sizing:border-box',
+      refRect.width > 0 ? `width:${Math.round(refRect.width)}px` : 'width:100%',
+      'max-width:100%',
+      `border-radius:${refStyle.borderRadius || '24px'}`,
+      `padding:${refStyle.padding || '22px 24px'}`,
+      `margin:${refStyle.margin || '18px auto'}`,
       'background:linear-gradient(145deg,#09090b 0%,#2e1065 55%,#4c1d95 85%,#eab308 195%)',
-      'border:1.5px solid #facc15',
-      'border-radius:18px',
-      'padding:14px 16px',
-      'margin:10px 0',
-      'box-shadow:0 8px 20px rgba(88,28,135,0.35)',
+      'border:2px solid #facc15',
+      'box-shadow:0 12px 28px rgba(88,28,135,0.4)',
       'color:#fef9c3',
-      'font-size:13px',
       'font-family:inherit'
     ].join(';');
 
@@ -2533,8 +2580,8 @@
           display:flex;
           justify-content:space-between;
           align-items:center;
-          padding:11px 15px;
-          border-radius:14px;
+          padding:12px 16px;
+          border-radius:12px;
           border:2px solid ${active ? '#facc15' : 'rgba(216,180,254,0.45)'};
           background:${active ? 'rgba(250,204,21,0.22)' : 'rgba(15,10,30,0.78)'};
           color:#ffffff;
@@ -2549,59 +2596,56 @@
     }).join('');
 
     card.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
-        <div style="font-size:18px;font-weight:800;color:#facc15;">${QUESTION}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="font-size:19px;font-weight:800;color:#facc15;">${QUESTION}</div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:#18181b;color:#facc15;border:1px solid #facc15;font-size:13px;font-weight:800;">👑 公式</span>
-          ${st.pinned ? '<span style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:#3b0764;color:#fef08a;border:1px solid #c084fc;font-size:13px;font-weight:800;">📌 固定</span>' : ''}
-          
-          ${st.closed ? '<span style="padding:5px 10px;border-radius:999px;background:#450a0a;color:#fecaca;border:1px solid #f87171;font-size:12px;font-weight:800;">締切済</span>' : ''}
+          <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;background:#18181b;color:#facc15;border:1px solid #facc15;font-size:12px;font-weight:800;">👑 公式</span>
+          ${st.pinned ? '<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;background:#3b0764;color:#fef08a;border:1px solid #c084fc;font-size:12px;font-weight:800;">📌 固定</span>' : ''}
+          ${st.closed ? '<span style="padding:4px 10px;border-radius:999px;background:#450a0a;color:#fecaca;border:1px solid #f87171;font-size:12px;font-weight:800;">締切済</span>' : ''}
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+      <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:12px;">
         ${optionRows}
       </div>
 
       <input type="text" readonly value="${SHARE_URL}" style="
         width:100%;
         box-sizing:border-box;
-        padding:8px 11px;
-        border-radius:12px;
+        padding:10px 13px;
+        border-radius:11px;
         border:1px solid rgba(250,204,21,0.45);
         background:#09090b;
         color:#fde68a;
         font-size:13px;
-        margin-bottom:12px;
+        margin-bottom:10px;
       " />
 
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:#e9d5ff;margin-bottom:12px;">
         <span>合計 ${total} 票・作成:</span>
-        <span style="display:inline-flex;align-items:center;gap:5px;vertical-align:middle;">
-          <strong style="color:#facc15;font-size:13px;font-weight:700;line-height:1.2;">${AUTHOR}</strong>
-          <span data-ren-creator-icon style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;vertical-align:middle;"></span>
-        </span>
+        <strong style="color:#facc15;">${AUTHOR}</strong>
+        <span data-ren-creator-icon style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;vertical-align:middle;flex-shrink:0;"></span>
         <span style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:#18181b;color:#facc15;border:1px solid #facc15;font-size:11px;font-weight:700;line-height:1.2;">👑 公式・固定</span>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid rgba(250,204,21,0.3);margin-bottom:14px;">
-        <button type="button" data-act="open" style="padding:6px 11px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">別タブで開く</button>
-        <button type="button" data-act="copy" style="padding:6px 11px;border-radius:10px;border:1px solid #facc15;background:#18181b;color:#fde047;font-weight:700;cursor:pointer;">リンクコピー</button>
-        <button type="button" data-act="line" style="padding:6px 11px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:700;cursor:pointer;">LINEで送る</button>
-        <button type="button" data-act="dice" style="padding:6px 11px;border-radius:10px;border:none;background:#6b21a8;color:#fef08a;font-weight:700;cursor:pointer;">🎲 renダイスで送る</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid rgba(250,204,21,0.3);margin-bottom:12px;">
+        <button type="button" data-act="open" style="padding:8px 13px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">別タブで開く</button>
+        <button type="button" data-act="copy" style="padding:8px 13px;border-radius:10px;border:1px solid #facc15;background:#18181b;color:#fde047;font-weight:700;cursor:pointer;">リンクコピー</button>
+        <button type="button" data-act="line" style="padding:8px 13px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:700;cursor:pointer;">LINEで送る</button>
+        <button type="button" data-act="dice" style="padding:8px 13px;border-radius:10px;border:none;background:#6b21a8;color:#fef08a;font-weight:700;cursor:pointer;">🎲 renダイスで送る</button>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <input type="datetime-local" data-dl value="${st.deadline}" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(250,204,21,0.5);background:#09090b;color:#fef9c3;font-size:13px;" />
-        <button type="button" data-act="save-dl" style="padding:6px 10px;border-radius:10px;border:none;background:#facc15;color:#18181b;font-weight:800;cursor:pointer;">期限保存</button>
-        <button type="button" data-act="close" style="padding:6px 10px;border-radius:10px;border:1px solid #facc15;background:#2e1065;color:#fef08a;font-weight:700;cursor:pointer;">🔒 ${st.closed ? '解除' : '締切'}</button>
-        <button type="button" data-act="pin" style="padding:6px 10px;border-radius:10px;border:1px solid #c084fc;background:#18181b;color:#e9d5ff;font-weight:700;cursor:pointer;">${st.pinned ? '固定解除' : '固定する'}</button>
-        <button type="button" data-act="reset" style="padding:6px 10px;border-radius:10px;border:1px solid #f87171;background:#450a0a;color:#fecaca;font-weight:700;cursor:pointer;">削除</button>
+        <input type="datetime-local" data-dl value="${st.deadline}" style="padding:7px 10px;border-radius:10px;border:1px solid rgba(250,204,21,0.5);background:#09090b;color:#fef9c3;font-size:13px;" />
+        <button type="button" data-act="save-dl" style="padding:7px 13px;border-radius:10px;border:none;background:#facc15;color:#18181b;font-weight:800;cursor:pointer;">期限保存</button>
+        <button type="button" data-act="close" style="padding:7px 13px;border-radius:10px;border:1px solid #facc15;background:#2e1065;color:#fef08a;font-weight:700;cursor:pointer;">🔒 ${st.closed ? '解除' : '締切'}</button>
+        <button type="button" data-act="pin" style="padding:7px 13px;border-radius:10px;border:1px solid #c084fc;background:#18181b;color:#e9d5ff;font-weight:700;cursor:pointer;">${st.pinned ? '固定解除' : '固定する'}</button>
+        <button type="button" data-act="reset" style="padding:7px 13px;border-radius:10px;border:1px solid #f87171;background:#450a0a;color:#fecaca;font-weight:700;cursor:pointer;">削除</button>
       </div>
     `;
 
-    syncCreatorIcon(card);
-    setTimeout(() => syncCreatorIcon(card), 400);
+    syncCreatorIcon(card, refCard);
+    setTimeout(() => syncCreatorIcon(card, refCard), 400);
 
     card.querySelectorAll('button[data-opt]').forEach((btn) => {
       btn.onclick = () => {
@@ -2655,13 +2699,13 @@
     };
   }
 
-  const run = () => { render(); };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
+    document.addEventListener('DOMContentLoaded', render);
   } else {
-    run();
+    render();
   }
-  setTimeout(run, 600);
+  setTimeout(render, 600);
+  window.addEventListener('resize', render);
   setInterval(() => {
     if (!document.getElementById(POLL_ID)) render();
   }, 1500);
