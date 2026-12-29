@@ -190,7 +190,12 @@
       animation:renRainbowShift 3.5s linear infinite !important;
       text-shadow:none !important;
     }
-  </style>
+  
+.badge.ren-creator-badge{background:linear-gradient(90deg,rgba(234,179,8,.28),rgba(168,85,247,.38));color:#fde047;border:1px solid rgba(234,179,8,.7)}
+.card.ren-school-special{background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.34),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.38),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;color:#f8fafc !important;border:1px solid rgba(234,179,8,.65) !important;box-shadow:0 12px 32px rgba(88,28,135,.38),0 0 0 1px rgba(234,179,8,.22) inset !important}
+.card.ren-school-special .muted,.card.ren-school-special .meta{color:#e2e8f0 !important}
+
+</style>
 </head>
 <body>
   <header>
@@ -931,6 +936,7 @@
           isOfficial ? '<span class="admin-badge">👑 公式</span>' : '',
           isFocused ? '<span class="badge focus">🔗 専用ページ</span>' : '',
           p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
+    String(p.id) === '1798510240170' ? '<span class="badge ren-creator-badge">✨ クリエイター</span>' : '',
           p.is_locked ? '<span class="badge lock">🔒 締切</span>' : (isExpired ? '<span class="badge lock">⏰ 期限切れ</span>' : ''),
           cdBadge,
           p.expires_at && !isExpired ? `<span class="badge due">⏰ 〜${formatDateTime(p.expires_at)}</span>` : ''
@@ -1402,75 +1408,22 @@
 }
 </style>
 
-<style id="REN_SCHOOL_SPECIAL_STYLE_V1">
-  .ren-school-special {
-    background:
-      radial-gradient(circle at 14% 18%, rgba(234, 179, 8, 0.36), transparent 46%),
-      radial-gradient(circle at 86% 24%, rgba(168, 85, 247, 0.38), transparent 52%),
-      linear-gradient(135deg, #09090b 0%, #1e1035 52%, #171306 100%) !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(234, 179, 8, 0.65) !important;
-    box-shadow: 0 12px 32px rgba(88, 28, 135, 0.38), 0 0 0 1px rgba(234, 179, 8, 0.22) inset !important;
-  }
-  .ren-school-special .muted,
-  .ren-school-special .meta,
-  .ren-school-special .sub {
-    color: #e2e8f0 !important;
-  }
-  .ren-creator-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    background: linear-gradient(90deg, rgba(234, 179, 8, 0.30), rgba(168, 85, 247, 0.38));
-    color: #fde047;
-    border: 1px solid rgba(234, 179, 8, 0.7);
-    vertical-align: middle;
-  }
-</style>
-<script id="REN_SCHOOL_SPECIAL_STYLE_V1_JS">
+<script id="REN_SCHOOL_CARD_CLASS">
 (() => {
-  const TARGET_ID = "1798510240170";
-  const applySpecial = () => {
-    const nodes = [...document.querySelectorAll("a, input, code, span, div, p")];
-    for (const el of nodes) {
-      const txt = (el.value || el.href || el.textContent || "");
-      const hitById = TARGET_ID && txt.includes("poll=" + TARGET_ID);
-      const hitByTitle = el.classList?.contains("h") && txt.includes("学校すき？");
-      if (!hitById && !hitByTitle) continue;
-
-      let card = el;
-      for (let i = 0; i < 8 && card; i++) {
-        if (card.querySelector && (card.querySelector(".h") || card.querySelector("input[value*='poll=']") || card.querySelector("a[href*='poll=']"))) {
-          if (card !== document.body && card !== document.documentElement) break;
-        }
-        card = card.parentElement;
+  const mark = () => {
+    document.querySelectorAll('.card').forEach((card) => {
+      if (card.textContent.includes('poll=1798510240170') || card.querySelector('input[value*="poll=1798510240170"]')) {
+        card.classList.add('ren-school-special');
       }
-      if (!card || card === document.body) continue;
-      if (hitById && !card.textContent.includes("学校すき？") && card.parentElement) {
-        // 親カード側が投票カード全体のことが多いので確認
-      }
-      card.classList.add("ren-school-special");
-      const badgeHost = card.querySelector(".h .badge, .badge")?.parentElement || card.querySelector(".h");
-      if (badgeHost && !badgeHost.querySelector(".ren-creator-badge")) {
-        const b = document.createElement("span");
-        b.className = "ren-creator-badge";
-        b.textContent = "✨ クリエイター";
-        badgeHost.appendChild(b);
-      }
-    }
+    });
   };
-  const obs = new MutationObserver(applySpecial);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener("load", applySpecial);
-  setTimeout(applySpecial, 300);
-  setTimeout(applySpecial, 1000);
-  setTimeout(applySpecial, 2500);
+  new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('load', mark);
+  setTimeout(mark, 300);
+  setTimeout(mark, 1200);
 })();
 </script>
+
 </body>
 </html>
 
