@@ -213,6 +213,19 @@
 .card.ren-speaker-special .meta,
 .card.ren-speaker-special .h{color:#f8fafc !important}
 
+
+/* REN_SPEAKER_COLOR_FIX_V2 */
+.card.ren-speaker-special{
+  background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.42),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.46),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;
+  color:#f8fafc !important;
+  border:1px solid rgba(234,179,8,.78) !important;
+  box-shadow:0 12px 32px rgba(88,28,135,.46),0 0 0 1px rgba(234,179,8,.28) inset !important;
+}
+.card.ren-speaker-special .muted,
+.card.ren-speaker-special .meta,
+.card.ren-speaker-special .h,
+.card.ren-speaker-special h3{color:#f8fafc !important}
+
 </style>
 
 </head>
@@ -889,7 +902,7 @@
           </div>
         </div>`;
 
-      return `<section class="card pinned">
+      return `<section class="card ${(String(p.id) === 'poll_speaker_default' || String(p.title || '').includes('スピーカー好きですか？')) ? 'ren-speaker-special ' : ''}pinned">`
         <div class="h">${titleHtml}<span>${badges}</span></div>
         ${navHtml}
         ${imgHtml}
@@ -958,14 +971,14 @@
     }
   }
 
-  
-  // REN_SPEAKER_DB_SEED_V1
+  // REN_SPEAKER_DB_SEED_V2
   (async () => {
     try {
-      if (typeof supabase === 'undefined' || !supabase) return;
-      const { data: ex } = await supabase.from('renposuto_polls').select('id').eq('id', 'poll_speaker_default').maybeSingle();
+      const db = (typeof supabase !== 'undefined' && supabase) ? supabase : window.supabase;
+      if (!db || typeof db.from !== 'function') return;
+      const { data: ex } = await db.from('renposuto_polls').select('id').eq('id', 'poll_speaker_default').maybeSingle();
       if (!ex) {
-        await supabase.from('renposuto_polls').insert([{
+        await db.from('renposuto_polls').insert([{
           id: 'poll_speaker_default',
           title: 'スピーカー好きですか？',
           creator: (typeof ADMIN_NAME !== 'undefined' ? ADMIN_NAME : 'renポスト投票サイトクリエイター'),
