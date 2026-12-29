@@ -1506,11 +1506,12 @@
 </script>
 
 
+
 <!-- REN_EXPIRED_ARCHIVE_ONCE -->
 <script>
 (() => {
-  const ARCHIVE_KEY = 'ren_expired_poll_archive_v1';
-  const SHOWN_KEY   = 'ren_expired_archive_shown_once_v1';
+  const ARCHIVE_KEY = 'ren_expired_poll_archive_v2';
+  const SHOWN_KEY   = 'ren_expired_archive_shown_once_v2';
 
   function loadArchive() {
     try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]'); }
@@ -1521,15 +1522,32 @@
     catch (_) {}
   }
 
-  function extractExpiredFromDOM() {
-    const cards = Array.from(document.querySelectorAll('div, section, article')).filter((el) => {
+  function findExpiredCardsOnly() {
+    // 1) 「期限切れ」という文字だけを含むバッジ/小さな要素を先に探す
+    const badges = Array.from(document.querySelectorAll('span, div, button, b, strong')).filter((el) => {
       if (el.id === 'ren-expired-summary-modal') return false;
-      const hasBadge = /期限切れ/.test(el.textContent || '');
-      const hasVotes = /票\s*\(\d+%?\)/.test(el.textContent || '');
-      const isLeafEnough = el.querySelectorAll('div, section, article').length < 25;
-      return hasBadge && hasVotes && isLeafEnough;
+      const t = (el.textContent || '').trim();
+      return t.includes('期限切れ') && t.length <= 12 && el.children.length <= 1;
     });
 
+    const cards = new Set();
+    for (const badge of badges) {
+      let cur = badge.parentElement;
+      for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+        // 投票リンク(input value*="poll=")を「1つだけ」持つ最小の箱＝投票カード1枚
+        const links = cur.querySelectorAll('input[value*="poll="], a[href*="poll="]');
+        if (links.length === 1) {
+          cards.add(cur);
+          break;
+        }
+        cur = cur.parentElement;
+      }
+    }
+    return Array.from(cards);
+  }
+
+  function extractExpiredFromDOM() {
+    const cards = findExpiredCardsOnly();
     if (!cards.length) return;
 
     const archive = loadArchive();
@@ -1540,7 +1558,7 @@
       const linkInput = card.querySelector('input[value*="poll="], a[href*="poll="]');
       const pollUrl = linkInput ? (linkInput.value || linkInput.href || '') : '';
       const heading = card.querySelector('h1, h2, h3, h4, .title, [class*="title"]');
-      const title = (heading ? heading.textContent : (card.textContent || '').split('\n')[0] || '投票').trim().slice(0, 80);
+      const title = (heading ? heading.textContent : (card.innerText || '').split('\n')[0] || '投票').trim().slice(0, 80);
       const key = pollUrl || title;
       if (!key) return;
 
@@ -1548,17 +1566,12 @@
       const results = lines.filter((t) => /票\s*\(\d+%?\)/.test(t)).slice(0, 10);
 
       if (!existingIds.has(key)) {
-        archive.push({
-          key,
-          title,
-          results,
-          archivedAt: new Date().toISOString()
-        });
+        archive.push({ key, title, results, archivedAt: new Date().toISOString() });
         existingIds.add(key);
         added = true;
       }
 
-      // 期限切れカードを一覧から自動削除
+      // その期限切れカード1枚だけを消す（他は絶対に触らない）
       card.remove();
     });
 
