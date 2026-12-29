@@ -2263,146 +2263,131 @@
 </script>
 
 
-<!-- REN_PINNED_CREATOR_POLL_V1 -->
+
+<!-- REN_NATIVE_CREATOR_POLL_V1 -->
 <script>
 (() => {
-  const POLL_ID = 'ren_pinned_speaker_poll_v1';
-  const STORAGE_KEY = 'ren_pinned_speaker_votes_v1';
-  const OPTIONS = ['はい', 'まあまあ', 'いいえ'];
+  const POLL_ID = 'speaker-poll-creator-fixed';
+  const AUTHOR = 'renポスト投票サイトクリエイター';
+  const QUESTION = 'スピーカー好きですか？';
+  const CHOICES = ['はい', 'まあまあ', 'いいえ'];
 
-  function loadVotes() {
-    try {
-      const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      return {
-        counts: OPTIONS.map((_, i) => Number((d.counts && d.counts[i]) || 0)),
-        picked: typeof d.picked === 'number' ? d.picked : -1
-      };
-    } catch (_) {
-      return { counts: [0, 0, 0], picked: -1 };
-    }
-  }
+  // localStorage 内の投票配列っぽいキーに1件注入（既存があれば重複追加しない）
+  function injectIntoStorage() {
+    const keys = Object.keys(localStorage);
+    for (const k of keys) {
+      if (!/(poll|vote|post|board|ren_)/i.test(k)) continue;
+      if (/(plan|shop|point|badge|owner|used_names|session)/i.test(k)) continue;
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw || (!raw.startsWith('[') && !raw.startsWith('{'))) continue;
+        const parsed = JSON.parse(raw);
 
-  function saveVotes(data) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
-  }
+        const addToArr = (arr) => {
+          if (!Array.isArray(arr)) return false;
+          if (arr.some((x) => x && (x.id === POLL_ID || x.question === QUESTION || x.title === QUESTION))) return true;
+          arr.unshift({
+            id: POLL_ID,
+            author: AUTHOR,
+            name: AUTHOR,
+            creator: AUTHOR,
+            isAdmin: true,
+            badge: '管理者',
+            question: QUESTION,
+            title: QUESTION,
+            options: CHOICES.map((t, i) => ({ id: i, text: t, label: t, votes: 0 })),
+            choices: CHOICES,
+            votes: [0, 0, 0],
+            pinned: true,
+            createdAt: Date.now()
+          });
+          return true;
+        };
 
-  function bumpStats() {
-    try {
-      const shop = JSON.parse(localStorage.getItem('ren_post_plan_shop_v1') || '{}');
-      shop.votesTotal = Number(shop.votesTotal || 0) + 1;
-      localStorage.setItem('ren_post_plan_shop_v1', JSON.stringify(shop));
-    } catch (_) {}
-    try {
-      const pt = Number(localStorage.getItem('ren_points_v1') || '3');
-      localStorage.setItem('ren_points_v1', String((Number.isFinite(pt) ? pt : 3) + 1));
-    } catch (_) {}
-  }
-
-  function findAnchor() {
-    // 「新しく投票をつくる」カードや投票一覧の直前・直後を探す
-    const headings = Array.from(document.querySelectorAll('h1, h2, h3, div, section'));
-    const target = headings.find((el) => {
-      const t = (el.textContent || '').trim();
-      return t.startsWith('新しく投票をつくる') || t.includes('投票一覧');
-    });
-    if (target && target.parentElement) return target;
-    return null;
-  }
-
-  function renderPoll() {
-    if (!document.body) return;
-    let card = document.getElementById(POLL_ID);
-    const data = loadVotes();
-    const total = data.counts.reduce((a, b) => a + b, 0);
-
-    if (!card) {
-      card = document.createElement('section');
-      card.id = POLL_ID;
-      card.style.cssText = [
-        'max-width:760px',
-        'margin:18px auto',
-        'padding:18px 20px',
-        'border-radius:18px',
-        'background:linear-gradient(135deg,#09090b 0%,#2e1065 55%,#eab308 180%)',
-        'border:2px solid rgba(250,204,21,0.85)',
-        'box-shadow:0 10px 28px rgba(88,28,135,0.45)',
-        'color:#fef9c3',
-        'font-family:inherit'
-      ].join(';');
-
-      const anchor = findAnchor();
-      if (anchor && anchor.parentNode) {
-        anchor.parentNode.insertBefore(card, anchor);
-      } else {
-        document.body.prepend(card);
-      }
-    }
-
-    const buttonsHtml = OPTIONS.map((label, idx) => {
-      const count = data.counts[idx] || 0;
-      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-      const active = data.picked === idx;
-      return `
-        <button type="button" data-idx="${idx}" style="
-          width:100%;
-          text-align:left;
-          padding:11px 14px;
-          border-radius:12px;
-          border:1px solid ${active ? '#facc15' : 'rgba(216,180,254,0.45)'};
-          background:${active ? 'rgba(250,204,21,0.22)' : 'rgba(15,10,30,0.72)'};
-          color:#fff;
-          font-weight:700;
-          cursor:pointer;
-          display:flex;
-          justify-content:space-between;
-          align-items:center;
-        ">
-          <span>${active ? '★ ' : ''}${label}</span>
-          <span style="color:#fde047;font-size:13px;">${count}票 (${pct}%)</span>
-        </button>
-      `;
-    }).join('');
-
-    card.innerHTML = `
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(250,204,21,0.18);border:1px solid #facc15;color:#fde047;font-size:12px;font-weight:800;">
-          📌 固定投票 ・ renポスト投票サイトクリエイター
-        </span>
-        <span style="font-size:12px;color:#e9d5ff;">合計 ${total} 票</span>
-      </div>
-      <div style="font-size:19px;font-weight:800;color:#ffffff;margin-bottom:12px;">
-        スピーカー好きですか？
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        ${buttonsHtml}
-      </div>
-    `;
-
-    card.querySelectorAll('button[data-idx]').forEach((btn) => {
-      btn.onclick = () => {
-        const idx = Number(btn.getAttribute('data-idx'));
-        const cur = loadVotes();
-        if (cur.picked === idx) return;
-        if (cur.picked >= 0 && cur.counts[cur.picked] > 0) {
-          cur.counts[cur.picked] -= 1;
+        if (Array.isArray(parsed) && addToArr(parsed)) {
+          localStorage.setItem(k, JSON.stringify(parsed));
+        } else if (parsed && typeof parsed === 'object') {
+          for (const prop of ['polls', 'votes', 'items', 'posts', 'list', 'data']) {
+            if (Array.isArray(parsed[prop]) && addToArr(parsed[prop])) {
+              localStorage.setItem(k, JSON.stringify(parsed));
+              break;
+            }
+          }
         }
-        cur.counts[idx] = (cur.counts[idx] || 0) + 1;
-        cur.picked = idx;
-        saveVotes(cur);
-        bumpStats();
-        renderPoll();
-      };
-    });
+      } catch (_) {}
+    }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', renderPoll);
-  } else {
-    renderPoll();
+  // 投票一覧コンテナが見つかったら、その中に通常の投票カードと同じ見た目で差し込む
+  function injectIntoDom() {
+    if (document.getElementById(POLL_ID)) return;
+    const candidates = Array.from(document.querySelectorAll('[class*="poll"], [class*="vote"], [class*="list"], [class*="feed"], main, section, div'));
+    const listEl = candidates.find((el) => {
+      const cls = (el.className || '').toString();
+      return /(poll|vote|board|feed|list)/i.test(cls) && el.children.length >= 1 && el.offsetHeight > 120;
+    });
+    if (!listEl) return;
+
+    const sampleCard = listEl.querySelector('[class*="card"], [class*="item"], article, .poll-card, .vote-card');
+    const card = document.createElement('div');
+    card.id = POLL_ID;
+    card.className = sampleCard ? sampleCard.className : 'poll-card';
+    card.style.marginBottom = '14px';
+
+    const stateKey = 'ren_native_speaker_poll_v1';
+    const load = () => {
+      try { return JSON.parse(localStorage.getItem(stateKey) || '{"c":[0,0,0],"p":-1}'); }
+      catch (_) { return { c: [0, 0, 0], p: -1 }; }
+    };
+    const save = (d) => { try { localStorage.setItem(stateKey, JSON.stringify(d)); } catch (_) {} };
+
+    const draw = () => {
+      const d = load();
+      const sum = d.c.reduce((a, b) => a + b, 0);
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <span style="font-weight:700;">${AUTHOR}</span>
+          <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:#facc15;color:#111827;font-weight:800;">管理者バッジ</span>
+        </div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:8px;">${QUESTION}</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${CHOICES.map((label, i) => {
+            const cnt = d.c[i] || 0;
+            const pct = sum ? Math.round((cnt / sum) * 100) : 0;
+            const picked = d.p === i;
+            return `<button type="button" data-i="${i}" style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:8px;border:1px solid ${picked ? '#facc15' : 'rgba(148,163,184,0.4)'};cursor:pointer;font-weight:600;">
+              <span>${picked ? '✓ ' : ''}${label}</span>
+              <span>${cnt}票 (${pct}%)</span>
+            </button>`;
+          }).join('')}
+        </div>
+      `;
+      card.querySelectorAll('button[data-i]').forEach((b) => {
+        b.onclick = () => {
+          const i = Number(b.getAttribute('data-i'));
+          const cur = load();
+          if (cur.p === i) return;
+          if (cur.p >= 0 && cur.c[cur.p] > 0) cur.c[cur.p] -= 1;
+          cur.c[i] = (cur.c[i] || 0) + 1;
+          cur.p = i;
+          save(cur);
+          draw();
+        };
+      });
+    };
+
+    draw();
+    listEl.prepend(card);
   }
-  new MutationObserver(() => {
-    if (!document.getElementById(POLL_ID)) renderPoll();
-  }).observe(document.documentElement, { childList: true, subtree: true });
+
+  injectIntoStorage();
+  const run = () => { injectIntoStorage(); injectIntoDom(); };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+  setTimeout(run, 800);
 })();
 </script>
 
