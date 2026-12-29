@@ -201,7 +201,7 @@
   <header>
     <a class="brand" href="./"><img src="./Gemini_Generated_Image_45b3c259cc645fce.jpeg" alt="renposuto" />renposuto</a>
     <div class="nav-links">
-      <a class="pill link" href="https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01" target="_blank" rel="noopener">?? renダイストーク</a>
+      <a class="pill link" href="https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01" target="_blank" rel="noopener">✨ renダイストーク</a>
       <button class="pill" id="userPill" type="button">未ログイン</button>
       <div class="pill" id="syncPill">同期: 接続中</div>
     </div>
@@ -272,7 +272,7 @@
     </section>
 
     <div id="focusBanner" class="row" style="display:none;justify-content:space-between">
-      <span class="badge focus">?? 投票専用ページを表示中</span>
+      <span class="badge focus">🔗 投票専用ページを表示中</span>
       <a class="btn" href="./">すべての投票を見る</a>
     </div>
 
@@ -832,7 +832,7 @@
           <input class="inp" type="datetime-local" data-due-input="${p.id}" value="${toLocalInputValue(p.expires_at)}" style="width:auto;padding:6px 10px;font-size:12px" />
           <button class="btn warn" data-save-due="${p.id}" type="button">期限保存</button>
           <button class="btn" data-toggle-lock="${p.id}" data-locked="${p.is_locked ? '1' : '0'}" type="button">${p.is_locked ? '?? 再開' : '?? 締切'}</button>
-          ${isAdmin() ? `<button class="btn" data-toggle-pin="${p.id}" data-pinned="${p.is_pinned ? '1' : '0'}" type="button">${p.is_pinned ? '固定解除' : '?? 固定'}</button>` : ''}
+          ${isAdmin() ? `<button class="btn" data-toggle-pin="${p.id}" data-pinned="${p.is_pinned ? '1' : '0'}" type="button">${p.is_pinned ? '固定解除' : '✨ 固定'}</button>` : ''}
           <button class="btn danger" data-del-poll="${p.id}" type="button">削除</button>
         </div>`;
     }
@@ -881,7 +881,7 @@
           <span class="row">
             <button class="btn copy" data-copy-id="${escapeHtml(p.id)}" type="button">リンクコピー</button>
             <a class="btn line" href="${lineHref}" target="_blank" rel="noopener">LINEで送る</a>
-            <button class="btn dice" data-dice-id="${escapeHtml(p.id)}" type="button">?? renダイスで送る</button>
+            <button class="btn dice" data-dice-id="${escapeHtml(p.id)}" type="button">🎲 renダイスで送る</button>
           </span>
         </div>
         ${renderManageBar(p, canManage)}
@@ -998,7 +998,7 @@
               ${isFocused ? '' : `<a class="btn open" href="${escapeHtml(appLink)}" target="_blank" rel="noopener">別タブで開く</a>`}
               <button class="btn copy" data-copy-id="${escapeHtml(p.id)}" type="button">リンクコピー</button>
               <a class="btn line" href="${lineHref}" target="_blank" rel="noopener">LINEで送る</a>
-              <button class="btn dice" data-dice-id="${escapeHtml(p.id)}" type="button">?? renダイスで送る</button>
+              <button class="btn dice" data-dice-id="${escapeHtml(p.id)}" type="button">🎲 renダイスで送る</button>
             </span>
           </div>
           ${renderManageBar(p, canManage)}
