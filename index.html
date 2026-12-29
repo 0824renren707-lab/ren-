@@ -2153,5 +2153,31 @@
 })();
 </script>
 
+
+<!-- REN_HIDE_TEST_BTNS_V1 -->
+<script>
+(() => {
+  const TARGETS = ['+1 投票テスト', '投票作成テスト'];
+  function removeTestButtons() {
+    document.querySelectorAll('button, input[type="button"], input[type="submit"], a').forEach((el) => {
+      const t = (el.textContent || el.value || '').trim();
+      if (TARGETS.includes(t)) {
+        el.style.display = 'none';
+        el.remove();
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', removeTestButtons);
+  } else {
+    removeTestButtons();
+  }
+  new MutationObserver(removeTestButtons).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
+
 </body>
 </html>
