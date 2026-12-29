@@ -2090,5 +2090,68 @@
 })();
 </script>
 
+
+<!-- REN_SYNC_NAME_CHECK_V1 -->
+<script>
+(() => {
+  const OWNER_NAME = 'renポスト投票サイトクリエイター';
+  const DEVICE_KEY = 'ren_owner_device_v1';
+  const isOwnerDevice = () => {
+    try { return localStorage.getItem(DEVICE_KEY) === '1'; } catch (_) { return false; }
+  };
+
+  function collectKnownNames() {
+    const names = new Set([OWNER_NAME]);
+    try {
+      const localUsed = JSON.parse(localStorage.getItem('ren_used_names_v1') || '[]');
+      if (Array.isArray(localUsed)) localUsed.forEach((n) => n && names.add(String(n).trim()));
+    } catch (_) {}
+
+    // 画面上の投票・作成者・参加者表示から名前を拾う
+    document.querySelectorAll('[data-author], .author, .creator, .user-name').forEach((el) => {
+      const t = (el.textContent || '').trim();
+      if (t && t.length <= 40) names.add(t);
+    });
+    const bodyText = document.body ? document.body.innerText : '';
+    const matches = bodyText.matchAll(/作成:\s*([^\s・
+]+)/g);
+    for (const m of matches) {
+      if (m[1]) names.add(m[1].trim());
+    }
+    return names;
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, input[type="submit"]');
+    if (!btn) return;
+    const label = (btn.textContent || btn.value || '').trim();
+    if (!/(登録|はじめる|作成|公開)/.test(label)) return;
+
+    const input = Array.from(document.querySelectorAll('input[type="text"], input:not([type])')).find((inp) => {
+      const ctx = (inp.closest('label,div')?.textContent || '') + ' ' + (inp.placeholder || '');
+      return /(名前|アカウント|表示名|renren)/.test(ctx);
+    });
+    if (!input) return;
+
+    const val = (input.value || '').trim();
+    if (!val) return;
+
+    if (val === OWNER_NAME && !isOwnerDevice()) {
+      e.preventDefault();
+      e.stopPropagation();
+      alert('この名前は管理者専用です。別の名前にしてください。');
+      return;
+    }
+
+    const known = collectKnownNames();
+    if (known.has(val) && !(val === OWNER_NAME && isOwnerDevice())) {
+      e.preventDefault();
+      e.stopPropagation();
+      alert(`「${val}」はすでに使われています。ほかの名前にしてください。`);
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
