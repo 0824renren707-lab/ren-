@@ -195,17 +195,12 @@
 .card.ren-school-special{background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.34),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.38),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;color:#f8fafc !important;border:1px solid rgba(234,179,8,.65) !important;box-shadow:0 12px 32px rgba(88,28,135,.38),0 0 0 1px rgba(234,179,8,.22) inset !important}
 .card.ren-school-special .muted,.card.ren-school-special .meta{color:#e2e8f0 !important}
 
-</style>
 
-<style id="ren-speaker-card-theme">
-/* REN_SPEAKER_CARD_THEME_V1 */
-section.card[data-speaker-poll="1"],
-section.card.ren-speaker-poll {
-  background: linear-gradient(145deg, #09090b 0%, #2e1065 55%, #4c1d95 88%, #eab308 195%) !important;
-  border: 2px solid #facc15 !important;
-  box-shadow: 0 12px 28px rgba(88, 28, 135, 0.45) !important;
-  color: #fef9c3 !important;
-}
+/* REN_SPEAKER_SPECIAL_STYLE_V2 */
+.badge.ren-creator-badge{background:linear-gradient(90deg,rgba(234,179,8,.28),rgba(168,85,247,.38));color:#fde047;border:1px solid rgba(234,179,8,.7)}
+.card.ren-speaker-special{background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.34),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.38),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;color:#f8fafc !important;border:1px solid rgba(234,179,8,.65) !important;box-shadow:0 12px 32px rgba(88,28,135,.38),0 0 0 1px rgba(234,179,8,.22) inset !important}
+.card.ren-speaker-special .muted,.card.ren-speaker-special .meta{color:#e2e8f0 !important}
+
 </style>
 
 </head>
@@ -1009,6 +1004,7 @@ section.card.ren-speaker-poll {
           isOfficial ? '<span class="admin-badge">👑 公式</span>' : '',
           isFocused ? '<span class="badge focus">🔗 専用ページ</span>' : '',
           p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
+          (String(p.id) === 'poll_speaker_default' || String(p.title || p.question || '').includes('スピーカー好きですか？')) ? '<span class="badge ren-creator-badge">👑 管理者</span>' : '',
           String(p.id) === '1798510240170' ? '<span class="badge ren-creator-badge">✨ クリエイター</span>' : '',
           p.is_locked ? '<span class="badge lock">🔒 締切</span>' : (isExpired ? '<span class="badge lock">⏰ 期限切れ</span>' : ''),
           cdBadge,
@@ -2455,153 +2451,6 @@ section.card.ren-speaker-poll {
 </script>
 
 
-
-
-<!-- REN_STYLE_SPEAKER_ADMIN_V1 -->
-<style>
-  .ren-admin-speaker-card {
-    background: linear-gradient(145deg, #09090b 0%, #2e1065 55%, #4c1d95 85%, #eab308 190%) !important;
-    border: 2px solid #facc15 !important;
-    box-shadow: 0 10px 26px rgba(88, 28, 135, 0.45) !important;
-    color: #fef9c3 !important;
-  }
-  .ren-admin-badge-inline {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: 6px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #facc15 0%, #09090b 55%, #6b21a8 100%);
-    color: #fef08a;
-    border: 1px solid #facc15;
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1.2;
-    vertical-align: middle;
-  }
-  .ren-pin-badge-inline {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: 4px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #3b0764 0%, #09090b 55%, #eab308 140%);
-    color: #fef08a;
-    border: 1px solid #facc15;
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1.2;
-    vertical-align: middle;
-  }
-</style>
-<script>
-(() => {
-  const TARGET_QUESTION = 'スピーカー好きですか？';
-  const AUTHOR = 'renポスト投票サイトクリエイター';
-
-  function decorate() {
-    const els = Array.from(document.querySelectorAll('div, section, article'));
-    const card = els.find((el) => {
-      const txt = el.textContent || '';
-      const r = el.getBoundingClientRect();
-      return txt.includes(TARGET_QUESTION) && txt.includes('作成:') && r.width > 200 && r.height > 120 && r.height < 1200;
-    });
-    if (!card) return;
-
-    // 1. カード自体に黒・紫・黄のテーマを当てる
-    card.classList.add('ren-admin-speaker-card');
-
-    // 2. 作成者名＋アイコンの後ろに「👑 管理者」と「📌 固定」をまとめて追加
-    if (!card.querySelector('.ren-admin-badge-inline')) {
-      const authorNode = Array.from(card.querySelectorAll('span, strong, b, a')).find(
-        (el) => (el.textContent || '').trim() === AUTHOR
-      );
-      if (authorNode) {
-        let insertAfter = authorNode;
-        const next = authorNode.nextElementSibling;
-        if (next && (next.tagName === 'IMG' || next.tagName === 'SVG' || next.tagName === 'CANVAS' || next.getBoundingClientRect().width <= 28)) {
-          insertAfter = next;
-        }
-
-        const pinBadge = document.createElement('span');
-        pinBadge.className = 'ren-pin-badge-inline';
-        pinBadge.textContent = '📌 固定';
-
-        const adminBadge = document.createElement('span');
-        adminBadge.className = 'ren-admin-badge-inline';
-        adminBadge.textContent = '👑 管理者';
-
-        insertAfter.insertAdjacentElement('afterend', pinBadge);
-        insertAfter.insertAdjacentElement('afterend', adminBadge);
-      }
-    }
-
-    // 3. カード上部にも固定表示が無ければ追加（元のバッジ構成は壊さない）
-    const cardText = card.textContent || '';
-    if (!cardText.includes('固定') && !card.querySelector('.ren-pin-badge-top')) {
-      const titleEl = Array.from(card.querySelectorAll('h1,h2,h3,h4,div,span,p')).find((el) => {
-        const t = (el.textContent || '').trim();
-        return t === TARGET_QUESTION || (t.includes(TARGET_QUESTION) && t.length < 40 && el.children.length === 0);
-      });
-      if (titleEl && titleEl.parentElement) {
-        const topPin = document.createElement('span');
-        topPin.className = 'ren-pin-badge-inline ren-pin-badge-top';
-        topPin.textContent = '📌 固定';
-        titleEl.insertAdjacentElement('afterend', topPin);
-      }
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', decorate);
-  } else {
-    decorate();
-  }
-  setTimeout(decorate, 400);
-  setTimeout(decorate, 1200);
-  new MutationObserver(decorate).observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-
-
-<!-- REN_SPEAKER_NATIVE_DECORATE_V1 -->
-<script>
-(() => {
-  const Q = 'スピーカー好きですか？';
-  const sync = () => {
-    document.querySelectorAll('section.card').forEach((sec) => {
-      if (!(sec.textContent || '').includes(Q)) return;
-      sec.classList.add('pinned', 'ren-speaker-poll');
-      sec.setAttribute('data-speaker-poll', '1');
-      if (!sec.querySelector('.badge.pin')) {
-        const head = sec.querySelector('.card-head, header, .badges, .meta') || sec.firstElementChild;
-        if (head) {
-          const pin = document.createElement('span');
-          pin.className = 'badge pin';
-          pin.textContent = '📌 固定';
-          head.appendChild(pin);
-        }
-      }
-      if (!sec.querySelector('.admin-badge')) {
-        const authorEl = Array.from(sec.querySelectorAll('span, strong, small, a, div')).find(
-          (el) => (el.textContent || '').trim() === 'renポスト投票サイトクリエイター'
-        );
-        if (authorEl && authorEl.parentElement) {
-          const adm = document.createElement('span');
-          adm.className = 'admin-badge';
-          adm.textContent = '👑 公式';
-          authorEl.insertAdjacentElement('afterend', adm);
-        }
-      }
-    });
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
-  else sync();
-  new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script>
 
 
 <!-- REN_RESTORE_SPEAKER_IN_POLLS_V1 -->
