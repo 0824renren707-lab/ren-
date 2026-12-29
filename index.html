@@ -22,6 +22,1520 @@
   <meta name="twitter:description" content="みんなでつくるリアルタイム投票サイト" />
   <meta name="twitter:image" content="https://0824renren707-lab.github.io/ren-/Gemini_Generated_Image_45b3c259cc645fce.jpeg" />
 
-  </body>
+  <style>
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;min-height:100%;
+      font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Segoe UI",system-ui,sans-serif;
+      color:#1e293b;background:#0f172a;overflow-x:hidden;
+    }
+    body::before{
+      content:"";position:fixed;inset:0;z-index:-2;
+      background-color:#0f172a;
+      background-image:
+        linear-gradient(180deg, rgba(15,23,42,.08) 0%, rgba(15,23,42,.24) 100%),
+        url('./bg.jpg'),
+        radial-gradient(circle at 20% 20%, #1e3a5f, #0f172a 70%);
+      background-position:center center;background-size:cover;background-repeat:no-repeat;
+      pointer-events:none;
+    }
+    header{
+      position:sticky;top:0;z-index:20;
+      background:rgba(255,255,255,.72);
+      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(255,255,255,.55);
+      padding:12px 16px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      box-shadow:0 4px 20px rgba(15,23,42,.10);
+    }
+    .brand{
+      font-size:20px;font-weight:800;color:#0f172a;
+      letter-spacing:.06em;text-decoration:none;white-space:nowrap;
+      display:flex;align-items:center;gap:8px;
+    }
+    .brand img{width:28px;height:28px;border-radius:8px;object-fit:cover;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+    .nav-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .pill{
+      font-size:12px;font-weight:600;color:#334155;
+      background:rgba(255,255,255,.88);padding:6px 12px;border-radius:999px;
+      border:1px solid rgba(148,163,184,.35);text-decoration:none;white-space:nowrap;
+      cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+    }
+    .pill.link{background:#0f172a;color:#fff;border-color:transparent}
+    .pill.admin{
+      background:linear-gradient(135deg,#0f172a,#1e293b);
+      color:#facc15;border-color:rgba(250,204,21,.6);font-weight:800;
+    }
+    .inline-icon{
+      width:15px;height:15px;border-radius:4px;object-fit:cover;
+      vertical-align:-2px;margin-left:4px;display:inline-block;
+      box-shadow:0 1px 3px rgba(0,0,0,.25);
+    }
+    main{max-width:720px;margin:0 auto;padding:24px 14px 70px;display:flex;flex-direction:column;gap:18px}
+    .card{
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,.68);border-radius:22px;padding:22px;
+      display:flex;flex-direction:column;gap:13px;
+      box-shadow:0 18px 42px rgba(15,23,42,.24);
+    }
+    .card.pinned{background:rgba(255,252,240,.86);border-color:rgba(234,179,8,.6)}
+    .card.focused{border-color:#0ea5e9;box-shadow:0 0 0 2px rgba(14,165,233,.35),0 18px 42px rgba(15,23,42,.28)}
+    .invite-bar{
+      display:none;
+      background:linear-gradient(135deg, rgba(15,23,42,.92), rgba(30,58,95,.92));
+      color:#fff;border:1px solid rgba(255,255,255,.35);
+      border-radius:18px;padding:14px 16px;
+      align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      box-shadow:0 14px 32px rgba(15,23,42,.28);
+    }
+    .invite-bar.show{display:flex}
+    .invite-bar-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+    .h{font-size:17px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .admin-name{color:#eab308;font-weight:900;text-shadow:0 1px 2px rgba(15,23,42,.35)}
+    .admin-badge{
+      display:inline-flex;align-items:center;gap:4px;background:#0f172a;color:#facc15;
+      font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid rgba(250,204,21,.55);
+    }
+    .label{font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;display:block}
+    .badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e2e8f0;color:#475569}
+    .badge.pin{background:#fef3c7;color:#b45309}
+    .badge.lock{background:#fee2e2;color:#b91c1c}
+    .badge.focus{background:#e0f2fe;color:#0369a1}
+    .badge.due{background:#f1f5f9;color:#334155}
+    .badge.cd{background:#fef9c3;color:#854d0e;font-variant-numeric:tabular-nums}
+    .badge.cd.urgent{background:#fee2e2;color:#b91c1c}
+    .inp{
+      width:100%;border:1px solid rgba(148,163,184,.48);background:rgba(255,255,255,.92);
+      color:#0f172a;border-radius:12px;padding:11px 13px;font-size:14px;outline:none;transition:.15s;
+    }
+    .inp:focus{border-color:#0f172a;box-shadow:0 0 0 3px rgba(15,23,42,.08)}
+    .color-bar{
+      display:none;background:rgba(15,23,42,.08);border:1px solid rgba(234,179,8,.45);
+      border-radius:12px;padding:10px 12px;align-items:center;gap:10px;flex-wrap:wrap;
+    }
+    .color-bar.show{display:flex}
+    .swatch{width:26px;height:26px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.22);cursor:pointer}
+    .opt-row{display:flex;gap:6px;align-items:center}
+    .del-opt{border:1px solid rgba(239,68,68,.35);background:#fff;color:#dc2626;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer;flex-shrink:0}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .btn{
+      border:1px solid rgba(148,163,184,.45);background:#ffffff;color:#1e293b;
+      border-radius:12px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;
+      transition:.15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
+    }
+    .btn:hover:not(:disabled){background:#f1f5f9}
+    .btn:disabled{opacity:.45;cursor:default}
+    .btn.primary{background:#0f172a;color:#fff;border-color:transparent}
+    .btn.open{background:#0284c7;color:#fff;border-color:transparent}
+    .btn.yes{background:#0ea5e9;color:#fff;border-color:transparent;font-size:14px;padding:10px 22px}
+    .btn.no{background:#e2e8f0;color:#334155;border-color:transparent;font-size:14px;padding:10px 22px}
+    .btn.line{background:#06c755;color:#fff;border-color:transparent}
+    .btn.dice{background:#4f46e5;color:#fff;border-color:transparent}
+    .btn.copy{background:#e0f2fe;color:#0369a1;border-color:rgba(3,105,161,.2)}
+    .btn.warn{background:#fef3c7;color:#b45309;border-color:rgba(217,119,6,.3)}
+    .btn.danger{background:#fee2e2;color:#b91c1c;border-color:rgba(220,38,38,.3)}
+    .img-preview{max-width:100%;max-height:260px;border-radius:14px;object-fit:cover;border:1px solid rgba(148,163,184,.35);display:none}
+    .poll-img{width:100%;max-height:360px;object-fit:cover;border-radius:14px;border:1px solid rgba(148,163,184,.3)}
+    .url-box{
+      font-size:12px;color:#334155;background:#f8fafc;border:1px solid rgba(148,163,184,.35);
+      border-radius:9px;padding:7px 10px;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    }
+    .opt{
+      position:relative;width:100%;text-align:left;border:1px solid rgba(148,163,184,.38);
+      background:rgba(255,255,255,.94);color:#0f172a;border-radius:13px;padding:12px 15px;
+      font-size:14px;font-weight:600;cursor:pointer;overflow:hidden;
+      display:flex;justify-content:space-between;align-items:center;gap:10px;transition:.15s;
+    }
+    .opt:hover:not(:disabled){border-color:#0f172a}
+    .opt:disabled{cursor:default}
+    .opt.voted{border-color:#0f172a;box-shadow:0 0 0 1px #0f172a inset}
+    .bar{position:absolute;inset:0 auto 0 0;background:rgba(15,23,42,.08);z-index:0;transition:width .3s ease}
+    .opt.voted .bar{background:rgba(14,165,233,.18)}
+    .opt-text,.opt-stat{position:relative;z-index:1}
+    .opt-stat{font-size:12px;color:#475569;font-weight:700;white-space:nowrap}
+    .meta{font-size:12px;color:#475569;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .toast{
+      position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+      background:#0f172a;color:#fff;font-weight:700;font-size:13px;
+      padding:10px 18px;border-radius:999px;z-index:200;display:none;
+      box-shadow:0 10px 28px rgba(15,23,42,.35);max-width:90vw;text-align:center;
+    }
+    .toast.show{display:block}
+    .overlay{
+      position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.52);
+      backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+      display:none;align-items:center;justify-content:center;padding:16px;
+    }
+    .overlay.show{display:flex}
+    .modal-card{width:100%;max-width:420px;background:rgba(255,255,255,.94);text-align:center}
+    .auth-card{width:100%;max-width:420px;background:rgba(255,255,255,.90)}
+    .tabs{display:flex;gap:6px;background:#e2e8f0;padding:4px;border-radius:12px}
+    .tab{flex:1;border:none;background:transparent;color:#475569;padding:8px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer}
+    .tab.active{background:#fff;color:#0f172a;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+
+    @keyframes renRainbowShift{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+    .rainbow-admin{
+      background:linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444) !important;
+      background-size:260% 100% !important;
+      -webkit-background-clip:text !important;
+      background-clip:text !important;
+      color:transparent !important;
+      -webkit-text-fill-color:transparent !important;
+      font-weight:900 !important;
+      animation:renRainbowShift 3.5s linear infinite !important;
+      text-shadow:none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="./Gemini_Generated_Image_45b3c259cc645fce.jpeg" alt="renposuto" />renposuto</a>
+    <div class="nav-links">
+      <a class="pill link" href="https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01" target="_blank" rel="noopener">🎲 renダイストーク</a>
+      <button class="pill" id="userPill" type="button">未ログイン</button>
+      <div class="pill" id="syncPill">同期: 接続中</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1ヶ月限定：サイト開設記念クイズバナー -->
+    <div id="quizEventBanner" style="display:none;background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#facc15;border:1px solid rgba(250,204,21,.65);border-radius:18px;padding:14px 16px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 14px 32px rgba(15,23,42,.28)">
+      <div style="font-size:14px;font-weight:800">🎉 サイト開設記念！自分の好きなものクイズ</div>
+      <button class="btn" id="openQuizBtn" type="button" style="background:#facc15;color:#0f172a;border:none;font-weight:900">クイズをつくる（1ヶ月限定）</button>
+    </div>
+
+    <div id="inviteBar" class="invite-bar">
+      <div class="invite-bar-title">✨ 自分も投票つくりますか？</div>
+      <div class="row">
+        <button class="btn open" id="inviteCreateBtn" type="button">自分も投票つくりますか？</button>
+        <button class="btn" id="showAllBtn" type="button" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)">一覧を見る</button>
+      </div>
+    </div>
+
+    <section class="card" id="createCard">
+      <div class="h">新しく投票をつくる</div>
+
+      <div>
+        <label class="label" for="creatorName">名前（表示名）</label>
+        <input id="creatorName" class="inp" maxlength="32" placeholder="あなたの名前" />
+      </div>
+
+      <div>
+        <label class="label" for="pollTitle">質問・お題</label>
+        <input id="pollTitle" class="inp" maxlength="80" placeholder="例: 今日の夜なにする？" />
+      </div>
+
+      <div id="adminColorBar" class="color-bar">
+        <span class="label" style="margin:0;color:#b45309">👑 管理者専用 文字カラー:</span>
+        <input id="titleColorPicker" type="color" value="#eab308" style="width:36px;height:28px;border:none;background:none;cursor:pointer" />
+        <button class="swatch" type="button" data-color="#eab308" style="background:#eab308" title="公式イエロー"></button>
+        <button class="swatch" type="button" data-color="#f59e0b" style="background:#f59e0b" title="ゴールド"></button>
+        <button class="swatch" type="button" data-color="#0f172a" style="background:#0f172a" title="ブラック"></button>
+        <button class="swatch" type="button" data-color="#ef4444" style="background:#ef4444" title="レッド"></button>
+        <button class="swatch" type="button" data-color="#0ea5e9" style="background:#0ea5e9" title="ブルー"></button>
+      </div>
+
+      <div>
+        <label class="label" for="pollExpires">期限（任意・あとからも変更できます）</label>
+        <input id="pollExpires" class="inp" type="datetime-local" />
+      </div>
+
+      <div>
+        <label class="label" for="pollImage">画像をのせる（任意）</label>
+        <input id="pollImage" class="inp" type="file" accept="image/*" />
+        <img id="imgPreview" class="img-preview" alt="プレビュー" style="margin-top:8px" />
+        <button class="btn" id="clearImgBtn" type="button" style="display:none;margin-top:6px">画像をけす</button>
+      </div>
+
+      <div>
+        <label class="label">投票の言葉（選択肢）</label>
+        <div id="optInputs" style="display:flex;flex-direction:column;gap:8px">
+          <div class="opt-row"><input class="inp opt-inp" maxlength="40" placeholder="選択肢 1" /></div>
+          <div class="opt-row"><input class="inp opt-inp" maxlength="40" placeholder="選択肢 2" /></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="addOptBtn" type="button">＋ 選択肢を増やす</button>
+        <button class="btn primary" id="createPollBtn" type="button">公開して専用ページへ</button>
+      </div>
+    </section>
+
+    <div id="focusBanner" class="row" style="display:none;justify-content:space-between">
+      <span class="badge focus">🔗 投票専用ページを表示中</span>
+      <a class="btn" href="./">すべての投票を見る</a>
+    </div>
+
+    <div id="pollList" style="display:flex;flex-direction:column;gap:14px"></div>
+  </main>
+
+  <!-- 投票後の案内モーダル -->
+  <div id="afterVoteOverlay" class="overlay">
+    <section class="card modal-card">
+      <div class="h" style="justify-content:center">投票ありがとう！</div>
+      <div style="font-size:15px;font-weight:700;color:#0f172a">自分も投票つくりますか？</div>
+      <div class="row" style="justify-content:center;margin-top:4px">
+        <button class="btn yes" id="afterVoteYesBtn" type="button">はい</button>
+        <button class="btn no" id="afterVoteNoBtn" type="button">いいえ</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 期限切れ結果発表モーダル -->
+  <div id="resultOverlay" class="overlay">
+    <section class="card modal-card" style="max-width:460px;text-align:left">
+      <div class="h" style="justify-content:center">🎉 投票結果発表！</div>
+      <div style="font-size:13px;color:#475569;text-align:center">期限が終了した投票はこのような結果でした</div>
+      <div id="resultOverlayBody" style="display:flex;flex-direction:column;gap:10px;margin-top:4px"></div>
+      <div class="row" style="justify-content:center;margin-top:8px">
+        <button class="btn primary" id="resultCloseBtn" type="button">とじる</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 1ヶ月限定：自分の好きなものクイズ作成モーダル -->
+  <div id="quizOverlay" class="overlay">
+    <section class="card modal-card" style="max-width:480px;text-align:left;max-height:90vh;overflow-y:auto">
+      <div class="h">🎉 自分の好きなものクイズ <span id="quizStepBadge" class="badge focus">1 / 5問目</span></div>
+
+      <div>
+        <label class="label" for="quizTitleInp">題名（例：俺はお菓子は何が好きでしょう？）</label>
+        <input id="quizTitleInp" class="inp" maxlength="80" placeholder="例: 俺はお菓子は何が好きでしょう？" />
+      </div>
+
+      <div>
+        <label class="label" for="quizImageInp">画像をのせる（任意）</label>
+        <input id="quizImageInp" class="inp" type="file" accept="image/*" />
+        <img id="quizImgPreview" class="img-preview" alt="プレビュー" style="margin-top:8px" />
+      </div>
+
+      <div>
+        <label class="label">選択肢（最大8個・正解の丸ボタンを押してね）</label>
+        <div id="quizOptInputs" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button class="btn" id="quizAddOptBtn" type="button" style="margin-top:8px">＋ 選択肢を増やす（最大8個）</button>
+      </div>
+
+      <div id="quizNextConfirm" style="display:none;background:#fef9c3;border:1px solid rgba(234,179,8,.6);border-radius:12px;padding:10px 12px">
+        <div style="font-size:13px;font-weight:800;color:#854d0e;margin-bottom:8px">正解が選ばれたよ！次の問題も作りますか？</div>
+        <div class="row">
+          <button class="btn yes" id="quizNextYesBtn" type="button" style="padding:6px 16px;font-size:12.5px">はい（次の問題へ）</button>
+          <button class="btn no" id="quizNextNoBtn" type="button" style="padding:6px 16px;font-size:12.5px">いいえ（ここで作成）</button>
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:space-between;margin-top:6px">
+        <button class="btn" id="quizCancelBtn" type="button">とじる</button>
+        <button class="btn primary" id="quizSubmitBtn" type="button">1つにまとめて作成（期限1日）</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ログイン / 新規登録モーダル -->
+  <div id="authOverlay" class="overlay">
+    <section class="card auth-card">
+      <div class="h">renposuto へようこそ</div>
+      <div style="font-size:13px;color:#334155">はじめて使う人はアカウント名とパスワードを決めて登録してね。</div>
+      <div class="tabs">
+        <button class="tab active" id="tabRegister" type="button">新規登録</button>
+        <button class="tab" id="tabLogin" type="button">ログイン</button>
+      </div>
+      <div>
+        <label class="label" for="authUser">アカウント名</label>
+        <input id="authUser" class="inp" maxlength="32" placeholder="例: renren" autocomplete="username" />
+      </div>
+      <div>
+        <label class="label" for="authPass">パスワード（4文字以上）</label>
+        <input id="authPass" class="inp" type="password" maxlength="64" placeholder="パスワード" autocomplete="current-password" />
+      </div>
+      <button class="btn primary" id="authSubmitBtn" type="button" style="width:100%">登録してはじめる</button>
+      <div id="authMsg" style="font-size:12px;color:#dc2626;min-height:16px"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">コピーしました</div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://akhkfrsxjnjhquvssylb.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_n3PZW3oH6eGwu5vVRiGk8g_cgxnF7Al';
+    const DICE_TALK_URL = 'https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01';
+    const ADMIN_NAME = 'renポスト投票サイトクリエイター';
+    const SITE_ICON = './Gemini_Generated_Image_45b3c259cc645fce.jpeg';
+    const NOTIFY_META_URL = './notify.json';
+    const CHECK_INTERVAL_MS = 10000;
+    const DEFAULT_COUNTDOWN_SECONDS = 30;
+    const DEFAULT_UPDATE_MESSAGE = 'アップデート検知しました';
+    const AUTO_HIDE_MS = 30 * 60 * 1000;
+
+    const QUIZ_EVENT_END = new Date('2027-01-28T23:59:59+09:00').getTime();
+    const MAX_QUIZ_QUESTIONS = 5;
+    const MAX_QUIZ_OPTIONS = 8;
+    const CIRCLED_NUMS = ['①','②','③','④','⑤','⑥','⑦','⑧'];
+
+    const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+      window.sb = sb;
+
+    const DEVICE_KEY = 'renposuto_device_id';
+    const USER_KEY = 'renposuto_user_v1';
+    const VOTED_KEY = 'renposuto_voted_v1';
+    const SEEN_RESULTS_KEY = 'renposuto_seen_results_v1';
+    const SEEN_NOTIFY_KEY = 'renposuto_seen_notify_v1';
+
+    let deviceId = localStorage.getItem(DEVICE_KEY);
+    if (!deviceId) {
+      deviceId = 'dev-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36);
+      localStorage.setItem(DEVICE_KEY, deviceId);
+    }
+
+    const loadVoted = () => { try { return JSON.parse(localStorage.getItem(VOTED_KEY) || '{}'); } catch { return {}; } };
+    const saveVoted = (obj) => localStorage.setItem(VOTED_KEY, JSON.stringify(obj));
+    const loadSeenResults = () => { try { return JSON.parse(localStorage.getItem(SEEN_RESULTS_KEY) || '[]'); } catch { return []; } };
+    const saveSeenResults = (arr) => localStorage.setItem(SEEN_RESULTS_KEY, JSON.stringify(arr));
+
+    let currentUser = localStorage.getItem(USER_KEY) || '';
+    let authMode = 'register';
+    let selectedImageData = '';
+    let polls = [];
+    let votes = [];
+    const quizStepMap = {};
+
+    let quizQuestions = [];
+    let quizCurrentImg = '';
+    let quizCorrectIdx = null;
+
+    const qs = new URLSearchParams(location.search);
+    const focusPollId = qs.get('poll') || '';
+    let pendingNotifyKey = '';
+    let countdownTimer = null;
+    let remainingSec = DEFAULT_COUNTDOWN_SECONDS;
+
+    const el = (id) => document.getElementById(id);
+    const isAdmin = () => currentUser === ADMIN_NAME;
+
+    const toast = (msg) => {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    };
+
+    function basePath() {
+      const path = location.pathname.replace(/index\.html$/, '');
+      const dir = path.endsWith('/') ? path : `${path}/`;
+      return `${location.origin}${dir}`;
+    }
+
+    function pollAppUrl(pollId) {
+      return `${basePath()}?poll=${encodeURIComponent(pollId)}`;
+    }
+
+    function shareText(title, options, link) {
+      const optsLine = Array.isArray(options) && options.length
+        ? `\n選択肢: ${options.join(' / ')}`
+        : '';
+      return `【投票】${title}｜renposuto${optsLine}\n${link}`;
+    }
+
+    function lineShareHref(title, options, link) {
+      return `https://line.me/R/msg/text/?${encodeURIComponent(shareText(title, options, link))}`;
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${mm}/${dd} ${hh}:${mi}`;
+    }
+
+    function formatCountdown(iso) {
+      if (!iso) return null;
+      const diff = new Date(iso).getTime() - Date.now();
+      if (isNaN(diff) || diff <= 0) return null;
+      const sec = Math.floor(diff / 1000);
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return {
+        urgent: diff < 3600000,
+        text: d > 0 ? `⏳ 残り ${d}日 ${pad(h)}:${pad(m)}:${pad(s)}` : `⏳ 残り ${pad(h)}:${pad(m)}:${pad(s)}`
+      };
+    }
+
+    function toLocalInputValue(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    async function hashPassword(pw) {
+      const enc = new TextEncoder().encode(pw);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function applyAdminTitlePreview() {
+      const titleInput = el('pollTitle');
+      if (!titleInput) return;
+      if (isAdmin()) {
+        titleInput.style.color = el('titleColorPicker').value || '#eab308';
+        titleInput.style.fontWeight = '800';
+      } else {
+        titleInput.style.color = '#0f172a';
+        titleInput.style.fontWeight = '400';
+      }
+    }
+
+    function updateUserUI() {
+      const pill = el('userPill');
+      if (currentUser) {
+        if (isAdmin()) {
+          pill.innerHTML = `👑 ${ADMIN_NAME}<img class="inline-icon" src="${SITE_ICON}" alt="" />`;
+          pill.classList.add('admin');
+          el('adminColorBar').classList.add('show');
+          el('creatorName').value = ADMIN_NAME;
+          el('creatorName').readOnly = true;
+          el('creatorName').style.color = '#eab308';
+          el('creatorName').style.fontWeight = '800';
+        } else {
+          pill.textContent = `👤 ${currentUser}（ログアウト）`;
+          pill.classList.remove('admin');
+          el('adminColorBar').classList.remove('show');
+          el('creatorName').readOnly = false;
+          el('creatorName').style.color = '#0f172a';
+          el('creatorName').style.fontWeight = '400';
+          if (!el('creatorName').value.trim()) el('creatorName').value = currentUser;
+        }
+        el('authOverlay').classList.remove('show');
+      } else {
+        pill.textContent = 'ログイン / 登録';
+        pill.classList.remove('admin');
+        el('adminColorBar').classList.remove('show');
+        el('authOverlay').classList.add('show');
+      }
+      applyAdminTitlePreview();
+    }
+
+    function openCreateForm() {
+      const card = el('createCard');
+      if (!card) return;
+      if (location.search.includes('poll=')) {
+        history.replaceState(null, '', basePath());
+      }
+      el('inviteBar').classList.remove('show');
+      el('focusBanner').style.display = 'none';
+      card.style.display = 'flex';
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    el('inviteCreateBtn').onclick = openCreateForm;
+    el('showAllBtn').onclick = () => { location.href = basePath(); };
+    el('afterVoteYesBtn').onclick = () => {
+      el('afterVoteOverlay').classList.remove('show');
+      openCreateForm();
+    };
+    el('afterVoteNoBtn').onclick = () => el('afterVoteOverlay').classList.remove('show');
+
+    el('titleColorPicker').oninput = applyAdminTitlePreview;
+    document.querySelectorAll('.swatch[data-color]').forEach(btn => {
+      btn.onclick = () => { el('titleColorPicker').value = btn.dataset.color; applyAdminTitlePreview(); };
+    });
+
+    el('userPill').onclick = () => {
+      if (currentUser) {
+        if (confirm('ログアウトする？')) {
+          localStorage.removeItem(USER_KEY);
+          currentUser = '';
+          el('creatorName').value = '';
+          updateUserUI();
+        }
+      } else {
+        el('authOverlay').classList.add('show');
+      }
+    };
+
+    el('tabRegister').onclick = () => {
+      authMode = 'register';
+      el('tabRegister').classList.add('active');
+      el('tabLogin').classList.remove('active');
+      el('authSubmitBtn').textContent = '登録してはじめる';
+      el('authMsg').textContent = '';
+    };
+    el('tabLogin').onclick = () => {
+      authMode = 'login';
+      el('tabLogin').classList.add('active');
+      el('tabRegister').classList.remove('active');
+      el('authSubmitBtn').textContent = 'ログインする';
+      el('authMsg').textContent = '';
+    };
+
+    el('authSubmitBtn').onclick = async () => {
+      const username = el('authUser').value.trim();
+      const pw = el('authPass').value;
+      const msg = el('authMsg');
+      msg.textContent = '';
+      if (!username) { msg.textContent = 'アカウント名を入れてね'; return; }
+      if (pw.length < 4) { msg.textContent = 'パスワードは4文字以上にしてね'; return; }
+      const pwHash = await hashPassword(pw);
+
+      if (authMode === 'register') {
+        const { error } = await sb.from('renposuto_users').insert({ username, password_hash: pwHash });
+        if (error) {
+          msg.textContent = error.code === '23505'
+            ? 'そのアカウント名はすでに使われているよ。ログインタブから入ってね'
+            : `エラー: ${error.message}`;
+          return;
+        }
+        currentUser = username;
+        localStorage.setItem(USER_KEY, currentUser);
+        el('authPass').value = '';
+        updateUserUI();
+        toast(`ようこそ、${currentUser} さん！`);
+      } else {
+        const { data, error } = await sb.from('renposuto_users')
+          .select('username, password_hash')
+          .eq('username', username)
+          .maybeSingle();
+        if (error) { msg.textContent = `エラー: ${error.message}`; return; }
+        if (!data || data.password_hash !== pwHash) {
+          msg.textContent = 'アカウント名かパスワードがちがうよ';
+          return;
+        }
+        currentUser = username;
+        localStorage.setItem(USER_KEY, currentUser);
+        el('authPass').value = '';
+        updateUserUI();
+        toast(`おかえり、${currentUser} さん！`);
+      }
+    };
+
+    el('pollImage').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          selectedImageData = canvas.toDataURL('image/jpeg', 0.72);
+          el('imgPreview').src = selectedImageData;
+          el('imgPreview').style.display = 'block';
+          el('clearImgBtn').style.display = 'inline-flex';
+        };
+        img.onerror = () => toast('画像の読み込みに失敗しました');
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    el('clearImgBtn').onclick = () => {
+      selectedImageData = '';
+      el('pollImage').value = '';
+      el('imgPreview').style.display = 'none';
+      el('clearImgBtn').style.display = 'none';
+    };
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function copyText(text, msg = 'リンクをコピーしました') {
+      try { await navigator.clipboard.writeText(text); toast(msg); }
+      catch { prompt('このリンクをコピーしてね', text); }
+    }
+
+    async function sendToRenDice(title, options, link) {
+      await copyText(`📊${shareText(title, options, link)}`, 'コピーしました。renダイストークに貼って送ってね');
+      window.open(DICE_TALK_URL, '_blank', 'noopener');
+    }
+
+    function renumberOptions() {
+      el('optInputs').querySelectorAll('.opt-inp').forEach((inp, i) => inp.placeholder = `選択肢 ${i + 1}`);
+    }
+
+    el('addOptBtn').onclick = () => {
+      const wrap = el('optInputs');
+      const count = wrap.querySelectorAll('.opt-inp').length;
+      if (count >= 10) return toast('選択肢は最大10個までだよ');
+      const row = document.createElement('div');
+      row.className = 'opt-row';
+      const inp = document.createElement('input');
+      inp.className = 'inp opt-inp';
+      inp.maxLength = 40;
+      inp.placeholder = `選択肢 ${count + 1}`;
+      const del = document.createElement('button');
+      del.className = 'del-opt';
+      del.type = 'button';
+      del.textContent = '×';
+      del.onclick = () => { row.remove(); renumberOptions(); };
+      row.appendChild(inp);
+      row.appendChild(del);
+      wrap.appendChild(row);
+    };
+
+    el('createPollBtn').onclick = async () => {
+      if (!currentUser) {
+        el('authOverlay').classList.add('show');
+        return toast('先にアカウント登録・ログインしてね');
+      }
+      const creator = isAdmin() ? ADMIN_NAME : (el('creatorName').value.trim() || currentUser || '匿名');
+      const title = el('pollTitle').value.trim();
+      const options = [...document.querySelectorAll('.opt-inp')].map(i => i.value.trim()).filter(Boolean);
+      const expVal = el('pollExpires').value;
+      if (!title) return toast('お題を入れてね');
+      if (options.length < 2) return toast('選択肢は2つ以上入れてね');
+
+      const id = String(Date.now());
+      const payload = { id, title, options, creator };
+      if (selectedImageData) payload.image_data = selectedImageData;
+      if (expVal) payload.expires_at = new Date(expVal).toISOString();
+      if (isAdmin()) payload.title_color = el('titleColorPicker').value;
+
+      const { error } = await sb.from('renposuto_polls').insert(payload);
+      if (error) return toast(`作成エラー: ${error.message}`);
+
+      location.href = pollAppUrl(id);
+    };
+
+    function parseQuizSet(poll) {
+      if (!poll || !Array.isArray(poll.options) || poll.options.length !== 1) return null;
+      try {
+        const parsed = JSON.parse(poll.options[0]);
+        if (parsed && parsed.__quizSet && Array.isArray(parsed.questions) && parsed.questions.length) {
+          return parsed.questions;
+        }
+      } catch {}
+      return null;
+    }
+
+    function updateCountdowns() {
+      document.querySelectorAll('[data-cd-expires]').forEach(badge => {
+        const iso = badge.getAttribute('data-cd-expires');
+        const cd = formatCountdown(iso);
+        if (!cd) {
+          badge.textContent = '⏰ 期限切れ';
+          badge.className = 'badge lock';
+        } else {
+          badge.textContent = cd.text;
+          badge.className = cd.urgent ? 'badge cd urgent' : 'badge cd';
+        }
+      });
+    }
+
+    function showExpiredResultPopup() {
+      const overlay = el('resultOverlay');
+      const body = el('resultOverlayBody');
+      if (!overlay || !body) return;
+
+      const seen = loadSeenResults();
+      const now = Date.now();
+      const target = polls.find(p => {
+        if (!p.expires_at) return false;
+        const exp = new Date(p.expires_at).getTime();
+        return !isNaN(exp) && exp <= now && !seen.includes(p.id);
+      });
+      if (!target) return;
+
+      const qsList = parseQuizSet(target);
+      const pv = votes.filter(v => v.poll_id === target.id);
+
+      if (qsList) {
+        body.innerHTML = `
+          <div style="font-size:15px;font-weight:800;color:#0f172a;text-align:center">「${escapeHtml(target.title)}」</div>
+          ${qsList.map((q, qIdx) => {
+            const qVotes = pv.filter(v => Math.floor(v.option_index / 100) === qIdx);
+            const total = qVotes.length;
+            const rows = q.options.map((label, idx) => {
+              const cnt = qVotes.filter(v => (v.option_index % 100) === idx).length;
+              const pct = total ? Math.round((cnt / total) * 100) : 0;
+              const isAns = q.correctIdx === idx;
+              return `<div class="opt ${isAns ? 'voted' : ''}" style="cursor:default">
+                <span class="bar" style="width:${pct}%"></span>
+                <span class="opt-text">${isAns ? '👑 ' : ''}${escapeHtml(label)}</span>
+                <span class="opt-stat">${cnt}票 (${pct}%)</span>
+              </div>`;
+            }).join('');
+            return `<div style="display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:13px;font-weight:800;color:#0f172a">第${qIdx + 1}問: ${escapeHtml(q.title)}</div>
+              ${rows}
+            </div>`;
+          }).join('')}
+        `;
+      } else {
+        const total = pv.length;
+        const opts = Array.isArray(target.options) ? target.options : [];
+        const rows = opts.map((label, idx) => {
+          const cnt = pv.filter(v => v.option_index === idx).length;
+          const pct = total ? Math.round((cnt / total) * 100) : 0;
+          return { label, cnt, pct };
+        });
+        const maxCnt = Math.max(0, ...rows.map(r => r.cnt));
+
+        body.innerHTML = `
+          <div style="font-size:15px;font-weight:800;color:#0f172a;text-align:center">「${escapeHtml(target.title)}」</div>
+          ${rows.map(r => {
+            const isWin = maxCnt > 0 && r.cnt === maxCnt;
+            return `<div class="opt ${isWin ? 'voted' : ''}" style="cursor:default">
+              <span class="bar" style="width:${r.pct}%"></span>
+              <span class="opt-text">${isWin ? '👑 ' : ''}${escapeHtml(r.label)}</span>
+              <span class="opt-stat">${r.cnt}票 (${r.pct}%)</span>
+            </div>`;
+          }).join('')}
+          <div style="font-size:12px;color:#475569;text-align:right">合計 ${total} 票</div>
+        `;
+      }
+
+      el('resultCloseBtn').onclick = () => {
+        overlay.classList.remove('show');
+        const nextSeen = [...new Set([...loadSeenResults(), target.id])];
+        saveSeenResults(nextSeen);
+      };
+
+      overlay.classList.add('show');
+    }
+
+    function renderManageBar(p, canManage) {
+      if (!canManage) return '';
+      return `
+        <div class="row" style="border-top:1px dashed rgba(148,163,184,.45);padding-top:10px;margin-top:4px">
+          <input class="inp" type="datetime-local" data-due-input="${p.id}" value="${toLocalInputValue(p.expires_at)}" style="width:auto;padding:6px 10px;font-size:12px" />
+          <button class="btn warn" data-save-due="${p.id}" type="button">期限保存</button>
+          <button class="btn" data-toggle-lock="${p.id}" data-locked="${p.is_locked ? '1' : '0'}" type="button">${p.is_locked ? '🔓 再開' : '🔒 締切'}</button>
+          ${isAdmin() ? `<button class="btn" data-toggle-pin="${p.id}" data-pinned="${p.is_pinned ? '1' : '0'}" type="button">${p.is_pinned ? '固定解除' : '📌 固定'}</button>` : ''}
+          <button class="btn danger" data-del-poll="${p.id}" type="button">削除</button>
+        </div>`;
+    }
+
+    function renderQuizSetCard(p, badges, titleHtml, creatorHtml, isClosed, canManage, appLink, lineHref, qsList) {
+      const votedMap = loadVoted();
+      const allAnswered = qsList.every((_, i) => votedMap[`${p.id}:${i}`] !== undefined);
+      const curIdx = Math.min(quizStepMap[p.id] ?? 0, qsList.length - 1);
+      const q = qsList[curIdx];
+      const myChoice = votedMap[`${p.id}:${curIdx}`];
+      const pvAll = votes.filter(v => v.poll_id === p.id);
+      const pv = pvAll.filter(v => Math.floor(v.option_index / 100) === curIdx);
+      const total = pv.length;
+      const imgHtml = q.imageData ? `<img class="poll-img" src="${q.imageData}" alt="${escapeHtml(q.title)}" />` : '';
+
+      const optHtml = q.options.map((label, idx) => {
+        const cnt = pv.filter(v => (v.option_index % 100) === idx).length;
+        const pct = total ? Math.round((cnt / total) * 100) : 0;
+        const isMine = myChoice === idx;
+        const isCorrect = allAnswered && q.correctIdx === idx;
+        const disabled = isClosed || myChoice !== undefined;
+        return `<button class="opt ${isMine || isCorrect ? 'voted' : ''}" data-quiz-poll="${p.id}" data-qidx="${curIdx}" data-idx="${idx}" ${disabled ? 'disabled' : ''}>
+          <span class="bar" style="width:${pct}%"></span>
+          <span class="opt-text">${isCorrect ? '👑 ' : ''}${escapeHtml(label)}${isMine ? ' ✓' : ''}</span>
+          <span class="opt-stat">${cnt}票 (${pct}%)</span>
+        </button>`;
+      }).join('');
+
+      const navHtml = `
+        <div class="row" style="justify-content:space-between;margin-top:4px">
+          <span class="badge focus">第 ${curIdx + 1} / ${qsList.length} 問：${escapeHtml(q.title)}</span>
+          <div class="row">
+            <button class="btn" data-quiz-prev="${p.id}" type="button" ${curIdx === 0 ? 'disabled' : ''}>← 前の問題</button>
+            <button class="btn primary" data-quiz-next="${p.id}" type="button" ${curIdx >= qsList.length - 1 ? 'disabled' : ''}>次の問題 →</button>
+          </div>
+        </div>`;
+
+      return `<section class="card pinned">
+        <div class="h">${titleHtml}<span>${badges}</span></div>
+        ${navHtml}
+        ${imgHtml}
+        <div style="display:flex;flex-direction:column;gap:8px">${optHtml}</div>
+        <div class="url-box">${escapeHtml(appLink)}</div>
+        <div class="meta">
+          <span>${allAnswered ? '全問回答済み！' : `この問題 ${total} 票`} ・ 作成: ${creatorHtml}</span>
+          <span class="row">
+            <button class="btn copy" data-copy-id="${escapeHtml(p.id)}" type="button">リンクコピー</button>
+            <a class="btn line" href="${lineHref}" target="_blank" rel="noopener">LINEで送る</a>
+            <button class="btn dice" data-dice-id="${escapeHtml(p.id)}" type="button">🎲 renダイスで送る</button>
+          </span>
+        </div>
+        ${renderManageBar(p, canManage)}
+      </section>`;
+    }
+
+    function render() {
+      const list = el('pollList');
+      const votedMap = loadVoted();
+      const now = Date.now();
+
+      let ordered = polls.filter(p => {
+        if (focusPollId && p.id === focusPollId) return true;
+        if (!p.expires_at) return true;
+        const exp = new Date(p.expires_at).getTime();
+        return isNaN(exp) || (now - exp) < AUTO_HIDE_MS;
+      });
+
+      if (focusPollId) {
+        const hit = ordered.find(p => p.id === focusPollId);
+        if (hit) {
+          el('createCard').style.display = 'none';
+          el('inviteBar').classList.add('show');
+          el('focusBanner').style.display = 'flex';
+          document.title = `${hit.title}｜renposuto`;
+          ordered = [hit];
+        } else {
+          el('createCard').style.display = 'flex';
+          el('inviteBar').classList.remove('show');
+          el('focusBanner').style.display = 'none';
+        }
+      } else {
+        el('createCard').style.display = 'flex';
+        el('inviteBar').classList.remove('show');
+        el('focusBanner').style.display = 'none';
+        document.title = 'renposuto';
+      }
+
+      if (!ordered.length) {
+        list.innerHTML = '<div class="card"><div class="meta">まだ投票がありません。上のフォームから最初の1件を作成できます。</div></div>';
+        return;
+      }
+
+      list.innerHTML = ordered.map(p => {
+        const pv = votes.filter(v => v.poll_id === p.id);
+        const total = pv.length;
+        const myChoice = votedMap[p.id];
+        const opts = Array.isArray(p.options) ? p.options : [];
+        const isFocused = focusPollId && p.id === focusPollId;
+        const isOfficial = p.creator === ADMIN_NAME;
+        const isExpired = p.expires_at ? new Date(p.expires_at).getTime() <= Date.now() : false;
+        const isClosed = Boolean(p.is_locked || isExpired);
+        const canManage = isAdmin() || (currentUser && p.creator === currentUser);
+
+        const cdBadge = (!p.is_locked && p.expires_at && !isExpired)
+          ? `<span class="badge cd" data-cd-expires="${escapeHtml(p.expires_at)}">⏳ 計算中...</span>`
+          : '';
+
+        const badges = [
+          isOfficial ? '<span class="admin-badge">👑 公式</span>' : '',
+          isFocused ? '<span class="badge focus">🔗 専用ページ</span>' : '',
+          p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
+          p.is_locked ? '<span class="badge lock">🔒 締切</span>' : (isExpired ? '<span class="badge lock">⏰ 期限切れ</span>' : ''),
+          cdBadge,
+          p.expires_at && !isExpired ? `<span class="badge due">⏰ 〜${formatDateTime(p.expires_at)}</span>` : ''
+        ].join(' ');
+
+        const titleHtml = p.title_color === 'rainbow'
+          ? `<span class="rainbow-admin">${escapeHtml(p.title)}</span>`
+          : (p.title_color
+              ? `<span style="color:${escapeHtml(p.title_color)};font-weight:800">${escapeHtml(p.title)}</span>`
+              : `<span>${escapeHtml(p.title)}</span>`);
+
+        const creatorHtml = isOfficial
+          ? `<span class="admin-name">${escapeHtml(p.creator)}<img class="inline-icon" src="${SITE_ICON}" alt="" /></span>`
+          : escapeHtml(p.creator || '匿名');
+
+        const appLink = pollAppUrl(p.id);
+        const quizQs = parseQuizSet(p);
+        const shareOpts = quizQs ? quizQs.map(q => q.title) : opts;
+        const lineHref = lineShareHref(p.title, shareOpts, appLink);
+
+        if (quizQs) {
+          return renderQuizSetCard(p, badges, titleHtml, creatorHtml, isClosed, canManage, appLink, lineHref, quizQs);
+        }
+
+        const imgHtml = p.image_data
+          ? `<img class="poll-img" src="${p.image_data}" alt="${escapeHtml(p.title)}" />`
+          : '';
+
+        const optHtml = opts.map((label, idx) => {
+          const cnt = pv.filter(v => v.option_index === idx).length;
+          const pct = total ? Math.round((cnt / total) * 100) : 0;
+          const isMine = myChoice === idx;
+          const disabled = isClosed || myChoice !== undefined;
+          return `<button class="opt ${isMine ? 'voted' : ''}" data-poll="${p.id}" data-idx="${idx}" ${disabled ? 'disabled' : ''}>
+            <span class="bar" style="width:${pct}%"></span>
+            <span class="opt-text">${escapeHtml(label)}${isMine ? ' ✓' : ''}</span>
+            <span class="opt-stat">${cnt}票 (${pct}%)</span>
+          </button>`;
+        }).join('');
+
+        return `<section class="card ${p.is_pinned || isOfficial ? 'pinned' : ''} ${isFocused ? 'focused' : ''}">
+          <div class="h">${titleHtml}<span>${badges}</span></div>
+          ${imgHtml}
+          <div style="display:flex;flex-direction:column;gap:8px">${optHtml}</div>
+          <div class="url-box">${escapeHtml(appLink)}</div>
+          <div class="meta">
+            <span>合計 ${total} 票 ・ 作成: ${creatorHtml}</span>
+            <span class="row">
+              ${isFocused ? '' : `<a class="btn open" href="${escapeHtml(appLink)}" target="_blank" rel="noopener">別タブで開く</a>`}
+              <button class="btn copy" data-copy-id="${escapeHtml(p.id)}" type="button">リンクコピー</button>
+              <a class="btn line" href="${lineHref}" target="_blank" rel="noopener">LINEで送る</a>
+              <button class="btn dice" data-dice-id="${escapeHtml(p.id)}" type="button">🎲 renダイスで送る</button>
+            </span>
+          </div>
+          ${renderManageBar(p, canManage)}
+        </section>`;
+      }).join('');
+
+      updateCountdowns();
+
+      list.querySelectorAll('.opt[data-poll]').forEach(btn => {
+        btn.onclick = async () => {
+          const pollId = btn.dataset.poll;
+          const idx = Number(btn.dataset.idx);
+          const votedMap = loadVoted();
+          if (votedMap[pollId] !== undefined) return;
+          const { error } = await sb.from('renposuto_votes').insert({
+            poll_id: pollId, option_index: idx,
+            voter_name: isAdmin() ? ADMIN_NAME : (currentUser || '匿名'),
+            device_id: deviceId
+          });
+          if (error) return toast(`投票エラー: ${error.message}`);
+          votedMap[pollId] = idx;
+          saveVoted(votedMap);
+          await fetchAll();
+          el('afterVoteOverlay').classList.add('show');
+        };
+      });
+
+      list.querySelectorAll('[data-quiz-prev]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.quizPrev;
+          quizStepMap[id] = Math.max(0, (quizStepMap[id] ?? 0) - 1);
+          render();
+        };
+      });
+
+      list.querySelectorAll('[data-quiz-next]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.quizNext;
+          const p = polls.find(x => x.id === id);
+          const maxIdx = (parseQuizSet(p)?.length || 1) - 1;
+          quizStepMap[id] = Math.min(maxIdx, (quizStepMap[id] ?? 0) + 1);
+          render();
+        };
+      });
+
+      list.querySelectorAll('.opt[data-quiz-poll]').forEach(btn => {
+        btn.onclick = async () => {
+          const pollId = btn.dataset.quizPoll;
+          const qIdx = Number(btn.dataset.qidx);
+          const idx = Number(btn.dataset.idx);
+          const key = `${pollId}:${qIdx}`;
+          const votedMap = loadVoted();
+          if (votedMap[key] !== undefined) return;
+
+          const { error } = await sb.from('renposuto_votes').insert({
+            poll_id: pollId,
+            option_index: qIdx * 100 + idx,
+            voter_name: isAdmin() ? ADMIN_NAME : (currentUser || '匿名'),
+            device_id: deviceId
+          });
+          if (error) return toast(`投票エラー: ${error.message}`);
+
+          votedMap[key] = idx;
+          saveVoted(votedMap);
+          await fetchAll();
+
+          const p = polls.find(x => x.id === pollId);
+          const qsList = parseQuizSet(p) || [];
+          if (qIdx + 1 < qsList.length) {
+            toast(`第${qIdx + 1}問に投票！次の問題へ進むよ`);
+            setTimeout(() => {
+              quizStepMap[pollId] = qIdx + 1;
+              render();
+            }, 600);
+          } else {
+            el('afterVoteOverlay').classList.add('show');
+          }
+        };
+      });
+
+      list.querySelectorAll('[data-save-due]').forEach(btn => {
+        btn.onclick = async () => {
+          const pollId = btn.dataset.saveDue;
+          const val = list.querySelector(`[data-due-input="${pollId}"]`)?.value || '';
+          const expires_at = val ? new Date(val).toISOString() : null;
+          const { error } = await sb.from('renposuto_polls').update({ expires_at }).eq('id', pollId);
+          if (error) return toast(`期限更新エラー: ${error.message}`);
+          toast(val ? '期限を更新しました' : '期限を解除しました');
+          await fetchAll();
+        };
+      });
+
+      list.querySelectorAll('[data-toggle-lock]').forEach(btn => {
+        btn.onclick = async () => {
+          const pollId = btn.dataset.toggleLock;
+          const next = btn.dataset.locked !== '1';
+          const { error } = await sb.from('renposuto_polls').update({ is_locked: next }).eq('id', pollId);
+          if (error) return toast(`エラー: ${error.message}`);
+          toast(next ? '締切にしました' : '再開しました');
+          await fetchAll();
+        };
+      });
+
+      list.querySelectorAll('[data-toggle-pin]').forEach(btn => {
+        btn.onclick = async () => {
+          const pollId = btn.dataset.togglePin;
+          const next = btn.dataset.pinned !== '1';
+          const { error } = await sb.from('renposuto_polls').update({ is_pinned: next }).eq('id', pollId);
+          if (error) return toast(`エラー: ${error.message}`);
+          toast(next ? '固定しました' : '固定を外しました');
+          await fetchAll();
+        };
+      });
+
+      list.querySelectorAll('[data-del-poll]').forEach(btn => {
+        btn.onclick = async () => {
+          if (!confirm('この投票を削除する？')) return;
+          const pollId = btn.dataset.delPoll;
+          await sb.from('renposuto_votes').delete().eq('poll_id', pollId);
+          const { error } = await sb.from('renposuto_polls').delete().eq('id', pollId);
+          if (error) return toast(`削除エラー: ${error.message}`);
+          toast('削除しました');
+          await fetchAll();
+        };
+      });
+
+      list.querySelectorAll('[data-copy-id]').forEach(btn => {
+        btn.onclick = () => {
+          const p = polls.find(x => x.id === btn.dataset.copyId);
+          if (!p) return;
+          copyText(pollAppUrl(p.id), '専用リンクをコピーしました');
+        };
+      });
+
+      list.querySelectorAll('[data-dice-id]').forEach(btn => {
+        btn.onclick = () => {
+          const p = polls.find(x => x.id === btn.dataset.diceId);
+          if (!p) return;
+          const quizQs = parseQuizSet(p);
+          const opts = quizQs ? quizQs.map(q => q.title) : p.options;
+          sendToRenDice(p.title, opts, pollAppUrl(p.id));
+        };
+      });
+    }
+
+    // 1ヶ月限定：自分の好きなものクイズ
+    function initQuizEvent() {
+      const banner = el('quizEventBanner');
+      if (!banner) return;
+      banner.style.display = Date.now() < QUIZ_EVENT_END ? 'flex' : 'none';
+    }
+
+    function renderQuizOptRows(initialCount = 2) {
+      const wrap = el('quizOptInputs');
+      wrap.innerHTML = '';
+      for (let i = 0; i < initialCount; i++) addQuizOptRow();
+    }
+
+    function addQuizOptRow() {
+      const wrap = el('quizOptInputs');
+      const idx = wrap.children.length;
+      if (idx >= MAX_QUIZ_OPTIONS) return toast('選択肢は最大8個（⑧）までだよ');
+
+      const row = document.createElement('div');
+      row.className = 'opt-row';
+      row.innerHTML = `
+        <input type="radio" name="quizCorrect" value="${idx}" title="正解にする" style="width:18px;height:18px;cursor:pointer;flex-shrink:0" />
+        <input class="inp quiz-opt-inp" maxlength="40" placeholder="${CIRCLED_NUMS[idx]} 例: チョコレート" />
+      `;
+      row.querySelector('input[type="radio"]').onchange = (e) => {
+        quizCorrectIdx = Number(e.target.value);
+        if (quizQuestions.length + 1 < MAX_QUIZ_QUESTIONS) {
+          el('quizNextConfirm').style.display = 'block';
+        }
+      };
+      wrap.appendChild(row);
+    }
+
+    function readCurrentQuizQuestion() {
+      const title = el('quizTitleInp').value.trim();
+      const opts = [...document.querySelectorAll('.quiz-opt-inp')].map(i => i.value.trim()).filter(Boolean);
+      if (!title) { toast('題名を入れてね'); return null; }
+      if (opts.length < 2) { toast('選択肢は2つ以上入れてね'); return null; }
+      if (quizCorrectIdx === null || quizCorrectIdx >= opts.length) {
+        toast('正解の丸ボタンを1つ選んでね');
+        return null;
+      }
+      return { title, options: opts, correctIdx: quizCorrectIdx, imageData: quizCurrentImg };
+    }
+
+    function resetQuizForm() {
+      el('quizTitleInp').value = '';
+      el('quizImageInp').value = '';
+      quizCurrentImg = '';
+      quizCorrectIdx = null;
+      el('quizImgPreview').style.display = 'none';
+      el('quizNextConfirm').style.display = 'none';
+      el('quizStepBadge').textContent = `${quizQuestions.length + 1} / ${MAX_QUIZ_QUESTIONS}問目`;
+      renderQuizOptRows(2);
+    }
+
+    el('openQuizBtn').onclick = () => {
+      if (!currentUser) {
+        el('authOverlay').classList.add('show');
+        return toast('先にアカウント登録・ログインしてね');
+      }
+      quizQuestions = [];
+      resetQuizForm();
+      el('quizOverlay').classList.add('show');
+    };
+
+    el('quizCancelBtn').onclick = () => el('quizOverlay').classList.remove('show');
+    el('quizAddOptBtn').onclick = addQuizOptRow;
+
+    el('quizImageInp').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 800 / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          quizCurrentImg = canvas.toDataURL('image/jpeg', 0.72);
+          el('quizImgPreview').src = quizCurrentImg;
+          el('quizImgPreview').style.display = 'block';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    el('quizNextYesBtn').onclick = () => {
+      const q = readCurrentQuizQuestion();
+      if (!q) return;
+      quizQuestions.push(q);
+      if (quizQuestions.length >= MAX_QUIZ_QUESTIONS) {
+        toast('最高5問までなので、このまま作成するね');
+        el('quizSubmitBtn').click();
+        return;
+      }
+      resetQuizForm();
+    };
+
+    el('quizNextNoBtn').onclick = () => {
+      el('quizNextConfirm').style.display = 'none';
+      el('quizSubmitBtn').click();
+    };
+
+    el('quizSubmitBtn').onclick = async () => {
+      const current = readCurrentQuizQuestion();
+      if (!current && quizQuestions.length === 0) return;
+      const all = current ? [...quizQuestions, current] : [...quizQuestions];
+      if (!all.length) return;
+
+      const creator = isAdmin() ? ADMIN_NAME : (currentUser || '匿名');
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+      const quizPack = {
+        __quizSet: true,
+        questions: all.map((q, idx) => ({
+          index: idx,
+          title: q.title,
+          options: q.options.map((label, oIdx) => `${CIRCLED_NUMS[oIdx] || (oIdx + 1)} ${label}`),
+          correctIdx: q.correctIdx,
+          imageData: q.imageData || ''
+        }))
+      };
+
+      const payload = {
+        id: `quizset-${Date.now()}`,
+        title: `【記念クイズ（全${all.length}問）】${all[0].title}`,
+        options: [JSON.stringify(quizPack)],
+        creator,
+        expires_at: expiresAt
+      };
+      if (all[0].imageData) payload.image_data = all[0].imageData;
+      if (isAdmin()) payload.title_color = el('titleColorPicker').value;
+
+      const { error } = await sb.from('renposuto_polls').insert(payload);
+      if (error) return toast(`作成エラー: ${error.message}`);
+
+      el('quizOverlay').classList.remove('show');
+      toast(`記念クイズ（全${all.length}問）を1つにまとめて公開しました（期限1日）`);
+      await fetchAll();
+    };
+
+    // notify.json 専用（GitHub Actions の build.json とは完全に分離）
+    function ensureUpdateBanner() {
+      if (el('deployBanner')) return;
+      const bar = document.createElement('div');
+      bar.id = 'deployBanner';
+      bar.style.cssText = [
+        'position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:250;',
+        'display:none;align-items:center;gap:10px;flex-wrap:wrap;',
+        'background:rgba(15,23,42,.95);color:#facc15;border:1px solid rgba(250,204,21,.7);',
+        'border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;',
+        'box-shadow:0 12px 30px rgba(15,23,42,.4);max-width:94vw;'
+      ].join('');
+      bar.innerHTML = `
+        <span id="deployBannerText">${DEFAULT_UPDATE_MESSAGE}</span>
+        <button id="deployNowBtn" type="button" style="border:none;background:#facc15;color:#0f172a;font-weight:800;border-radius:999px;padding:5px 12px;cursor:pointer;">今すぐ更新</button>
+      `;
+      document.body.appendChild(bar);
+      el('deployNowBtn').onclick = () => applyBuildUpdate(pendingNotifyKey);
+    }
+
+    function applyBuildUpdate(notifyKey) {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      if (notifyKey) {
+        localStorage.setItem(SEEN_NOTIFY_KEY, notifyKey);
+      }
+      const url = new URL(location.href);
+      url.searchParams.delete('v');
+      location.replace(url.toString());
+    }
+
+    function startDeployCountdown(notifyKey, customSec, customMsg) {
+      if (pendingNotifyKey === notifyKey && countdownTimer) return;
+      pendingNotifyKey = notifyKey;
+      remainingSec = Number.isFinite(customSec) && customSec > 0 ? Math.floor(customSec) : DEFAULT_COUNTDOWN_SECONDS;
+      const baseMsg = (typeof customMsg === 'string' && customMsg.trim())
+        ? customMsg.trim()
+        : DEFAULT_UPDATE_MESSAGE;
+
+      ensureUpdateBanner();
+      const bar = el('deployBanner');
+      const txt = el('deployBannerText');
+      bar.style.display = 'flex';
+
+      const tick = () => {
+        txt.textContent = `${baseMsg}（残り${remainingSec}秒）`;
+        if (remainingSec <= 0) {
+          applyBuildUpdate(notifyKey);
+          return;
+        }
+        remainingSec -= 1;
+      };
+      tick();
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(tick, 1000);
+    }
+
+    async function checkNotify() {
+      try {
+        const res = await fetch(`${NOTIFY_META_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const meta = await res.json();
+        if (meta?.notify !== true) return;
+
+        const notifyKey = String(meta?.notify_id || '');
+        if (!notifyKey) return;
+
+        const seenNotify = localStorage.getItem(SEEN_NOTIFY_KEY) || '';
+        if (notifyKey !== seenNotify) {
+          startDeployCountdown(notifyKey, Number(meta?.countdown), meta?.message);
+        }
+      } catch {}
+    }
+
+    async function fetchAll() {
+      const [pRes, vRes] = await Promise.all([
+        sb.from('renposuto_polls').select('*').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }),
+        sb.from('renposuto_votes').select('*')
+      ]);
+      if (pRes.data) polls = pRes.data;
+      if (vRes.data) votes = vRes.data;
+      render();
+    }
+
+    async function init() {
+      updateUserUI();
+      initQuizEvent();
+      await fetchAll();
+      showExpiredResultPopup();
+      await checkNotify();
+      el('syncPill').textContent = '同期: ON';
+
+      sb.channel('renposuto-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_polls' }, fetchAll)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_votes' }, fetchAll)
+        .subscribe();
+
+      setInterval(updateCountdowns, 1000);
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          fetchAll();
+          checkNotify();
+        }
+      }, CHECK_INTERVAL_MS);
+    }
+
+    init();
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+/* REN_ADMIN_YELLOW_V1 */
+#ren-school-pinned-card {
+  max-width: 680px;
+  margin: 18px auto 14px auto;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 2px solid #facc15;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+#ren-school-pinned-card .ren-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#ren-school-pinned-card .ren-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #facc15;
+}
+#ren-school-pinned-card .ren-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #facc15;
+  border: 1px solid #facc15;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+#ren-school-pinned-card .ren-opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin: 8px 0;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+#ren-school-pinned-card .ren-opt:hover {
+  background: rgba(51, 65, 85, 0.95);
+}
+#ren-school-pinned-card .ren-opt.voted {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.18);
+}
+#ren-school-pinned-card .ren-foot {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: #facc15;
+  display: flex;
+  justify-content: space-between;
+}
+</style>
+<script>
+/* REN_SCHOOL_PINNED_FINAL */
+(() => {
+  const KEY_VOTES = "ren_school_poll_votes_v1";
+  const KEY_MY = "ren_school_poll_my_v1";
+  const opts = ["すき", "まあまあ", "きらい"];
+
+  const loadVotes = () => {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY_VOTES) || "null");
+      if (Array.isArray(v) && v.length === 3) return v;
+    } catch (_) {}
+    return [0, 0, 0];
+  };
+
+  const render = () => {
+    if (document.getElementById("ren-school-pinned-card")) return;
+    const card = document.createElement("div");
+    card.id = "ren-school-pinned-card";
+
+    const votes = loadVotes();
+    const my = localStorage.getItem(KEY_MY);
+    const total = votes.reduce((a, b) => a + b, 0);
+
+    card.innerHTML = `
+      <div class="ren-head">
+        <div class="ren-title">📌 学校すき？</div>
+        <div class="ren-badge">管理者: ren / 固定</div>
+      </div>
+      <div class="ren-opts">
+        ${opts.map((label, i) => {
+          const pct = total ? Math.round((votes[i] / total) * 100) : 0;
+          const votedCls = my === String(i) ? "voted" : "";
+          const check = my === String(i) ? " ✓" : "";
+          return `<button type="button" class="ren-opt ${votedCls}" data-idx="${i}">
+            <span>${i + 1}. ${label}${check}</span>
+            <span>${votes[i]}票 (${pct}%)</span>
+          </button>`;
+        }).join("")}
+      </div>
+      <div class="ren-foot">
+        <span>期限なし</span>
+        <span>合計 ${total} 票</span>
+      </div>
+    `;
+
+    card.querySelectorAll(".ren-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-idx"));
+        const cur = loadVotes();
+        const prev = localStorage.getItem(KEY_MY);
+        if (prev !== null && prev !== String(idx)) {
+          const pIdx = Number(prev);
+          if (cur[pIdx] > 0) cur[pIdx]--;
+        }
+        if (prev !== String(idx)) {
+          cur[idx]++;
+          localStorage.setItem(KEY_MY, String(idx));
+          localStorage.setItem(KEY_VOTES, JSON.stringify(cur));
+        }
+        card.remove();
+        render();
+      });
+    });
+
+    const target = document.querySelector("main") || document.body;
+    target.insertBefore(card, target.firstChild);
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", render);
+  } else {
+    render();
+  }
+})();
+</script>
+
+</body>
 </html>
 
