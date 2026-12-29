@@ -2179,5 +2179,88 @@
 })();
 </script>
 
+
+<!-- REN_STATS_BADGE_V1 -->
+<script>
+(() => {
+  const SHOP_KEY = 'ren_post_plan_shop_v1';
+  const PT_KEY = 'ren_points_v1';
+
+  function getStats() {
+    let votes = 0;
+    try {
+      const shop = JSON.parse(localStorage.getItem(SHOP_KEY) || '{}');
+      votes = Number(shop.votesTotal || 0);
+    } catch (_) {}
+
+    let pts = 3;
+    try {
+      const rawPt = localStorage.getItem(PT_KEY);
+      if (rawPt !== null && rawPt !== '') pts = Number(rawPt);
+    } catch (_) {}
+
+    return { votes: Number.isFinite(votes) ? votes : 0, pts: Number.isFinite(pts) ? pts : 0 };
+  }
+
+  function saveStats(votes, pts) {
+    try {
+      const shop = JSON.parse(localStorage.getItem(SHOP_KEY) || '{}');
+      shop.votesTotal = votes;
+      localStorage.setItem(SHOP_KEY, JSON.stringify(shop));
+    } catch (_) {}
+    try {
+      localStorage.setItem(PT_KEY, String(pts));
+    } catch (_) {}
+  }
+
+  function ensureBadge() {
+    let box = document.getElementById('ren-stats-badge');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ren-stats-badge';
+      box.style.cssText = [
+        'position:fixed',
+        'top:12px',
+        'right:12px',
+        'z-index:99999',
+        'display:flex',
+        'gap:10px',
+        'align-items:center',
+        'padding:8px 14px',
+        'border-radius:999px',
+        'background:rgba(15,23,42,0.92)',
+        'color:#fff',
+        'font-size:13px',
+        'font-weight:700',
+        'border:1px solid rgba(250,204,21,0.7)',
+        'box-shadow:0 4px 14px rgba(0,0,0,0.35)'
+      ].join(';');
+      document.body.appendChild(box);
+    }
+    const { votes, pts } = getStats();
+    box.innerHTML = `<span>🗳️ 投票: <b style="color:#38bdf8">${votes}</b>回</span><span>⭐ <b style="color:#facc15">${pts}</b>pt</span>`;
+  }
+
+  // 投票・作成ボタン押下でカウントアップ（簡易連動）
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, input[type="submit"]');
+    if (!btn) return;
+    const t = (btn.textContent || btn.value || '').trim();
+    if (/(投票する|公開|投票を作成)/.test(t)) {
+      const st = getStats();
+      saveStats(st.votes + 1, st.pts + 1);
+      setTimeout(ensureBadge, 100);
+    }
+  }, true);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensureBadge);
+  } else {
+    ensureBadge();
+  }
+  setInterval(ensureBadge, 2000);
+})();
+</script>
+
 </body>
 </html>
