@@ -1032,6 +1032,28 @@ section.card.ren-speaker-special h3{color:#f8fafc !important;}
 
   function render() {
 
+    // REN_SPEAKER_IN_LIST_SAFE
+    try {
+      if (typeof polls !== 'undefined' && Array.isArray(polls)) {
+        const sid = 'poll_speaker_default';
+        const stitle = 'スピーカー好きですか？';
+        if (!polls.some(x => x && (String(x.id) === sid || String(x.title || '') === stitle))) {
+          polls.unshift({
+            id: sid,
+            title: stitle,
+            creator: (typeof ADMIN_NAME !== 'undefined' ? ADMIN_NAME : 'renポスト投票サイトクリエイター'),
+            options: ['はい', 'まあまあ', 'いいえ'],
+            is_pinned: true,
+            is_locked: false,
+            expires_at: null,
+            image_data: null,
+            title_color: null
+          });
+        }
+      }
+    } catch (_) {}
+
+
     // REN_SPEAKER_INJECT_SAFE_V1
     try {
       if (typeof polls !== 'undefined' && Array.isArray(polls)) {
@@ -2703,7 +2725,7 @@ section.card.ren-speaker-special h3{color:#f8fafc !important;}
     if (!host) return;
     const sec = document.createElement('section');
     sec.id = 'ren-speaker-fallback-card';
-    sec.className = 'card pinned ren-speaker-special';
+// removed top duplicate speaker card
     sec.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
         <span class="badge pin">📌 固定</span>
