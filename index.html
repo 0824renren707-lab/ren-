@@ -892,26 +892,50 @@
   function syncCreatorIcon(card) {
     const slot = card.querySelector('[data-ren-creator-icon]');
     if (!slot) return;
-    const refs = Array.from(document.querySelectorAll('img')).filter((img) => {
-      if (card.contains(img)) return false;
-      const r = img.getBoundingClientRect();
-      if (r.width < 10 || r.width > 36 || r.height < 10 || r.height > 36) return false;
-      const rowText = (img.closest('div,p,span,li')?.textContent || '');
-      return rowText.includes('作成') || rowText.includes('renポスト投票サイトクリエイター');
+
+    const fallbackSvg = () => {
+      slot.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" style="display:block;border-radius:4px;border:1px solid #facc15;background:#18181b;"><rect x="2" y="3" width="12" height="10" rx="2" fill="#3b0764"/><path d="M4 6h8M4 9h5" stroke="#facc15" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+    };
+
+    const candidates = Array.from(document.querySelectorAll('img, canvas, svg')).filter((el) => {
+      if (card.contains(el)) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 10 || r.width > 40 || r.height < 10 || r.height > 40) return false;
+      const ctx = (el.closest('div,p,span,li')?.textContent || '');
+      return ctx.includes('作成') || ctx.includes('renポスト投票サイトクリエイター');
     });
-    const refImg = refs[0];
-    if (refImg && refImg.currentSrc) {
+
+    const ref = candidates[0];
+    if (!ref) {
+      fallbackSvg();
+      return;
+    }
+
+    if (ref.tagName === 'IMG' && ref.currentSrc) {
       const img = document.createElement('img');
-      img.src = refImg.currentSrc;
+      img.src = ref.currentSrc;
       img.alt = '';
       img.style.cssText = 'width:16px;height:16px;border-radius:4px;object-fit:cover;display:block;';
       slot.replaceChildren(img);
-      slot.style.background = 'transparent';
-      slot.style.border = 'none';
+    } else if (ref.tagName === 'CANVAS') {
+      try {
+        const url = ref.toDataURL('image/png');
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = '';
+        img.style.cssText = 'width:16px;height:16px;border-radius:4px;object-fit:cover;display:block;';
+        slot.replaceChildren(img);
+      } catch (_) {
+        fallbackSvg();
+      }
+    } else if (ref.tagName === 'SVG') {
+      const clone = ref.cloneNode(true);
+      clone.setAttribute('width', '16');
+      clone.setAttribute('height', '16');
+      clone.style.cssText = 'width:16px;height:16px;display:block;';
+      slot.replaceChildren(clone);
     } else {
-      slot.replaceChildren();
-      slot.textContent = '👑';
-      slot.style.fontSize = '12px';
+      fallbackSvg();
     }
   }
 
@@ -2577,6 +2601,7 @@
     `;
 
     syncCreatorIcon(card);
+    setTimeout(() => syncCreatorIcon(card), 400);
 
     card.querySelectorAll('button[data-opt]').forEach((btn) => {
       btn.onclick = () => {
