@@ -1004,7 +1004,7 @@
           isOfficial ? '<span class="admin-badge">👑 公式</span>' : '',
           isFocused ? '<span class="badge focus">🔗 専用ページ</span>' : '',
           p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
-          (String(p.id) === 'poll_speaker_default' || String(p.title || p.question || '').includes('スピーカー好きですか？')) ? '<span class="badge ren-creator-badge">👑 管理者</span>' : '',
+          (String(p.id) === 'poll_speaker_default' || String(p.id) === 'speaker-poll-creator-fixed' || String(p.title || p.question || '').includes('スピーカー好きですか？')) ? '<span class="badge ren-creator-badge">👑 管理者</span>' : '',
           String(p.id) === '1798510240170' ? '<span class="badge ren-creator-badge">✨ クリエイター</span>' : '',
           p.is_locked ? '<span class="badge lock">🔒 締切</span>' : (isExpired ? '<span class="badge lock">⏰ 期限切れ</span>' : ''),
           cdBadge,
@@ -2497,6 +2497,48 @@
       tries += 1;
       if (patch() || tries >= 20) clearInterval(t);
     }, 250);
+  }
+})();
+</script>
+
+
+<script id="REN_SPEAKER_POLL_SEED_V3">
+(() => {
+  const Q = 'スピーカー好きですか？';
+  const AUTHOR = 'renポスト投票サイトクリエイター';
+  const ids = ['poll_speaker_default', 'speaker-poll-creator-fixed'];
+  const trySeed = () => {
+    const arr = (typeof window.polls !== 'undefined' && Array.isArray(window.polls))
+      ? window.polls
+      : ((typeof polls !== 'undefined' && Array.isArray(polls)) ? polls : null);
+    if (!arr) return false;
+    if (arr.some((x) => x && (ids.includes(String(x.id)) || String(x.title || x.question || '').includes(Q)))) {
+      return true;
+    }
+    const base = (arr[0] && typeof arr[0] === 'object') ? arr[0] : {};
+    arr.unshift({
+      ...base,
+      id: 'poll_speaker_default',
+      title: Q,
+      question: Q,
+      author: AUTHOR,
+      creator: AUTHOR,
+      is_pinned: true,
+      pinned: true,
+      is_official: true,
+      official: true,
+      options: ['はい', 'まあまあ', 'いいえ'].map((label, i) => ({ id: 'opt_' + i, label, text: label, count: 0, votes: 0 })),
+      votes: [0, 0, 0],
+      counts: [0, 0, 0],
+      createdAt: Date.now()
+    });
+    if (typeof savePolls === 'function') savePolls(arr);
+    if (typeof render === 'function') render();
+    return true;
+  };
+  if (!trySeed()) {
+    let n = 0;
+    const t = setInterval(() => { if (trySeed() || ++n > 30) clearInterval(t); }, 250);
   }
 })();
 </script>
