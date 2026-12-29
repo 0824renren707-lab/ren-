@@ -196,26 +196,14 @@
 .card.ren-school-special .muted,.card.ren-school-special .meta{color:#e2e8f0 !important}
 
 
-/* REN_SPEAKER_SPECIAL_STYLE_V2 */
-.badge.ren-creator-badge{background:linear-gradient(90deg,rgba(234,179,8,.28),rgba(168,85,247,.38));color:#fde047;border:1px solid rgba(234,179,8,.7)}
-.card.ren-speaker-special{background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.34),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.38),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;color:#f8fafc !important;border:1px solid rgba(234,179,8,.65) !important;box-shadow:0 12px 32px rgba(88,28,135,.38),0 0 0 1px rgba(234,179,8,.22) inset !important}
-.card.ren-speaker-special .muted,.card.ren-speaker-special .meta{color:#e2e8f0 !important}
 
 
-/* REN_SPEAKER_COLOR_FIX_V1 */
-.card.ren-speaker-special{
-  background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.38),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.42),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;
-  color:#f8fafc !important;
-  border:1px solid rgba(234,179,8,.72) !important;
-  box-shadow:0 12px 32px rgba(88,28,135,.42),0 0 0 1px rgba(234,179,8,.24) inset !important;
-}
-.card.ren-speaker-special .muted,
-.card.ren-speaker-special .meta,
-.card.ren-speaker-special .h{color:#f8fafc !important}
 
 
-/* REN_SPEAKER_COLOR_FIX_V2 */
-.card.ren-speaker-special{
+
+/* REN_SPEAKER_UNIFIED_V1 */
+.card.ren-speaker-special,
+.card.pinned.ren-speaker-special{
   background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.42),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.46),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;
   color:#f8fafc !important;
   border:1px solid rgba(234,179,8,.78) !important;
@@ -224,12 +212,13 @@
 .card.ren-speaker-special .muted,
 .card.ren-speaker-special .meta,
 .card.ren-speaker-special .h,
-.card.ren-speaker-special h3{color:#f8fafc !important}
+.card.ren-speaker-special h3{color:#f8fafc !important;}
+.badge.ren-creator-badge{
+  background:linear-gradient(90deg,rgba(234,179,8,.28),rgba(168,85,247,.38));
+  color:#fde047;
+  border:1px solid rgba(234,179,8,.7);
+}
 
-
-/* REN_SPEAKER_MAIN_CARD_V1 */
-.card.ren-speaker-special{background:radial-gradient(circle at 14% 18%,rgba(234,179,8,.42),transparent 46%),radial-gradient(circle at 86% 24%,rgba(168,85,247,.46),transparent 52%),linear-gradient(135deg,#09090b 0%,#1e1035 52%,#171306 100%) !important;color:#f8fafc !important;border:1px solid rgba(234,179,8,.78) !important;box-shadow:0 12px 32px rgba(88,28,135,.46),0 0 0 1px rgba(234,179,8,.28) inset !important}
-.card.ren-speaker-special .muted,.card.ren-speaker-special .meta,.card.ren-speaker-special .h,.card.ren-speaker-special h3{color:#f8fafc !important}
 </style>
 
 </head>
@@ -994,6 +983,23 @@
           title_color: null
         }]);
       }
+    } catch (_) {}
+  })();
+
+  
+  // REN_SPEAKER_UPSERT_V1
+  (async () => {
+    try {
+      const db = (typeof sb !== 'undefined' && sb) ? sb : ((typeof supabase !== 'undefined' && supabase && supabase.from) ? supabase : window.supabase);
+      if (!db || typeof db.from !== 'function') return;
+      await db.from('renposuto_polls').upsert([{
+        id: 'poll_speaker_default',
+        title: 'スピーカー好きですか？',
+        creator: (typeof ADMIN_NAME !== 'undefined' ? ADMIN_NAME : 'renポスト投票サイトクリエイター'),
+        options: ['はい', 'まあまあ', 'いいえ'],
+        is_pinned: true,
+        is_locked: false
+      }], { onConflict: 'id', ignoreDuplicates: true });
     } catch (_) {}
   })();
 
@@ -2648,7 +2654,6 @@
     if (!host) return;
     const sec = document.createElement('section');
     sec.id = 'ren-speaker-fallback-card';
-    sec.className = 'card pinned ren-speaker-special';
     sec.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
         <span class="badge pin">📌 固定</span>
