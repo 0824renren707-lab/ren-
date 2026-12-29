@@ -14,12 +14,12 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="renposuto" />
   <meta property="og:title" content="renposuto" />
-  <meta property="og:description" content="みんなでつくるリアルタイム投票サイト" />
+  <meta property="og:description" content="みんなでつくるリアルタイム投票サイト（作成者表示対応）" />
   <meta property="og:url" content="https://0824renren707-lab.github.io/ren-/" />
   <meta property="og:image" content="https://0824renren707-lab.github.io/ren-/Gemini_Generated_Image_45b3c259cc645fce.jpeg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="renposuto" />
-  <meta name="twitter:description" content="みんなでつくるリアルタイム投票サイト" />
+  <meta name="twitter:description" content="みんなでつくるリアルタイム投票サイト（作成者表示対応）" />
   <meta name="twitter:image" content="https://0824renren707-lab.github.io/ren-/Gemini_Generated_Image_45b3c259cc645fce.jpeg" />
 
   <style>
@@ -440,15 +440,22 @@
       return `${basePath()}?poll=${encodeURIComponent(pollId)}`;
     }
 
-    function shareText(title, options, link) {
+    function shareCreatorLabel(creator, pollId) {
+      const isOfficial = creator === ADMIN_NAME || String(pollId || '') === '1798510240170';
+      if (isOfficial) return 'renposuto公式クリエイター👑';
+      return (creator && String(creator).trim()) ? String(creator).trim() : '匿名';
+    }
+
+    function shareText(title, options, link, creator = '', pollId = '') {
       const optsLine = Array.isArray(options) && options.length
         ? `\n選択肢: ${options.join(' / ')}`
         : '';
-      return `【投票】${title}｜renposuto${optsLine}\n${link}`;
+      const creatorLine = `\n作成者: ${shareCreatorLabel(creator, pollId)}`;
+      return `【投票】${title}｜renposuto${creatorLine}${optsLine}\n${link}`;
     }
 
-    function lineShareHref(title, options, link) {
-      return `https://line.me/R/msg/text/?${encodeURIComponent(shareText(title, options, link))}`;
+    function lineShareHref(title, options, link, creator = '', pollId = '') {
+      return `https://line.me/R/msg/text/?${encodeURIComponent(shareText(title, options, link, creator, pollId))}`;
     }
 
     function formatDateTime(iso) {
@@ -668,8 +675,8 @@
       catch { prompt('このリンクをコピーしてね', text); }
     }
 
-    async function sendToRenDice(title, options, link) {
-      await copyText(`📊${shareText(title, options, link)}`, 'コピーしました。renダイストークに貼って送ってね');
+    async function sendToRenDice(title, options, link, creator = '', pollId = '') {
+      await copyText(`📊${shareText(title, options, link, creator, pollId)}`, 'コピーしました。renダイストークに貼って送ってね');
       window.open(DICE_TALK_URL, '_blank', 'noopener');
     }
 
@@ -958,7 +965,7 @@
         const appLink = pollAppUrl(p.id);
         const quizQs = parseQuizSet(p);
         const shareOpts = quizQs ? quizQs.map(q => q.title) : opts;
-        const lineHref = lineShareHref(p.title, shareOpts, appLink);
+        const lineHref = lineShareHref(p.title, shareOpts, appLink, p.creator, p.id);
 
         if (quizQs) {
           return renderQuizSetCard(p, badges, titleHtml, creatorHtml, isClosed, canManage, appLink, lineHref, quizQs);
@@ -1132,7 +1139,7 @@
           if (!p) return;
           const quizQs = parseQuizSet(p);
           const opts = quizQs ? quizQs.map(q => q.title) : p.options;
-          sendToRenDice(p.title, opts, pollAppUrl(p.id));
+          sendToRenDice(p.title, opts, pollAppUrl(p.id), p.creator, p.id);
         };
       });
     }
