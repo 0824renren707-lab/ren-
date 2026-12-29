@@ -947,6 +947,31 @@
   }
 
   function render() {
+  try {
+    if (typeof polls !== 'undefined' && Array.isArray(polls)) {
+      const Q = 'スピーカー好きですか？';
+      const exists = polls.some((x) => x && (x.id === 'poll_speaker_default' || x.title === Q || x.question === Q));
+      if (!exists) {
+        const base = (polls[0] && typeof polls[0] === 'object') ? polls[0] : {};
+        polls.unshift({
+          ...base,
+          id: 'poll_speaker_default',
+          title: Q,
+          question: Q,
+          author: 'renポスト投票サイトクリエイター',
+          creator: 'renポスト投票サイトクリエイター',
+          is_pinned: true,
+          pinned: true,
+          is_official: true,
+          official: true,
+          options: ['はい', 'まあまあ', 'いいえ'].map((label, i) => ({ id: 'opt_' + i, label, text: label, count: 0, votes: 0 })),
+          votes: [0, 0, 0],
+          counts: [0, 0, 0],
+          createdAt: Date.now()
+        });
+      }
+    }
+  } catch (_) {}
       const list = el('pollList');
       const votedMap = loadVoted();
       const now = Date.now();
