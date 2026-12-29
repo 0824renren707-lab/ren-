@@ -1505,5 +1505,123 @@
 })();
 </script>
 
+
+<!-- REN_EXPIRED_ARCHIVE_ONCE -->
+<script>
+(() => {
+  const ARCHIVE_KEY = 'ren_expired_poll_archive_v1';
+  const SHOWN_KEY   = 'ren_expired_archive_shown_once_v1';
+
+  function loadArchive() {
+    try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]'); }
+    catch (_) { return []; }
+  }
+  function saveArchive(list) {
+    try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(list.slice(-30))); }
+    catch (_) {}
+  }
+
+  function extractExpiredFromDOM() {
+    const cards = Array.from(document.querySelectorAll('div, section, article')).filter((el) => {
+      if (el.id === 'ren-expired-summary-modal') return false;
+      const hasBadge = /期限切れ/.test(el.textContent || '');
+      const hasVotes = /票\s*\(\d+%?\)/.test(el.textContent || '');
+      const isLeafEnough = el.querySelectorAll('div, section, article').length < 25;
+      return hasBadge && hasVotes && isLeafEnough;
+    });
+
+    if (!cards.length) return;
+
+    const archive = loadArchive();
+    const existingIds = new Set(archive.map((x) => x.key));
+    let added = false;
+
+    cards.forEach((card) => {
+      const linkInput = card.querySelector('input[value*="poll="], a[href*="poll="]');
+      const pollUrl = linkInput ? (linkInput.value || linkInput.href || '') : '';
+      const heading = card.querySelector('h1, h2, h3, h4, .title, [class*="title"]');
+      const title = (heading ? heading.textContent : (card.textContent || '').split('\n')[0] || '投票').trim().slice(0, 80);
+      const key = pollUrl || title;
+      if (!key) return;
+
+      const lines = (card.innerText || '').split('\n').map((t) => t.trim()).filter(Boolean);
+      const results = lines.filter((t) => /票\s*\(\d+%?\)/.test(t)).slice(0, 10);
+
+      if (!existingIds.has(key)) {
+        archive.push({
+          key,
+          title,
+          results,
+          archivedAt: new Date().toISOString()
+        });
+        existingIds.add(key);
+        added = true;
+      }
+
+      // 期限切れカードを一覧から自動削除
+      card.remove();
+    });
+
+    if (added) saveArchive(archive);
+  }
+
+  function showOnceOnEnter() {
+    if (localStorage.getItem(SHOWN_KEY) === '1') return;
+    const archive = loadArchive();
+    if (!archive.length) return;
+
+    localStorage.setItem(SHOWN_KEY, '1');
+
+    const modal = document.createElement('div');
+    modal.id = 'ren-expired-summary-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:1000000;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+
+    const box = document.createElement('div');
+    box.style.cssText = 'width:min(520px,100%);max-height:80vh;overflow:auto;background:#0f172a;color:#f8fafc;border:2px solid #facc15;border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.6);';
+
+    const titleEl = document.createElement('div');
+    titleEl.textContent = '📌 この投票はこうでした（期限切れまとめ）';
+    titleEl.style.cssText = 'font-size:18px;font-weight:800;margin-bottom:12px;color:#fde047;';
+    box.appendChild(titleEl);
+
+    archive.slice(-5).reverse().forEach((item) => {
+      const sec = document.createElement('div');
+      sec.style.cssText = 'background:#1e293b;border-radius:12px;padding:12px;margin-bottom:10px;';
+      const h = document.createElement('div');
+      h.textContent = item.title;
+      h.style.cssText = 'font-weight:700;margin-bottom:6px;';
+      sec.appendChild(h);
+
+      (item.results || []).forEach((r) => {
+        const p = document.createElement('div');
+        p.textContent = '・' + r;
+        p.style.cssText = 'font-size:14px;color:#e2e8f0;';
+        sec.appendChild(p);
+      });
+      box.appendChild(sec);
+    });
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = '閉じる（次回からは出ません）';
+    closeBtn.style.cssText = 'width:100%;margin-top:6px;border:0;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:800;background:#facc15;color:#0f172a;cursor:pointer;';
+    closeBtn.addEventListener('click', () => modal.remove());
+
+    box.appendChild(closeBtn);
+    modal.appendChild(box);
+    document.body.appendChild(modal);
+  }
+
+  function run() {
+    extractExpiredFromDOM();
+    showOnceOnEnter();
+  }
+
+  setTimeout(run, 800);
+  const obs = new MutationObserver(() => extractExpiredFromDOM());
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
