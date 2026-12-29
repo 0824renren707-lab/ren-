@@ -2603,5 +2603,54 @@ section.card.ren-speaker-poll {
 })();
 </script>
 
+
+<!-- REN_RESTORE_SPEAKER_IN_POLLS_V1 -->
+<script>
+(() => {
+  const Q = 'スピーカー好きですか？';
+  const AUTHOR = 'renポスト投票サイトクリエイター';
+  const OPTS = ['はい', 'まあまあ', 'いいえ'];
+
+  const patch = () => {
+    try {
+      if (typeof polls === 'undefined' || !Array.isArray(polls)) return false;
+      const exists = polls.some((x) => x && (x.id === 'poll_speaker_default' || x.title === Q || x.question === Q));
+      if (!exists) {
+        const sample = (polls[0] && typeof polls[0] === 'object') ? polls[0] : {};
+        const item = {
+          ...sample,
+          id: 'poll_speaker_default',
+          title: Q,
+          question: Q,
+          author: AUTHOR,
+          creator: AUTHOR,
+          is_pinned: true,
+          pinned: true,
+          is_official: true,
+          official: true,
+          options: OPTS.map((label, i) => ({ id: 'opt_' + i, label, text: label, count: 0, votes: 0 })),
+          votes: [0, 0, 0],
+          counts: [0, 0, 0],
+          createdAt: Date.now()
+        };
+        polls.unshift(item);
+        if (typeof savePolls === 'function') savePolls(polls);
+        if (typeof render === 'function') render();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+
+  if (!patch()) {
+    let tries = 0;
+    const t = setInterval(() => {
+      tries += 1;
+      if (patch() || tries >= 20) clearInterval(t);
+    }, 250);
+  }
+})();
+</script>
+
 </body>
 </html>
