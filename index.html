@@ -1871,5 +1871,87 @@
 })();
 </script>
 
+
+<!-- REN_PRO_TRIAL_AND_OWNER -->
+<script>
+(() => {
+  const SHOP_KEY = 'ren_post_plan_shop_v1';
+  const OWNER_NAME = 'renポスト投票サイトクリエイター';
+
+  function loadShop() {
+    try { return JSON.parse(localStorage.getItem(SHOP_KEY) || '{}'); }
+    catch (_) { return {}; }
+  }
+  function saveShop(shop) {
+    try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } catch (_) {}
+  }
+
+  // ===== 1. 作成者アカウント名を固定 =====
+  function enforceOwnerName() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const v = node.nodeValue || '';
+      if (v.includes('作成:') && !v.includes(OWNER_NAME)) {
+        node.nodeValue = v.replace(/作成:\s*[^\s・
+]+/, '作成: ' + OWNER_NAME);
+      }
+    }
+  }
+  enforceOwnerName();
+  new MutationObserver(enforceOwnerName).observe(document.documentElement, { childList: true, subtree: true });
+
+  // ===== 2. プロ限定・1日体験版（それ以外は出さない＆使えない） =====
+  const trialBar = document.createElement('div');
+  trialBar.id = 'ren-pro-trial-bar';
+  trialBar.style.cssText = 'position:fixed;right:14px;bottom:64px;z-index:999996;display:none;background:#0f172a;color:#fef9c3;border:2px solid #facc15;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45);';
+
+  function renderTrial() {
+    const shop = loadShop();
+    const isPro = shop.plan === 'pro';
+
+    // プロ以外には一切出さない
+    if (!isPro) {
+      trialBar.style.display = 'none';
+      return;
+    }
+
+    const now = Date.now();
+    const until = Number(shop.proTrialUntil || 0);
+    const used = Boolean(shop.proTrialUsed);
+
+    trialBar.style.display = 'block';
+    if (until > now) {
+      const leftMin = Math.ceil((until - now) / 60000);
+      trialBar.innerHTML = `⚡ プロ1日体験版 実行中（あと ${leftMin}分）`;
+    } else if (used) {
+      trialBar.innerHTML = `⚡ プロ1日体験版は終了しました`;
+    } else {
+      trialBar.innerHTML = '';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '✨ プロ限定：1日体験版を開始';
+      btn.style.cssText = 'border:0;border-radius:8px;padding:6px 10px;background:#facc15;color:#0f172a;font-weight:800;font-size:12px;cursor:pointer;';
+      btn.onclick = () => {
+        const cur = loadShop();
+        if (cur.plan !== 'pro') {
+          alert('1日体験版はプロプラン限定です。');
+          return;
+        }
+        cur.proTrialUsed = true;
+        cur.proTrialUntil = Date.now() + 24 * 60 * 60 * 1000;
+        saveShop(cur);
+        renderTrial();
+      };
+      trialBar.appendChild(btn);
+    }
+  }
+
+  document.body.appendChild(trialBar);
+  renderTrial();
+  setInterval(renderTrial, 10000);
+})();
+</script>
+
 </body>
 </html>
