@@ -2021,5 +2021,74 @@
 })();
 </script>
 
+
+<!-- REN_UNIQUE_NAME_V1 -->
+<script>
+(() => {
+  const USED_NAMES_KEY = 'ren_used_names_v1';
+  const OWNER_NAME = 'renポスト投票サイトクリエイター';
+  const DEVICE_KEY = 'ren_owner_device_v1';
+
+  function getUsedNames() {
+    try { return JSON.parse(localStorage.getItem(USED_NAMES_KEY) || '[]'); }
+    catch (_) { return []; }
+  }
+  function addUsedName(name) {
+    const n = (name || '').trim();
+    if (!n) return;
+    const list = getUsedNames();
+    if (!list.includes(n)) {
+      list.push(n);
+      try { localStorage.setItem(USED_NAMES_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+  }
+  function isOwnerDevice() {
+    try { return localStorage.getItem(DEVICE_KEY) === '1'; } catch (_) { return false; }
+  }
+
+  function checkDuplicate(e) {
+    const btn = e.target.closest('button, input[type="submit"]');
+    if (!btn) return;
+    const t = (btn.textContent || btn.value || '').trim();
+    // 新規登録・公開・はじめる時にチェック（ログインは既存アカウントなので通す）
+    const isRegister = t.includes('登録') || t.includes('はじめる') || t.includes('作成');
+    if (!isRegister) return;
+
+    const inputs = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
+    const nameInput = inputs.find((inp) => {
+      const lbl = (inp.closest('label,div')?.textContent || '');
+      const ph = (inp.placeholder || '');
+      return lbl.includes('名前') || lbl.includes('アカウント') || ph.includes('renren');
+    });
+    if (!nameInput) return;
+
+    const val = (nameInput.value || '').trim();
+    if (!val) return;
+
+    // 管理者名は自分のPC以外NG
+    if (val === OWNER_NAME && !isOwnerDevice()) {
+      e.preventDefault();
+      e.stopPropagation();
+      alert('この名前は管理者専用です。別の名前にしてください。');
+      return;
+    }
+
+    // すでに使われている名前ならNG
+    const used = getUsedNames();
+    if (used.includes(val) && !(val === OWNER_NAME && isOwnerDevice())) {
+      e.preventDefault();
+      e.stopPropagation();
+      alert(`「${val}」はすでに使われています。ほかの名前にしてください。`);
+      return;
+    }
+
+    // 新規なら使用済みリストに保存
+    addUsedName(val);
+  }
+
+  document.addEventListener('click', checkDuplicate, true);
+})();
+</script>
+
 </body>
 </html>
