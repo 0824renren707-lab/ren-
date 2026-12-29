@@ -1425,5 +1425,59 @@
 })();
 </script>
 
+
+<!-- REN_AUTO_REFRESH_20S -->
+<div id="ren-auto-refresh-bar" style="position:fixed;right:12px;bottom:12px;z-index:99999;background:rgba(15,23,42,.92);color:#fff;padding:8px 12px;border-radius:999px;font-size:12px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.35);">
+  <span id="ren-cd-text">⏳ 20秒後に更新確認</span>
+  <button id="ren-cd-now" type="button" style="border:0;border-radius:999px;padding:3px 9px;cursor:pointer;font-size:11px;font-weight:700;">今すぐ</button>
+  <button id="ren-cd-toggle" type="button" style="border:0;border-radius:999px;padding:3px 9px;cursor:pointer;font-size:11px;background:#334155;color:#fff;">停止</button>
+</div>
+<script>
+(() => {
+  const INTERVAL = 20;
+  let left = INTERVAL, paused = false, checking = false;
+  const textEl = document.getElementById('ren-cd-text');
+  const nowBtn = document.getElementById('ren-cd-now');
+  const toggleBtn = document.getElementById('ren-cd-toggle');
+  if (!textEl || !nowBtn || !toggleBtn) return;
+
+  async function checkAndReload() {
+    if (checking) return;
+    checking = true;
+    textEl.textContent = '🔄 更新確認中...';
+    try {
+      const res = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' });
+      const etag = res.headers.get('etag') || res.headers.get('last-modified') || '';
+      const prev = sessionStorage.getItem('ren_site_etag');
+      if (etag && prev && prev !== etag) {
+        sessionStorage.setItem('ren_site_etag', etag);
+        const url = new URL(location.href);
+        url.searchParams.set('v', Date.now());
+        location.replace(url.toString());
+        return;
+      }
+      if (etag) sessionStorage.setItem('ren_site_etag', etag);
+    } catch (_) {}
+    checking = false;
+    left = INTERVAL;
+    if (!paused) textEl.textContent = `⏳ ${left}秒後に更新確認`;
+  }
+
+  nowBtn.addEventListener('click', checkAndReload);
+  toggleBtn.addEventListener('click', () => {
+    paused = !paused;
+    toggleBtn.textContent = paused ? '再開' : '停止';
+    textEl.textContent = paused ? '⏸ 自動更新停止中' : `⏳ ${left}秒後に更新確認`;
+  });
+
+  setInterval(() => {
+    if (paused || checking) return;
+    left -= 1;
+    if (left <= 0) checkAndReload();
+    else textEl.textContent = `⏳ ${left}秒後に更新確認`;
+  }, 1000);
+})();
+</script>
+
 </body>
 </html>
