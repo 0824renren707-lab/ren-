@@ -2567,7 +2567,7 @@
 <!-- REN_RESTORE_SPEAKER_IN_POLLS_V1 -->
 <script>
 (() => {
-  if (false) { const Q = 'スピーカー好きですか？';
+  const Q = 'スピーカー好きですか？';
   const AUTHOR = 'renポスト投票サイトクリエイター';
   const OPTS = ['はい', 'まあまあ', 'いいえ'];
 
@@ -2689,7 +2689,7 @@
     if (!host) return;
     const sec = document.createElement('section');
     sec.id = 'ren-speaker-fallback-card';
-    if (false) { // disabled top duplicate card
+    // sec.className = 'card pinned ren-speaker-special';
     sec.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
         <span class="badge pin">📌 固定</span>
