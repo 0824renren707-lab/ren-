@@ -1404,6 +1404,66 @@
 
 
 
+
+<style id="REN_SCHOOL_SPECIAL_STYLE_V1">
+  .poll-card[data-poll-id="1798510240170"],
+  [data-poll-id="1798510240170"].card,
+  [data-poll-id="1798510240170"] {
+    background:
+      radial-gradient(circle at 15% 20%, rgba(234, 179, 8, 0.34), transparent 45%),
+      radial-gradient(circle at 85% 25%, rgba(168, 85, 247, 0.36), transparent 50%),
+      linear-gradient(135deg, #09090b 0%, #1e1035 52%, #171306 100%) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(234, 179, 8, 0.55) !important;
+    box-shadow: 0 12px 32px rgba(88, 28, 135, 0.35), 0 0 0 1px rgba(234, 179, 8, 0.2) inset !important;
+  }
+  [data-poll-id="1798510240170"] .muted,
+  [data-poll-id="1798510240170"] .meta,
+  [data-poll-id="1798510240170"] .sub {
+    color: #e2e8f0 !important;
+  }
+  .ren-creator-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: linear-gradient(90deg, rgba(234, 179, 8, 0.28), rgba(168, 85, 247, 0.35));
+    color: #fde047;
+    border: 1px solid rgba(234, 179, 8, 0.65);
+    vertical-align: middle;
+  }
+</style>
+<script id="REN_SCHOOL_SPECIAL_STYLE_V1_JS">
+(() => {
+  const TARGET_ID = "1798510240170";
+  if (!TARGET_ID) return;
+  const applySpecial = () => {
+    document.querySelectorAll("a[href*='poll='], input[value*='poll=']").forEach((node) => {
+      const val = node.getAttribute("href") || node.getAttribute("value") || "";
+      if (!val.includes("poll=" + TARGET_ID)) return;
+      const card = node.closest(".card, .poll-card, article, section") || node.parentElement?.parentElement;
+      if (!card) return;
+      card.setAttribute("data-poll-id", TARGET_ID);
+      const badgeHost = card.querySelector(".h .badge, .badge")?.parentElement || card.querySelector(".h");
+      if (badgeHost && !badgeHost.querySelector(".ren-creator-badge")) {
+        const b = document.createElement("span");
+        b.className = "ren-creator-badge";
+        b.textContent = "✨ クリエイター";
+        badgeHost.appendChild(b);
+      }
+    });
+  };
+  const obs = new MutationObserver(applySpecial);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("load", applySpecial);
+  setTimeout(applySpecial, 400);
+  setTimeout(applySpecial, 1500);
+})();
+</script>
+
 </body>
 </html>
 
