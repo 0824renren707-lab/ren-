@@ -1846,9 +1846,11 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
-<!-- REN_NON_ADMIN_FREE_GUARD -->
+<!-- REN_AUTO_RESET_V1 -->
 <script>
 (() => {
+  const RESET_VER = 'ren_reset_20261230_v1';
+
   const isAdminUser = () => {
     try {
       if (typeof isAdmin === 'function' && isAdmin()) return true;
@@ -1861,6 +1863,36 @@ window.addEventListener('DOMContentLoaded', () => {
     return false;
   };
 
+  // 全員が次に開いたとき1回だけ実行（管理者はスキップ）
+  try {
+    if (!isAdminUser() && localStorage.getItem(RESET_VER) !== 'done') {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (!k || k === RESET_VER) continue;
+        const raw = localStorage.getItem(k);
+        if (raw && raw.startsWith('{')) {
+          try {
+            const obj = JSON.parse(raw);
+            let changed = false;
+            if (typeof obj.votesTotal === 'number') { obj.votesTotal = 0; changed = true; }
+            if (typeof obj.points === 'number') { obj.points = 0; changed = true; }
+            if (obj.plan === 'premium') { obj.plan = 'free'; changed = true; }
+            if (changed) localStorage.setItem(k, JSON.stringify(obj));
+          } catch (_) {}
+        }
+      }
+      if (typeof shop !== 'undefined' && shop) {
+        shop.plan = 'free';
+        shop.votesTotal = 0;
+      }
+      if (typeof pt !== 'undefined' && pt) {
+        pt.points = 0;
+      }
+      localStorage.setItem(RESET_VER, 'done');
+    }
+  } catch (_) {}
+
+  // 一般ユーザーは常にプレミアム固定にならないようガード
   const enforceFreeForOthers = () => {
     if (isAdminUser()) return;
     try {
