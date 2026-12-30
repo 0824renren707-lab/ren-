@@ -2262,6 +2262,7 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+
 <!-- REN_NY_MULTI_V1 -->
 <style>
   .ren-ny-card-theme {
@@ -2269,6 +2270,17 @@ window.addEventListener('DOMContentLoaded', () => {
     border: 2px solid #facc15 !important;
     box-shadow: 0 10px 30px rgba(88, 28, 135, 0.45), 0 0 0 1px rgba(250, 204, 21, 0.25) !important;
     color: #fef9c3 !important;
+  }
+  /* 題名・合計票数などの文字が黒背景に溶け込むのを防止 */
+  .ren-ny-card-theme h1,
+  .ren-ny-card-theme h2,
+  .ren-ny-card-theme h3,
+  .ren-ny-card-theme .title,
+  .ren-ny-card-theme .poll-title,
+  .ren-ny-card-theme .meta,
+  .ren-ny-card-theme p,
+  .ren-ny-card-theme small {
+    color: #fef08a !important;
   }
   .ren-ny-card-theme input[type="text"],
   .ren-ny-card-theme input[type="datetime-local"] {
@@ -2392,16 +2404,6 @@ window.addEventListener('DOMContentLoaded', () => {
       for (const c of findCardsForId(id)) cards.add(c);
     }
     for (const c of cards) syncCard(c, remainText);
-
-    // カウントダウン表示エリア・モーダル内にもお正月文言を反映
-    for (const el of document.querySelectorAll('[id*="countdown" i], [class*="countdown" i], #resultOverlayBody')) {
-      const t = (el.textContent || '').trim();
-      if (t && (t.includes('残り') || t.includes('年明け') || el.id === 'resultOverlayBody')) {
-        if (!el.dataset.renNyKeep && el.children.length === 0) {
-          el.textContent = remainText;
-        }
-      }
-    }
   }
 
   tick();
