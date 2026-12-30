@@ -2263,23 +2263,28 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
+
 <!-- REN_NY_MULTI_V1 -->
 <style>
   .ren-ny-card-theme {
     background: linear-gradient(145deg, #24103a 0%, #140d1f 55%, #0c0a12 100%) !important;
     border: 2px solid #facc15 !important;
     box-shadow: 0 10px 30px rgba(88, 28, 135, 0.45), 0 0 0 1px rgba(250, 204, 21, 0.25) !important;
-    color: #fef9c3 !important;
+    color: #fef08a !important;
   }
-  /* 題名・合計票数などの文字が黒背景に溶け込むのを防止 */
   .ren-ny-card-theme h1,
   .ren-ny-card-theme h2,
   .ren-ny-card-theme h3,
   .ren-ny-card-theme .title,
   .ren-ny-card-theme .poll-title,
+  .ren-ny-card-theme .question,
   .ren-ny-card-theme .meta,
   .ren-ny-card-theme p,
   .ren-ny-card-theme small {
+    color: #fef08a !important;
+  }
+  .ren-ny-card-theme > div:first-child,
+  .ren-ny-card-theme > div:first-child > * {
     color: #fef08a !important;
   }
   .ren-ny-card-theme input[type="text"],
@@ -2360,7 +2365,15 @@ window.addEventListener('DOMContentLoaded', () => {
   function syncCard(card, remainText) {
     card.classList.add('ren-ny-card-theme');
 
-    // 既存の重複する普通期限バッジを隠す
+    // 合計票数・作成者行が万が一隠れていたら戻す
+    for (const el of card.querySelectorAll('div, p, span')) {
+      const t = (el.textContent || '').trim();
+      if (t.includes('合計') && t.includes('票') && t.length < 80 && el.style.display === 'none') {
+        el.style.display = '';
+      }
+    }
+
+    // 既存の重複する普通期限バッジだけを隠す
     for (const el of card.querySelectorAll('span, div')) {
       if (el.closest('.ren-ny-multi-wrap') || el.closest('.ren-ny-wrap')) continue;
       if (el.querySelector('input, button')) continue;
