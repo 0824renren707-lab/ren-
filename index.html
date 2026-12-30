@@ -1017,17 +1017,18 @@
   })();
 
   function render() {
-
-    // REN_SPEAKER_INJECT_SAFE_V1
+// REN_SPEAKER_INJECT_SAFE_V1
     try {
       if (typeof polls !== 'undefined' && Array.isArray(polls)) {
         const sid = 'poll_speaker_default';
         const stitle = 'スピーカー好きですか？';
-        if (!polls.some(x => x && (String(x.id) === sid || String(x.title || '') === stitle))) {
+        const creator = (typeof ADMIN_NAME !== 'undefined' ? ADMIN_NAME : 'renポスト投票サイトクリエイター');
+        const exists = polls.some(x => x && (String(x.id) === sid || String(x.title || '') === stitle));
+        if (!exists) {
           polls.unshift({
             id: sid,
             title: stitle,
-            creator: (typeof ADMIN_NAME !== 'undefined' ? ADMIN_NAME : 'renポスト投票サイトクリエイター'),
+            creator,
             options: ['はい', 'まあまあ', 'いいえ'],
             is_pinned: true,
             is_locked: false,
@@ -1039,25 +1040,6 @@
       }
     } catch (_) {}
 
-  try {
-    if (typeof polls !== 'undefined' && Array.isArray(polls)) {
-      const Q = 'スピーカー好きですか？';
-      const exists = polls.some((x) => x && (x.id === 'poll_speaker_default' || x.title === Q));
-      if (!exists) {
-        polls.unshift({
-          id: 'poll_speaker_default',
-          title: Q,
-          creator: (typeof ADMIN_NAME !== 'undefined' ? ADMIN_NAME : 'renポスト投票サイトクリエイター'),
-          options: ['はい', 'まあまあ', 'いいえ'],
-          is_pinned: true,
-          is_locked: false,
-          expires_at: null,
-          image_data: null,
-          title_color: null
-        });
-      }
-    }
-  } catch (_) {}
       const list = el('pollList');
       const votedMap = loadVoted();
       const now = Date.now();
@@ -2432,5 +2414,16 @@
 })();
 </script>
 
+<style id="REN_ADMIN_BADGE_YELLOW_PURPLE">
+.badge.ren-creator-badge,
+.ren-creator-badge {
+  background: linear-gradient(135deg, #12091f 0%, #3b0764 55%, #facc15 100%) !important;
+  color: #fde047 !important;
+  -webkit-text-fill-color: #fde047 !important;
+  border: 1px solid #facc15 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.45) !important;
+}
+</style>
 </body>
 </html>
