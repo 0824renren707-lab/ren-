@@ -1941,6 +1941,33 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+<!-- REN_FORCE_UPDATE_ONLY -->
+<script>
+(() => {
+  const RELEASE_ID = 'ren_update_20261230_v1';
+  const RELOAD_FLAG = 'ren_reloaded_' + RELEASE_ID;
+
+  // サービスワーカーがあれば更新チェック
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(reg => reg.update().catch(() => {}));
+      }).catch(() => {});
+    }
+  } catch (_) {}
+
+  // 1回だけキャッシュ破棄リロード（データ・プラン・投票回数は触らない）
+  try {
+    const url = new URL(location.href);
+    if (url.searchParams.get('_v') !== RELEASE_ID && sessionStorage.getItem(RELOAD_FLAG) !== '1') {
+      sessionStorage.setItem(RELOAD_FLAG, '1');
+      url.searchParams.set('_v', RELEASE_ID);
+      location.replace(url.toString());
+    }
+  } catch (_) {}
+})();
+</script>
+
 </body>
 </html>
 
