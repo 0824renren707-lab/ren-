@@ -1549,25 +1549,36 @@
     }
 
     async function init() {
-      updateUserUI();
-      initQuizEvent();
-      await fetchAll();
-      showExpiredResultPopup();
-      await checkNotify();
-      el('syncPill').textContent = '同期: ON';
+      // REN_INIT_GUARD_V1
+      try {
+        updateUserUI();
+        initQuizEvent();
+        await fetchAll();
+        showExpiredResultPopup();
+        await checkNotify();
+        el('syncPill').textContent = '同期: ON';
 
-      sb.channel('renposuto-sync')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_polls' }, fetchAll)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_votes' }, fetchAll)
-        .subscribe();
+        sb.channel('renposuto-sync')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_polls' }, fetchAll)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_votes' }, fetchAll)
+          .subscribe();
 
-      setInterval(updateCountdowns, 1000);
-      setInterval(() => {
-        if (document.visibilityState === 'visible') {
-          fetchAll();
-          checkNotify();
+        setInterval(updateCountdowns, 1000);
+        setInterval(() => {
+          if (document.visibilityState === 'visible') {
+            fetchAll();
+            checkNotify();
+          }
+        }, CHECK_INTERVAL_MS);
+      } catch (err) {
+        console.error('INIT_ERR:', err);
+        const pill = document.getElementById('syncPill');
+        if (pill) pill.textContent = '同期: ERR ' + (err && err.message ? err.message : err);
+        const list = document.getElementById('pollList');
+        if (list && !list.innerHTML.trim()) {
+          list.innerHTML = `<div class="card"><div class="meta">初期化エラー: ${err && err.message ? err.message : err}</div></div>`;
         }
-      }, CHECK_INTERVAL_MS);
+      }
     }
 
     init();
