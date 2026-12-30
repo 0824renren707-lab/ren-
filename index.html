@@ -2068,6 +2068,7 @@ window.addEventListener('DOMContentLoaded', () => {
 <!-- REN_SPEAKER_DEFAULT_EXPIRES_2027 -->
 <script>
 (() => {
+  const TARGET_ID = '1798606752746';
   const TARGET_EXP = '2027-01-01T00:00:00+09:00'; // 日本時間 2027/1/1 00:00
 
   const applySpeakerExpiry = () => {
@@ -2077,15 +2078,16 @@ window.addEventListener('DOMContentLoaded', () => {
 
       for (const poll of polls) {
         if (!poll) continue;
-        const label = `${poll.title || ''} ${poll.question || ''} ${poll.text || ''}`;
-        if (label.includes('スピーカー') && !poll.expires_at) {
+        const isTarget =
+          String(poll.id) === TARGET_ID ||
+          `${poll.title || ''} ${poll.question || ''} ${poll.text || ''}`.includes('スピーカー好きですか');
+        if (isTarget && !poll.expires_at) {
           poll.expires_at = TARGET_EXP;
           changed = true;
         }
       }
 
       if (changed) {
-        // 本体の再描画関数があれば呼んで、右上の「⏳ 残り ...」「⏰ 〜1/1 00:00」を出す
         if (typeof renderPolls === 'function') renderPolls();
         else if (typeof render === 'function') render();
         if (typeof updateCountdowns === 'function') updateCountdowns();
