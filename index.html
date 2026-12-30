@@ -2067,11 +2067,17 @@ window.addEventListener('DOMContentLoaded', () => {
 
 <!-- REN_SPEAKER_NEWYEAR_CD -->
 <style>
+  .ren-ny-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
   .ren-ny-badge {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 10px;
+    padding: 5px 11px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 800;
@@ -2086,6 +2092,19 @@ window.addEventListener('DOMContentLoaded', () => {
     background: linear-gradient(135deg, #475569 0%, #1e293b 100%);
     border-color: #cbd5e1;
     box-shadow: none;
+  }
+  .ren-ny-until {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fef3c7;
+    background: rgba(127, 29, 29, 0.85);
+    border: 1px solid rgba(253, 224, 71, 0.75);
+    white-space: nowrap;
   }
 </style>
 <script>
@@ -2118,22 +2137,46 @@ window.addEventListener('DOMContentLoaded', () => {
     return cards.find(c => (c.textContent || '').includes('スピーカー好きですか？')) || null;
   }
 
+  function findButtonRow(card) {
+    const btns = Array.from(card.querySelectorAll('button, a'));
+    const diceBtn = btns.find(b => (b.textContent || '').includes('renダイスで送る'));
+    if (diceBtn && diceBtn.parentElement) return diceBtn.parentElement;
+    return card.querySelector('.row, .actions, .btn-row') || card;
+  }
+
   function ensureBadgeAndTick() {
     const card = findSpeakerCard();
     if (!card) return;
 
-    let headerRow = card.querySelector('.row, .poll-head, .card-head, [style*="justify-content:space-between"]');
+    const btnRow = findButtonRow(card);
+    let wrap = card.querySelector('.ren-ny-wrap');
     let badge = card.querySelector('.ren-ny-badge');
-    if (!badge) {
+    let until = card.querySelector('.ren-ny-until');
+
+    if (!wrap) {
+      wrap = document.createElement('span');
+      wrap.className = 'ren-ny-wrap';
+
       badge = document.createElement('span');
       badge.className = 'ren-ny-badge';
-      if (headerRow) headerRow.appendChild(badge);
-      else card.prepend(badge);
+
+      until = document.createElement('span');
+      until.className = 'ren-ny-until';
+      until.textContent = '⏰ 〜01/01 00:00';
+
+      wrap.appendChild(badge);
+      wrap.appendChild(until);
+      btnRow.appendChild(wrap);
     }
 
     const remain = TARGET_TS - Date.now();
-    badge.textContent = formatRemain(remain);
-    badge.classList.toggle('ended', remain <= 0);
+    if (badge) {
+      badge.textContent = formatRemain(remain);
+      badge.classList.toggle('ended', remain <= 0);
+    }
+    if (until) {
+      until.textContent = '⏰ 〜01/01 00:00';
+    }
 
     if (remain <= 0) {
       try {
