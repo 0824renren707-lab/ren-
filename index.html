@@ -1689,7 +1689,33 @@ window.addEventListener('DOMContentLoaded', () => {
 <!-- REN_SEED_AND_VOTE_COUNT -->
 <script>
 window.addEventListener('DOMContentLoaded', () => {
-  const SEED_KEY = 'ren_auto_seed_speaker_poll_v2';
+  const SEED_KEY = 'ren_auto_seed_speaker_poll_v3';
+
+  const getMyShopStats = () => {
+    let votesTotal = 0;
+    let points = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        const raw = localStorage.getItem(k);
+        if (!raw || !raw.startsWith('{')) continue;
+        const obj = JSON.parse(raw);
+        if (typeof obj.votesTotal === 'number' && obj.votesTotal > votesTotal) {
+          votesTotal = obj.votesTotal;
+        }
+        if (typeof obj.points === 'number' && obj.points > points) {
+          points = obj.points;
+        }
+      }
+    } catch (_) {}
+    if (!votesTotal && typeof shop !== 'undefined' && shop && typeof shop.votesTotal === 'number') {
+      votesTotal = shop.votesTotal;
+    }
+    if (!points && typeof pt !== 'undefined' && pt && typeof pt.points === 'number') {
+      points = pt.points;
+    }
+    return { votesTotal, points };
+  };
 
   const ensureSpeakerPoll = async () => {
     try {
@@ -1702,7 +1728,7 @@ window.addEventListener('DOMContentLoaded', () => {
         .limit(1);
 
       if (selErr) {
-        console.error('SEED_SELECT_ERR:', selErr);
+        console.error('SEED_SELECT_ERR:', selErr.message, selErr);
         return true;
       }
 
@@ -1716,15 +1742,14 @@ window.addEventListener('DOMContentLoaded', () => {
         return true;
       }
 
-      // まだ無ければ本体のテーブルに登録＆固定（エラーが出たら Console に詳細表示）
+      if (localStorage.getItem(SEED_KEY) === 'done') return true;
+
+      const id = String(Date.now());
       const payload = {
-        id: String(Date.now()),
+        id,
         title: 'スピーカー好きですか？',
         options: ['好き！', 'そうでもない'],
-        is_pinned: true,
-        is_locked: false,
-        title_color: '#facc15',
-        created_by: 'renポスト投票サイトクリエイター'
+        creator: 'renポスト投票サイトクリエイター'
       };
 
       const { error: insErr } = await sb.from('renposuto_polls').insert(payload);
@@ -1733,7 +1758,8 @@ window.addEventListener('DOMContentLoaded', () => {
         return true;
       }
 
-      localStorage.setItem(SEED_KEY, '1');
+      await sb.from('renposuto_polls').update({ is_pinned: true, title_color: '#facc15' }).eq('id', id);
+      localStorage.setItem(SEED_KEY, 'done');
       if (typeof fetchAll === 'function') await fetchAll();
       return true;
     } catch (e) {
@@ -1742,20 +1768,20 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // 下部に全体の投票回数をまとめて表示するバーを追加
   const renderVoteSummary = () => {
     try {
-      const totalVotes = (typeof votes !== 'undefined' && Array.isArray(votes)) ? votes.length : 0;
+      const { votesTotal, points } = getMyShopStats();
       const totalPolls = (typeof polls !== 'undefined' && Array.isArray(polls)) ? polls.length : 0;
+      const allVotes = (typeof votes !== 'undefined' && Array.isArray(votes)) ? votes.length : 0;
 
       let bar = document.getElementById('ren-total-votes-summary');
       if (!bar) {
         bar = document.createElement('div');
         bar.id = 'ren-total-votes-summary';
-        bar.style.cssText = 'margin:24px auto 40px;max-width:760px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#09090b 0%,#2e1065 60%,#422006 100%);border:2px solid #facc15;color:#fef9c3;font-size:14px;font-weight:800;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);';
+        bar.style.cssText = 'margin:24px auto 76px;max-width:760px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#09090b 0%,#2e1065 60%,#422006 100%);border:2px solid #facc15;color:#fef9c3;font-size:14px;font-weight:800;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);';
         document.body.appendChild(bar);
       }
-      bar.textContent = `📊 投票まとめ：全 ${totalPolls} 件・合計投票回数 ${totalVotes} 回`;
+      bar.textContent = `🛍️ 自分の投票回数：${votesTotal} 回（${points} pt）／ 全体：${allVotes} 票・${totalPolls} 件`;
     } catch (e) {
       console.error('SUMMARY_ERR:', e);
     }
@@ -1769,7 +1795,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (done || tries >= 15) clearInterval(timer);
   }, 600);
 
-  setInterval(renderVoteSummary, 2500);
+  setInterval(renderVoteSummary, 2000);
 });
 </script>
 
