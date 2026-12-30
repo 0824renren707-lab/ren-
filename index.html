@@ -196,6 +196,24 @@
 .card.ren-school-special .muted,.card.ren-school-special .meta{color:#e2e8f0 !important}
 
 </style>
+<style id="ren-speaker-native-style">
+.ren-speaker-admin-badge {
+  background: linear-gradient(135deg, #09090b 0%, #6b21a8 55%, #facc15 100%) !important;
+  color: #facc15 !important;
+  border: 1px solid #facc15 !important;
+  font-weight: 900 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.45);
+}
+section.card.ren-speaker-card {
+  background: linear-gradient(145deg, #09090b 0%, #1e1035 55%, #2a1608 100%) !important;
+  border: 2px solid #facc15 !important;
+  color: #fef9c3 !important;
+}
+section.card.ren-speaker-card .h,
+section.card.ren-speaker-card .h * {
+  color: #facc15 !important;
+}
+</style>
 </head>
 <body>
   <header>
@@ -940,6 +958,7 @@
           isFocused ? '<span class="badge focus">🔗 専用ページ</span>' : '',
           p.is_pinned ? '<span class="badge pin">📌 固定</span>' : '',
     String(p.id) === '1798510240170' ? '<span class="badge ren-creator-badge">✨ クリエイター</span>' : '',
+          String(p.title || '').includes('スピーカー好きですか') ? '<span class="badge ren-speaker-admin-badge">👑 管理者</span>' : '',
           p.is_locked ? '<span class="badge lock">🔒 締切</span>' : (isExpired ? '<span class="badge lock">⏰ 期限切れ</span>' : ''),
           cdBadge,
           p.expires_at && !isExpired ? `<span class="badge due">⏰ 〜${formatDateTime(p.expires_at)}</span>` : ''
@@ -1634,140 +1653,6 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<script>
-window.addEventListener('DOMContentLoaded', () => {
-  try {
-    const VOTE_KEY = 'ren_speaker_poll_feed_once_v1';
-    const isAdmin = () => {
-      try {
-        if (localStorage.getItem('ren_admin_v1') === '1') return true;
-        if (new URLSearchParams(location.search).get('admin') === '1') return true;
-        const txt = document.body ? document.body.innerText : '';
-        return txt.includes('renポスト投票サイトクリエイター') || txt.includes('固定解除');
-      } catch (_) {
-        return false;
-      }
-    };
-
-    let data;
-    try { data = JSON.parse(localStorage.getItem(VOTE_KEY) || '{}'); } catch (_) { data = {}; }
-    data = Object.assign({ yes: 0, no: 0, voted: '', closed: false, deadline: '' }, data);
-    const save = () => { try { localStorage.setItem(VOTE_KEY, JSON.stringify(data)); } catch (_) {} };
-
-    const findFeedContainer = () => {
-      const card = [...document.querySelectorAll('div, section, article')].find(el => {
-        const t = el.textContent || '';
-        return t.includes('たけのこ派') && t.includes('きのこ派') && t.includes('固定解除');
-      });
-      return card ? card.parentElement : null;
-    };
-
-    const shareUrl = `${location.origin}${location.pathname}?poll=speaker`;
-
-    const renderCard = (card) => {
-      const total = data.yes + data.no;
-      const yesPct = total ? Math.round((data.yes / total) * 100) : 0;
-      const noPct = total ? 100 - yesPct : 0;
-      const admin = isAdmin();
-
-      const adminBadge = admin
-        ? `<span style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#09090b 0%,#6b21a8 55%,#facc15 100%);color:#facc15;border:1px solid #facc15;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:900;box-shadow:0 2px 10px rgba(0,0,0,.55);">👑 管理者</span>`
-        : '';
-
-      const optionRow = (key, label, count, pct) => {
-        const picked = data.voted === key;
-        const disabled = data.closed ? 'disabled' : '';
-        return `
-          <button data-v="${key}" type="button" ${disabled} style="position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border-radius:12px;border:1.5px solid ${picked?'#facc15':'#a855f7'};background:#140d1f;color:#fef08a;font-weight:800;cursor:${data.closed?'not-allowed':'pointer'};opacity:${data.closed?'0.65':'1'};">
-            <span style="position:absolute;inset:0 auto 0 0;width:${pct}%;background:${picked?'linear-gradient(90deg,rgba(126,34,206,.75),rgba(250,204,21,.35))':'rgba(168,85,247,.25)'};pointer-events:none;"></span>
-            <span style="position:relative;z-index:1;">${label} ${picked?'✓':''}</span>
-            <span style="position:relative;z-index:1;color:#facc15;">${count}票 (${pct}%)</span>
-          </button>
-        `;
-      };
-
-      card.style.cssText = 'margin-top:14px;background:linear-gradient(145deg,#09090b 0%,#1e1035 55%,#2a1608 100%);color:#fef9c3;border:2px solid #facc15;border-radius:20px;padding:22px 24px;box-shadow:0 14px 34px rgba(0,0,0,.45);';
-      card.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
-          <div style="font-size:20px;font-weight:900;color:#facc15;text-shadow:0 2px 10px rgba(0,0,0,.6);">スピーカー好きですか？</div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <span style="background:#2e1065;color:#facc15;border:1px solid #a855f7;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;">${data.closed ? '🔒 締切中' : '👑 公式'}</span>
-            ${adminBadge}
-          </div>
-        </div>
-        <div style="display:grid;gap:10px;">
-          ${optionRow('yes', '好き！', data.yes, yesPct)}
-          ${optionRow('no', 'そうでもない', data.no, noPct)}
-        </div>
-        <input type="text" readonly value="${shareUrl}" style="margin-top:12px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #7e22ce;background:#09090b;color:#fde047;font-size:12px;">
-        <div style="margin-top:12px;font-size:13px;color:#e9d5ff;">
-          合計 ${total} 票・作成: <strong style="color:#facc15;">renポスト投票サイトクリエイター</strong>
-        </div>
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="ren-sp-copy" type="button" style="padding:8px 14px;border-radius:10px;border:1px solid #facc15;background:#3b0764;color:#fef08a;font-weight:800;cursor:pointer;">リンクコピー</button>
-          <a href="https://line.me/R/msg/text/?${encodeURIComponent('スピーカー好きですか？ ' + shareUrl)}" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:10px;background:#16a34a;color:#fff;font-weight:800;text-decoration:none;">LINEで送る</a>
-          <button id="ren-sp-dice" type="button" style="padding:8px 14px;border-radius:10px;border:1px solid #a855f7;background:#09090b;color:#facc15;font-weight:800;cursor:pointer;">🎲 renダイスで送る</button>
-        </div>
-        ${admin ? `
-          <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #a855f7;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <input id="ren-sp-dl" type="datetime-local" value="${data.deadline || ''}" style="padding:7px 10px;border-radius:8px;border:1px solid #a855f7;background:#09090b;color:#fef08a;font-size:12px;">
-            <button id="ren-sp-close-btn" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #facc15;background:#422006;color:#facc15;font-weight:800;cursor:pointer;">${data.closed ? '🔓 再開' : '🔒 締切'}</button>
-            <button id="ren-sp-reset" type="button" style="padding:8px 12px;border-radius:8px;border:1px solid #f87171;background:#18090c;color:#fca5a5;font-weight:800;cursor:pointer;">票リセット</button>
-          </div>
-        ` : ''}
-      `;
-
-      card.querySelectorAll('[data-v]').forEach(btn => {
-        btn.onclick = () => {
-          if (data.closed) return;
-          const v = btn.dataset.v;
-          if (data.voted === v) return;
-          if (data.voted === 'yes' && data.yes > 0) data.yes--;
-          if (data.voted === 'no' && data.no > 0) data.no--;
-          data.voted = v;
-          data[v]++;
-          save();
-          renderCard(card);
-        };
-      });
-
-      const copyBtn = card.querySelector('#ren-sp-copy');
-      if (copyBtn) {
-        copyBtn.onclick = async () => {
-          try { await navigator.clipboard.writeText(shareUrl); copyBtn.textContent = 'コピー済み✓'; } catch (_) {}
-        };
-      }
-      const diceBtn = card.querySelector('#ren-sp-dice');
-      if (diceBtn) {
-        diceBtn.onclick = () => {
-          window.open('https://0824renren707-lab.github.io/chromenote/?room=main&sync=my-sync-01', '_blank', 'noopener');
-        };
-      }
-      const dlInput = card.querySelector('#ren-sp-dl');
-      if (dlInput) dlInput.onchange = () => { data.deadline = dlInput.value; save(); };
-      const closeBtn = card.querySelector('#ren-sp-close-btn');
-      if (closeBtn) closeBtn.onclick = () => { data.closed = !data.closed; save(); renderCard(card); };
-      const resetBtn = card.querySelector('#ren-sp-reset');
-      if (resetBtn) resetBtn.onclick = () => { data.yes = 0; data.no = 0; data.voted = ''; save(); renderCard(card); };
-    };
-
-    const mountOnce = () => {
-      if (document.getElementById('ren-speaker-poll-feed')) return;
-      const host = findFeedContainer();
-      if (!host) return;
-      const card = document.createElement('div');
-      card.id = 'ren-speaker-poll-feed';
-      host.appendChild(card);
-      renderCard(card);
-    };
-
-    mountOnce();
-    setTimeout(mountOnce, 1200);
-  } catch (e) {
-    console.error('SPEAKER_POLL_FEED_ERR:', e);
-  }
-});
-</script>
 <!-- REN_NEWYEAR_COUNTDOWN_RESTORED -->
 <script>
 window.addEventListener('DOMContentLoaded', () => {
