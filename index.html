@@ -2065,41 +2065,117 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
-<!-- REN_SPEAKER_DEFAULT_EXPIRES_2027 -->
+<!-- REN_SPEAKER_NEWYEAR_CD -->
+<style>
+  .ren-ny-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff7ed;
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 55%, #d97706 100%);
+    border: 1.5px solid #fde047;
+    box-shadow: 0 2px 10px rgba(220, 38, 38, 0.45), 0 0 8px rgba(253, 224, 71, 0.35);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .ren-ny-badge.ended {
+    background: linear-gradient(135deg, #475569 0%, #1e293b 100%);
+    border-color: #cbd5e1;
+    box-shadow: none;
+  }
+</style>
 <script>
 (() => {
   const TARGET_ID = '1798606752746';
-  const TARGET_EXP = '2027-01-01T00:00:00+09:00'; // 日本時間 2027/1/1 00:00
+  const TARGET_TS = new Date('2027-01-01T00:00:00+09:00').getTime(); // 日本時間 2027/1/1 00:00
+  const SEEN_KEY = 'renposuto_seen_results_v1';
 
-  const applySpeakerExpiry = () => {
-    try {
-      if (typeof polls === 'undefined' || !Array.isArray(polls) || !polls.length) return;
-      let changed = false;
+  const pad = (n) => String(Math.floor(n)).padStart(2, '0');
 
-      for (const poll of polls) {
-        if (!poll) continue;
-        const isTarget =
-          String(poll.id) === TARGET_ID ||
-          `${poll.title || ''} ${poll.question || ''} ${poll.text || ''}`.includes('スピーカー好きですか');
-        if (isTarget && !poll.expires_at) {
-          poll.expires_at = TARGET_EXP;
-          changed = true;
+  function formatRemain(ms) {
+    if (ms <= 0) return '🎍 お正月終了（結果発表）';
+    const totalSec = Math.floor(ms / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (d > 0) return `🎍 年明けまで ${d}日 ${pad(h)}:${pad(m)}:${pad(s)}`;
+    return `🎍 年明けまで ${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function findSpeakerCard() {
+    // URL入力欄やリンクに TARGET_ID を含むカードを探す
+    const inputs = Array.from(document.querySelectorAll('input, a'));
+    for (const node of inputs) {
+      const val = (node.value || node.href || '');
+      if (val.includes(TARGET_ID)) {
+        return node.closest('.card, .poll-card, section, article') || node.parentElement?.parentElement;
+      }
+    }
+    // 念のためテキストからも探す
+    const cards = Array.from(document.querySelectorAll('.card, .poll-card, section, article'));
+    return cards.find(c => (c.textContent || '').includes('スピーカー好きですか？')) || null;
+  }
+
+  function ensureBadgeAndTick() {
+    const card = findSpeakerCard();
+    if (!card) return;
+
+    // バッジの差し込み先（右上のバッジ行を優先）
+    let headerRow = card.querySelector('.row, .poll-head, .card-head, [style*="justify-content:space-between"]');
+    let badge = card.querySelector('.ren-ny-badge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'ren-ny-badge';
+      if (headerRow) {
+        headerRow.appendChild(badge);
+      } else {
+        card.prepend(badge);
+      }
+    }
+
+    const remain = TARGET_TS - Date.now();
+    badge.textContent = formatRemain(remain);
+    badge.classList.toggle('ended', remain <= 0);
+
+    // 期限切れ（2027/1/1 00:00 JST）になったら元の結果発表モーダルを出す
+    if (remain <= 0) {
+      try {
+        const seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+        if (!seen.includes(TARGET_ID) && !seen.includes(Number(TARGET_ID))) {
+          const overlay = document.getElementById('resultOverlay');
+          const body = document.getElementById('resultOverlayBody');
+          const closeBtn = document.getElementById('resultCloseBtn');
+          if (overlay && body && !overlay.classList.contains('show')) {
+            // カード内の選択肢と票数をそのまま拾って表示
+            const rows = Array.from(card.querySelectorAll('.opt, .option, button, div'))
+              .map(el => (el.textContent || '').trim())
+              .filter(t => t.includes('票') && !t.includes('合計') && t.length < 40);
+            const uniq = [...new Set(rows)];
+            body.innerHTML = `
+              <div style="font-weight:800;font-size:15px;color:#0f172a;text-align:center">🎍 スピーカー好きですか？</div>
+              ${uniq.map(t => `<div style="padding:8px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;font-weight:700;color:#991b1b">${t}</div>`).join('')}
+            `;
+            if (closeBtn) {
+              closeBtn.onclick = () => {
+                overlay.classList.remove('show');
+                const next = [...new Set([...JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'), TARGET_ID])];
+                localStorage.setItem(SEEN_KEY, JSON.stringify(next));
+              };
+            }
+            overlay.classList.add('show');
+          }
         }
-      }
+      } catch (_) {}
+    }
+  }
 
-      if (changed) {
-        if (typeof renderPolls === 'function') renderPolls();
-        else if (typeof render === 'function') render();
-        if (typeof updateCountdowns === 'function') updateCountdowns();
-        if (typeof showExpiredResultPopup === 'function') showExpiredResultPopup();
-      }
-    } catch (_) {}
-  };
-
-  window.addEventListener('DOMContentLoaded', applySpeakerExpiry);
-  setTimeout(applySpeakerExpiry, 400);
-  setTimeout(applySpeakerExpiry, 1200);
-  setInterval(applySpeakerExpiry, 2000);
+  window.addEventListener('DOMContentLoaded', ensureBadgeAndTick);
+  setInterval(ensureBadgeAndTick, 1000);
 })();
 </script>
 
