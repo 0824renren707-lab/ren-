@@ -1686,6 +1686,76 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+<!-- REN_AUTO_SEED_SPEAKER_POLL_NATIVE -->
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const trySeed = async () => {
+    try {
+      // すでに一度自動作成済みなら何もしない
+      if (localStorage.getItem('ren_auto_seed_speaker_poll_v1') === '1') return;
+
+      // 本体の Supabase クライアント (sb) が準備できるまで少し待つ
+      if (typeof sb === 'undefined' || !sb || typeof sb.from !== 'function') return false;
+
+      // すでに「スピーカー好きですか？」が DB (renposuto_polls) にあるか確認
+      const { data: existing, error: selErr } = await sb
+        .from('renposuto_polls')
+        .select('id, title, is_pinned')
+        .ilike('title', '%スピーカー好きですか%')
+        .limit(1);
+
+      if (selErr) {
+        console.error('SEED_SELECT_ERR:', selErr);
+        return true;
+      }
+
+      if (existing && existing.length > 0) {
+        const row = existing[0];
+        // 既にあるけど固定されていなければ固定する
+        if (!row.is_pinned) {
+          await sb.from('renposuto_polls').update({ is_pinned: true }).eq('id', row.id);
+        }
+        localStorage.setItem('ren_auto_seed_speaker_poll_v1', '1');
+        if (typeof fetchAll === 'function') await fetchAll();
+        return true;
+      }
+
+      // 無ければ、本物の投票テーブル (renposuto_polls) に直接登録＆固定！
+      const nowId = String(Date.now());
+      const payload = {
+        id: nowId,
+        title: 'スピーカー好きですか？',
+        options: ['好き！', 'そうでもない'],
+        is_pinned: true,
+        is_locked: false,
+        title_color: '#facc15',
+        created_by: 'renポスト投票サイトクリエイター'
+      };
+
+      const { error: insErr } = await sb.from('renposuto_polls').insert(payload);
+      if (insErr) {
+        console.error('SEED_INSERT_ERR:', insErr);
+        return true;
+      }
+
+      localStorage.setItem('ren_auto_seed_speaker_poll_v1', '1');
+      if (typeof fetchAll === 'function') await fetchAll();
+      return true;
+    } catch (e) {
+      console.error('SEED_SPEAKER_ERR:', e);
+      return true;
+    }
+  };
+
+  let tries = 0;
+  const timer = setInterval(async () => {
+    tries += 1;
+    const done = await trySeed();
+    if (done || tries >= 15) clearInterval(timer);
+  }, 500);
+});
+</script>
+
 </body>
 </html>
 
