@@ -1532,7 +1532,7 @@ window.addEventListener('DOMContentLoaded', () => {
       }
       if (isAdmin()) {
         shop.plan = 'premium';
-        shop.votesTotal = Math.max(shop.votesTotal || 0, 999);
+        // votesTotal を 999 に強制上書きしない
         saveShop();
       }
     };
