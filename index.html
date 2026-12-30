@@ -1653,7 +1653,7 @@ window.addEventListener('DOMContentLoaded', () => {
       } else if (v === 'admin' || v === 'renadmin') {
         localStorage.setItem(ADMIN_KEY, '1');
         shop.plan = 'premium';
-        shop.votesTotal = Math.max(shop.votesTotal || 0, 999);
+        // removed 999 override
         saveShop();
         renderPanel();
         toast('👑 管理者プレミアムを解放しました');
