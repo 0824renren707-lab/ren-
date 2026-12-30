@@ -2163,6 +2163,34 @@ window.addEventListener('DOMContentLoaded', () => {
     } catch (_) {}
   }
 
+  
+  // 上のバッジ列（公式・固定・管理者）に仲間入りさせて、普通の期限バッジは隠す
+  function moveNewYearIntoTopRow(card, wrap) {
+    // 普通の期限バッジ（⏳ 残り / ⏰ 〜）を特定して非表示
+    const allSpans = Array.from(card.querySelectorAll('span, div'));
+    let topRow = null;
+    for (const el of allSpans) {
+      if (wrap.contains(el) || el.contains(wrap)) continue;
+      if (el.children.length > 0 && el.querySelector('input, button')) continue;
+      const t = (el.textContent || '').trim();
+      if (t.includes('管理者') && t.length < 20 && el.parentElement) {
+        topRow = el.parentElement;
+      }
+      if ((t.startsWith('⏳ 残り') || t.startsWith('⏰ 〜')) && t.length < 30 && el.children.length <= 2) {
+        el.style.display = 'none';
+        if (!topRow && el.parentElement) topRow = el.parentElement;
+      }
+    }
+    if (topRow && wrap.parentElement !== topRow) {
+      wrap.style.display = 'inline-flex';
+      wrap.style.flexWrap = 'wrap';
+      wrap.style.alignItems = 'center';
+      wrap.style.gap = '6px';
+      wrap.style.margin = '0';
+      topRow.appendChild(wrap);
+    }
+  }
+
   function ensureBadgeAndTick() {
     const card = findSpeakerCard();
     if (!card) return;
@@ -2189,6 +2217,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     tryAutoSaveToDB(card);
+    moveNewYearIntoTopRow(card, wrap);
     const remain = TARGET_TS - Date.now();
     if (badge) {
       badge.textContent = formatRemain(remain);
