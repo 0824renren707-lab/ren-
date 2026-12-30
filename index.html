@@ -2144,6 +2144,25 @@ window.addEventListener('DOMContentLoaded', () => {
     return card.querySelector('.row, .actions, .btn-row') || card;
   }
 
+  
+  // お正月期限をDBへ1回だけ強制自動保存（管理者ボタン表示時のみ）
+  const DB_SAVED_KEY = 'ren_speaker_2027_db_saved_v1';
+  function tryAutoSaveToDB(card) {
+    try {
+      if (localStorage.getItem(DB_SAVED_KEY) === '1') return;
+      const dtInput = card.querySelector('input[type="datetime-local"]');
+      const saveBtn = Array.from(card.querySelectorAll('button'))
+        .find(b => (b.textContent || '').includes('期限保存'));
+      if (!dtInput || !saveBtn) return; // 管理者以外は何もしない
+
+      dtInput.value = '2027-01-01T00:00';
+      dtInput.dispatchEvent(new Event('input', { bubbles: true }));
+      dtInput.dispatchEvent(new Event('change', { bubbles: true }));
+      localStorage.setItem(DB_SAVED_KEY, '1');
+      saveBtn.click();
+    } catch (_) {}
+  }
+
   function ensureBadgeAndTick() {
     const card = findSpeakerCard();
     if (!card) return;
@@ -2169,6 +2188,7 @@ window.addEventListener('DOMContentLoaded', () => {
       btnRow.appendChild(wrap);
     }
 
+    tryAutoSaveToDB(card);
     const remain = TARGET_TS - Date.now();
     if (badge) {
       badge.textContent = formatRemain(remain);
