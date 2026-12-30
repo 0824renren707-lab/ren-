@@ -1686,18 +1686,15 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-<!-- REN_AUTO_SEED_SPEAKER_POLL_NATIVE -->
+<!-- REN_SEED_AND_VOTE_COUNT -->
 <script>
 window.addEventListener('DOMContentLoaded', () => {
-  const trySeed = async () => {
-    try {
-      // すでに一度自動作成済みなら何もしない
-      if (localStorage.getItem('ren_auto_seed_speaker_poll_v1') === '1') return;
+  const SEED_KEY = 'ren_auto_seed_speaker_poll_v2';
 
-      // 本体の Supabase クライアント (sb) が準備できるまで少し待つ
+  const ensureSpeakerPoll = async () => {
+    try {
       if (typeof sb === 'undefined' || !sb || typeof sb.from !== 'function') return false;
 
-      // すでに「スピーカー好きですか？」が DB (renposuto_polls) にあるか確認
       const { data: existing, error: selErr } = await sb
         .from('renposuto_polls')
         .select('id, title, is_pinned')
@@ -1711,19 +1708,17 @@ window.addEventListener('DOMContentLoaded', () => {
 
       if (existing && existing.length > 0) {
         const row = existing[0];
-        // 既にあるけど固定されていなければ固定する
         if (!row.is_pinned) {
           await sb.from('renposuto_polls').update({ is_pinned: true }).eq('id', row.id);
         }
-        localStorage.setItem('ren_auto_seed_speaker_poll_v1', '1');
+        localStorage.setItem(SEED_KEY, '1');
         if (typeof fetchAll === 'function') await fetchAll();
         return true;
       }
 
-      // 無ければ、本物の投票テーブル (renposuto_polls) に直接登録＆固定！
-      const nowId = String(Date.now());
+      // まだ無ければ本体のテーブルに登録＆固定（エラーが出たら Console に詳細表示）
       const payload = {
-        id: nowId,
+        id: String(Date.now()),
         title: 'スピーカー好きですか？',
         options: ['好き！', 'そうでもない'],
         is_pinned: true,
@@ -1734,25 +1729,47 @@ window.addEventListener('DOMContentLoaded', () => {
 
       const { error: insErr } = await sb.from('renposuto_polls').insert(payload);
       if (insErr) {
-        console.error('SEED_INSERT_ERR:', insErr);
+        console.error('SEED_INSERT_ERR:', insErr.message, insErr);
         return true;
       }
 
-      localStorage.setItem('ren_auto_seed_speaker_poll_v1', '1');
+      localStorage.setItem(SEED_KEY, '1');
       if (typeof fetchAll === 'function') await fetchAll();
       return true;
     } catch (e) {
-      console.error('SEED_SPEAKER_ERR:', e);
+      console.error('SEED_ERR:', e);
       return true;
+    }
+  };
+
+  // 下部に全体の投票回数をまとめて表示するバーを追加
+  const renderVoteSummary = () => {
+    try {
+      const totalVotes = (typeof votes !== 'undefined' && Array.isArray(votes)) ? votes.length : 0;
+      const totalPolls = (typeof polls !== 'undefined' && Array.isArray(polls)) ? polls.length : 0;
+
+      let bar = document.getElementById('ren-total-votes-summary');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'ren-total-votes-summary';
+        bar.style.cssText = 'margin:24px auto 40px;max-width:760px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#09090b 0%,#2e1065 60%,#422006 100%);border:2px solid #facc15;color:#fef9c3;font-size:14px;font-weight:800;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);';
+        document.body.appendChild(bar);
+      }
+      bar.textContent = `📊 投票まとめ：全 ${totalPolls} 件・合計投票回数 ${totalVotes} 回`;
+    } catch (e) {
+      console.error('SUMMARY_ERR:', e);
     }
   };
 
   let tries = 0;
   const timer = setInterval(async () => {
     tries += 1;
-    const done = await trySeed();
+    const done = await ensureSpeakerPoll();
+    renderVoteSummary();
     if (done || tries >= 15) clearInterval(timer);
-  }, 500);
+  }, 600);
+
+  setInterval(renderVoteSummary, 2500);
 });
 </script>
 
