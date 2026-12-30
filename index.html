@@ -1637,7 +1637,7 @@ window.addEventListener('DOMContentLoaded', () => {
 <script>
 window.addEventListener('DOMContentLoaded', () => {
   try {
-    const VOTE_KEY = 'ren_speaker_poll_v1';
+    const VOTE_KEY = 'ren_speaker_poll_in_feed_v1';
     const isAdmin = () => {
       try {
         if (localStorage.getItem('ren_admin_v1') === '1') return true;
@@ -1654,37 +1654,49 @@ window.addEventListener('DOMContentLoaded', () => {
     data = Object.assign({ yes: 0, no: 0, voted: '' }, data);
     const save = () => { try { localStorage.setItem(VOTE_KEY, JSON.stringify(data)); } catch (_) {} };
 
-    const card = document.createElement('div');
-    card.id = 'ren-speaker-poll';
-    card.style.cssText = 'position:fixed;left:14px;bottom:64px;z-index:999996;width:min(320px,calc(100vw - 28px));background:#0b0b10;color:#f8fafc;border:2px solid #a855f7;border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.6);font-size:13px;';
+    const findPollContainer = () => {
+      const target = [...document.querySelectorAll('div, section, article')].find(el => {
+        const t = el.textContent || '';
+        return t.includes('たけのこ派') && t.includes('きのこ派') && el.querySelectorAll('button').length >= 2;
+      });
+      if (!target) return null;
+      return target.parentElement || target;
+    };
 
-    const render = () => {
+    const mount = () => {
+      const host = findPollContainer();
+      if (!host) return;
+      let card = document.getElementById('ren-speaker-poll-inline');
+      if (!card) {
+        card = document.createElement('div');
+        card.id = 'ren-speaker-poll-inline';
+        host.appendChild(card);
+      }
+
       const total = data.yes + data.no;
       const yesPct = total ? Math.round((data.yes / total) * 100) : 0;
       const noPct = total ? 100 - yesPct : 0;
-      const badge = isAdmin()
-        ? `<span style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#000000 0%,#6b21a8 55%,#facc15 100%);color:#facc15;border:1px solid #facc15;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 2px #000;">👑 管理者</span>`
+      const adminBadge = isAdmin()
+        ? `<span style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#000000 0%,#6b21a8 55%,#facc15 100%);color:#facc15;border:1px solid #facc15;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.35);">👑 管理者</span>`
         : '';
 
+      card.style.cssText = 'margin-top:14px;background:#f8fafc;color:#0f172a;border:2px solid #7e22ce;border-radius:18px;padding:18px 20px;box-shadow:0 10px 28px rgba(0,0,0,.18);';
       card.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-          <div style="font-weight:900;color:#facc15;">🔊 スピーカー好きですか？</div>
-          ${badge}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+          <div style="font-size:17px;font-weight:900;color:#6b21a8;">スピーカー好きですか？</div>
+          ${adminBadge}
         </div>
-        <div style="display:grid;gap:6px;">
-          <button data-v="yes" type="button" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid ${data.voted==='yes'?'#facc15':'#a855f7'};background:${data.voted==='yes'?'#4c1d95':'#18181b'};color:#fff;font-weight:700;cursor:pointer;">
+        <div style="display:grid;gap:10px;">
+          <button data-v="yes" type="button" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid ${data.voted==='yes'?'#7e22ce':'#cbd5e1'};background:${data.voted==='yes'?'#f3e8ff':'#ffffff'};color:#0f172a;font-weight:800;cursor:pointer;">
             <span>好き！ ${data.voted==='yes'?'✓':''}</span>
             <span>${data.yes}票 (${yesPct}%)</span>
           </button>
-          <button data-v="no" type="button" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid ${data.voted==='no'?'#facc15':'#52525b'};background:${data.voted==='no'?'#4c1d95':'#18181b'};color:#fff;font-weight:700;cursor:pointer;">
+          <button data-v="no" type="button" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid ${data.voted==='no'?'#7e22ce':'#cbd5e1'};background:${data.voted==='no'?'#f3e8ff':'#ffffff'};color:#0f172a;font-weight:800;cursor:pointer;">
             <span>そうでもない ${data.voted==='no'?'✓':''}</span>
             <span>${data.no}票 (${noPct}%)</span>
           </button>
         </div>
-        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#cbd5e1;">
-          <span>合計 ${total}票</span>
-          <button id="ren-sp-close" type="button" style="border:0;background:#27272a;color:#e4e4e7;border-radius:6px;padding:2px 8px;cursor:pointer;">とじる</button>
-        </div>
+        <div style="margin-top:10px;font-size:12px;color:#475569;">合計 ${total}票</div>
       `;
 
       card.querySelectorAll('[data-v]').forEach(btn => {
@@ -1696,16 +1708,16 @@ window.addEventListener('DOMContentLoaded', () => {
           data.voted = v;
           data[v]++;
           save();
-          render();
+          mount();
         };
       });
-      card.querySelector('#ren-sp-close').onclick = () => { card.style.display = 'none'; };
     };
 
-    render();
-    document.body.appendChild(card);
+    mount();
+    const obs = new MutationObserver(() => mount());
+    obs.observe(document.body, { childList: true, subtree: true });
   } catch (e) {
-    console.error('SPEAKER_POLL_ERR:', e);
+    console.error('SPEAKER_POLL_INLINE_ERR:', e);
   }
 });
 </script>
