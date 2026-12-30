@@ -1429,235 +1429,179 @@
 
 
 <script>
-(() => {
+window.addEventListener('DOMContentLoaded', () => {
   try {
-// ===== 3. プラン＆背景ショップ =====
-  const defShop = {
-    votesTotal: 0, votesToday: 0, day: todayKey(), month: monthKey(),
-    plan: 'free', autoRenew: true, bg: 'default', lastCreateAt: 0, quizUsed: 0
-  };
-  let shop;
-  try { shop = Object.assign({}, defShop, JSON.parse(localStorage.getItem(SHOP_KEY) || '{}')); }
-  catch (_) { shop = Object.assign({}, defShop); }
-
-  const PLAN_META = {
-    free:    { name: 'フリー',     badge: '🆓 フリー',     needVotes: 0,   dailyMax: 3,        cooldownMs: 5 * 60 * 1000,  quizMax: 0 },
-    pro:     { name: 'プロ',       badge: '⚡ プロ',       needVotes: 50,  dailyMax: 8,        cooldownMs: 5 * 60 * 1000,  quizMax: 3 },
-    premium: { name: 'プレミアム', badge: '👑 プレミアム', needVotes: 180, dailyMax: Infinity, cooldownMs: 10 * 60 * 1000, quizMax: 8 }
-  };
-
-  function saveShop() { try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } catch (_) {} }
-  function syncPeriods() {
-    const t = todayKey(), m = monthKey();
-    if (shop.day !== t) { shop.day = t; shop.votesToday = 0; }
-    if (shop.month !== m) {
-      shop.month = m; shop.quizUsed = 0;
-      if (shop.plan !== 'free' && !shop.autoRenew) shop.plan = 'free';
-    }
-    saveShop();
-  }
-  function applyBg() {
-    const map = {
-      default: '',
-      blue: 'linear-gradient(180deg,#0c4a6e,#0f172a)',
-      newyear: 'linear-gradient(180deg,#7f1d1d,#451a03)',
-      premium: 'linear-gradient(180deg,#312e81,#0f172a)'
+    const SHOP_KEY = 'ren_shop_v1';
+    const PT_KEY = 'ren_pt_v1';
+    const PLAN_META = {
+      free:    { badge: '🆓 フリー',     needVotes: 0,  dailyMax: 5,        cooldownMs: 0,        quizMax: 1 },
+      pro:     { badge: '⚡ プロ',       needVotes: 15, dailyMax: 20,       cooldownMs: 120000,   quizMax: 5 },
+      premium: { badge: '👑 プレミアム', needVotes: 50, dailyMax: Infinity, cooldownMs: 0,        quizMax: 999 }
     };
-    document.body.style.background = map[shop.bg] || '';
-  }
-  function canUnlockBg(id) {
-    if (id === 'default') return true;
-    if (id === 'blue') return shop.votesTotal >= 5;
-    if (id === 'newyear') return shop.votesTotal >= 30;
-    if (id === 'premium') return shop.plan === 'premium';
-    return false;
-  }
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const monthKey = () => new Date().toISOString().slice(0, 7);
+    const toast = (msg) => {
+      const el = document.getElementById('toast');
+      if (el) {
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(window.__renToastTimer);
+        window.__renToastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+      } else {
+        console.log('[TOAST]', msg);
+      }
+    };
 
-  const fab = document.createElement('button');
-  fab.type = 'button';
-  fab.textContent = '🛍️ プラン・背景ショップ';
-  fab.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:999997;border:2px solid #38bdf8;border-radius:999px;padding:10px 14px;background:#0f172a;color:#f8fafc;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);';
+    let shop;
+    try { shop = JSON.parse(localStorage.getItem(SHOP_KEY) || '{}'); } catch (_) { shop = {}; }
+    shop = Object.assign({
+      votesTotal: 0, votesToday: 0, day: todayKey(), month: monthKey(),
+      plan: 'free', autoRenew: true, bg: 'default', lastCreateAt: 0, quizUsed: 0
+    }, shop);
 
-  const panel = document.createElement('div');
-  panel.style.cssText = 'position:fixed;right:14px;bottom:64px;z-index:999998;width:min(360px,calc(100vw - 28px));max-height:76vh;overflow:auto;display:none;background:#0f172a;color:#f8fafc;border:2px solid #38bdf8;border-radius:16px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.6);font-size:13px;';
+    let pt;
+    try { pt = JSON.parse(localStorage.getItem(PT_KEY) || '{}'); } catch (_) { pt = {}; }
+    if (typeof pt.points !== 'number') pt.points = 0;
+    if (!pt.lastDay) pt.lastDay = '';
+    if (!Array.isArray(pt.usedCodes)) pt.usedCodes = [];
 
-  function renderPanel() {
+    const saveShop = () => { try { localStorage.setItem(SHOP_KEY, JSON.stringify(shop)); } catch (_) {} };
+    const savePt   = () => { try { localStorage.setItem(PT_KEY, JSON.stringify(pt)); } catch (_) {} };
+
+    const syncPeriods = () => {
+      const t = todayKey(), m = monthKey();
+      if (shop.day !== t) { shop.day = t; shop.votesToday = 0; }
+      if (shop.month !== m) {
+        shop.month = m;
+        shop.quizUsed = 0;
+        if (!shop.autoRenew && shop.plan !== 'free') shop.plan = 'free';
+      }
+    };
+
+    const applyBg = () => {
+      const map = {
+        default: '',
+        blue: 'linear-gradient(135deg,#0f172a,#1d4ed8)',
+        newyear: 'linear-gradient(135deg,#7f1d1d,#b45309)',
+        premium: 'linear-gradient(135deg,#1e1b4b,#6d28d9)'
+      };
+      document.body.style.background = map[shop.bg] || '';
+    };
+
+    const canUnlockBg = (id) => {
+      if (id === 'default') return true;
+      if (id === 'blue') return shop.votesTotal >= 5;
+      if (id === 'newyear') return shop.votesTotal >= 30;
+      if (id === 'premium') return shop.plan === 'premium';
+      return false;
+    };
+
+    const applyPlanByPoints = () => {
+      if (pt.points >= 50) shop.plan = 'premium';
+      else if (pt.points >= 15 && shop.plan !== 'premium') shop.plan = 'pro';
+      saveShop();
+    };
+
+    const fab = document.createElement('button');
+    fab.type = 'button';
+    fab.textContent = '🛍️ プラン・背景ショップ';
+    fab.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:999997;border:2px solid #38bdf8;border-radius:999px;padding:10px 14px;background:#0f172a;color:#f8fafc;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);';
+
+    const panel = document.createElement('div');
+    panel.style.cssText = 'position:fixed;right:14px;bottom:64px;z-index:999998;width:min(360px,calc(100vw - 28px));max-height:76vh;overflow:auto;display:none;background:#0f172a;color:#f8fafc;border:2px solid #38bdf8;border-radius:16px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.6);font-size:13px;';
+
+    const renderPanel = () => {
+      syncPeriods();
+      applyBg();
+      const meta = PLAN_META[shop.plan] || PLAN_META.free;
+      const remToday = Number.isFinite(meta.dailyMax) ? Math.max(0, meta.dailyMax - shop.votesToday) : '無制限';
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>${meta.badge}（累計 ${shop.votesTotal}回）</strong>
+          <button id="ren-ps-close" type="button" style="border:0;background:#334155;color:#fff;border-radius:8px;padding:2px 8px;cursor:pointer;">×</button>
+        </div>
+        <div style="background:#1e293b;padding:8px 10px;border-radius:10px;margin-bottom:10px;line-height:1.5;">
+          本日の残り投票: <b>${remToday}</b><br>
+          今月のクイズ枠: <b>${shop.quizUsed} / ${meta.quizMax}</b>
+        </div>
+        <div style="font-weight:700;margin-bottom:6px;">プラン</div>
+        <div style="display:grid;gap:6px;margin-bottom:12px;">
+          ${['free','pro','premium'].map(id => {
+            const m = PLAN_META[id];
+            const unlocked = id === 'free' || shop.votesTotal >= m.needVotes || shop.plan === id;
+            return `<button data-plan="${id}" type="button" style="text-align:left;padding:8px 10px;border-radius:10px;border:1px solid ${shop.plan===id?'#38bdf8':'#475569'};background:${shop.plan===id?'#1e3a8a':'#1e293b'};color:#fff;cursor:pointer;">
+              ${m.badge} — 必要 ${m.needVotes}回 / 日${Number.isFinite(m.dailyMax)?m.dailyMax+'回':'無制限'} ${unlocked?'':'(ロック)'}
+            </button>`;
+          }).join('')}
+        </div>
+        <div style="font-weight:700;margin-bottom:6px;">背景ショップ</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          ${[['default','標準'],['blue','青色 (5回)'],['newyear','お正月 (30回)'],['premium','プレミアム']].map(([id,label]) => {
+            const ok = canUnlockBg(id);
+            return `<button data-bg="${id}" type="button" style="padding:7px 8px;border-radius:10px;border:1px solid ${shop.bg===id?'#38bdf8':'#475569'};background:${shop.bg===id?'#1e3a8a':'#1e293b'};color:#fff;cursor:pointer;">
+              ${label}${ok?'':' 🔒'}
+            </button>`;
+          }).join('')}
+        </div>
+      `;
+      panel.querySelector('#ren-ps-close').onclick = () => { panel.style.display = 'none'; };
+      panel.querySelectorAll('[data-plan]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.plan;
+          const m = PLAN_META[id];
+          if (id !== 'free' && shop.votesTotal < m.needVotes && shop.plan !== id) {
+            toast('まだ解放条件を満たしていません'); return;
+          }
+          shop.plan = id; saveShop(); renderPanel();
+        };
+      });
+      panel.querySelectorAll('[data-bg]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.bg;
+          if (!canUnlockBg(id)) { toast('この背景はまだロック中です'); return; }
+          shop.bg = id; saveShop(); renderPanel();
+        };
+      });
+    };
+
+    fab.onclick = () => {
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+      if (panel.style.display === 'block') renderPanel();
+    };
+
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:999997;display:flex;align-items:center;gap:8px;background:#0f172a;color:#f8fafc;border:2px solid #facc15;border-radius:999px;padding:6px 10px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:12px;font-weight:800;';
+    const ptSpan = document.createElement('span');
+    const pwBtn = document.createElement('button');
+    pwBtn.type = 'button';
+    pwBtn.textContent = '合言葉';
+    pwBtn.style.cssText = 'border:0;border-radius:999px;padding:4px 10px;background:#facc15;color:#0f172a;font-weight:800;font-size:12px;cursor:pointer;';
+    const updateBadge = () => { ptSpan.textContent = `⭐ ${pt.points}pt`; };
+    pwBtn.onclick = () => {
+      const input = prompt('合言葉を入力してください：');
+      if (!input) return;
+      if (input.trim().toLowerCase() === 'rengg') {
+        if (pt.usedCodes.includes('rengg')) { toast('この合言葉はすでに入力済みです'); return; }
+        pt.usedCodes.push('rengg');
+        pt.points += 3;
+        shop.votesTotal += 5;
+        savePt(); applyPlanByPoints(); updateBadge();
+        toast(`🎁 合言葉rengg成功！投票回数+5・ポイント+3（計${pt.points}pt）`);
+      } else {
+        toast('合言葉がちがいます');
+      }
+    };
     syncPeriods();
     applyBg();
-    const meta = PLAN_META[shop.plan];
-    const remToday = Number.isFinite(meta.dailyMax) ? Math.max(0, meta.dailyMax - shop.votesToday) : '無制限';
-    const cdLeftSec = Math.max(0, Math.ceil((shop.lastCreateAt + meta.cooldownMs - Date.now()) / 1000));
-
-    panel.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong>${meta.badge}（累計 ${shop.votesTotal}回）</strong>
-        <button id="ren-ps-close" type="button" style="border:0;background:#334155;color:#fff;border-radius:8px;padding:2px 8px;cursor:pointer;">×</button>
-      </div>
-      <div style="background:#1e293b;padding:8px 10px;border-radius:10px;margin-bottom:10px;line-height:1.5;">
-        本日の残り投票: <b>${remToday}</b><br>
-        作成クールダウン: <b>${cdLeftSec > 0 ? cdLeftSec + '秒' : '作成可能'}</b>（${meta.cooldownMs/60000}分毎）<br>
-        今月のクイズ枠: <b>${shop.quizUsed} / ${meta.quizMax}</b>
-      </div>
-      <div style="margin-bottom:10px;">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-          <input id="ren-ps-autorenew" type="checkbox" ${shop.autoRenew ? 'checked' : ''}>
-          <span>毎月の自動更新（OFFで回数不足時にフリーへ）</span>
-        </label>
-      </div>
-      <div style="font-weight:700;margin-bottom:6px;">プラン</div>
-      <div style="display:grid;gap:6px;margin-bottom:12px;">
-        ${['free','pro','premium'].map(id => {
-          const m = PLAN_META[id];
-          const unlocked = id === 'free' || shop.votesTotal >= m.needVotes || shop.plan === id;
-          return `<button data-plan="${id}" type="button" style="text-align:left;padding:8px 10px;border-radius:10px;border:1px solid ${shop.plan===id?'#38bdf8':'#475569'};background:${shop.plan===id?'#1e3a8a':'#1e293b'};color:#fff;cursor:pointer;">
-            ${m.badge} — 必要 ${m.needVotes}回 / 日${Number.isFinite(m.dailyMax)?m.dailyMax+'回':'無制限'} ${unlocked?'':'(ロック)'}
-          </button>`;
-        }).join('')}
-      </div>
-      <div style="font-weight:700;margin-bottom:6px;">投票カラー・背景ショップ</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
-        ${[['default','標準'],['blue','青色 (5回)'],['newyear','お正月版 (30回)'],['premium','プレミアム限定']].map(([id,label]) => {
-          const ok = canUnlockBg(id);
-          return `<button data-bg="${id}" type="button" style="padding:8px;border-radius:10px;border:1px solid ${shop.bg===id?'#facc15':'#475569'};background:#1e293b;color:${ok?'#fff':'#94a3b8'};cursor:pointer;">
-            ${label}${shop.bg===id?' ✓':''}
-          </button>`;
-        }).join('')}
-      </div>
-      <div style="display:flex;gap:6px;">
-        <button id="ren-ps-vote" type="button" style="flex:1;padding:8px;border:0;border-radius:10px;background:#38bdf8;color:#0f172a;font-weight:800;cursor:pointer;">+1 投票テスト</button>
-        <button id="ren-ps-create" type="button" style="flex:1;padding:8px;border:0;border-radius:10px;background:#facc15;color:#0f172a;font-weight:800;cursor:pointer;">投票作成テスト</button>
-      </div>
-    `;
-
-    panel.querySelector('#ren-ps-close').onclick = () => { panel.style.display = 'none'; };
-    panel.querySelector('#ren-ps-autorenew').onchange = (e) => { shop.autoRenew = e.target.checked; saveShop(); };
-    panel.querySelectorAll('[data-plan]').forEach(btn => {
-      btn.onclick = () => {
-        const target = btn.dataset.plan;
-        const need = PLAN_META[target].needVotes;
-        if (target !== 'free' && shop.votesTotal < need) {
-          if (!shop.autoRenew) { alert('自動更新OFF＆投票回数が足りません（必要: ' + need + '回）'); return; }
-          alert('投票回数 ' + need + '回 未満ですが、体験用に切替可能です。');
-        }
-        shop.plan = target; saveShop(); renderPanel();
-      };
-    });
-    panel.querySelectorAll('[data-bg]').forEach(btn => {
-      btn.onclick = () => {
-        const bg = btn.dataset.bg;
-        if (!canUnlockBg(bg)) { alert('この背景はまだアンロックされていません。'); return; }
-        shop.bg = bg; saveShop(); renderPanel();
-      };
-    });
-    panel.querySelector('#ren-ps-vote').onclick = () => {
-      syncPeriods();
-      const max = PLAN_META[shop.plan].dailyMax;
-      if (Number.isFinite(max) && shop.votesToday >= max) { alert('本日の投票上限（' + max + '回）に達しました。'); return; }
-      shop.votesToday += 1; shop.votesTotal += 1;
-      if (shop.votesTotal >= 180 && shop.autoRenew) shop.plan = 'premium';
-      else if (shop.votesTotal >= 50 && shop.plan === 'free' && shop.autoRenew) shop.plan = 'pro';
-      saveShop(); renderPanel();
-    };
-    panel.querySelector('#ren-ps-create').onclick = () => {
-      syncPeriods();
-      const cd = PLAN_META[shop.plan].cooldownMs;
-      const left = shop.lastCreateAt + cd - Date.now();
-      if (left > 0) { alert('クールダウン中です。あと ' + Math.ceil(left / 1000) + '秒'); return; }
-      shop.lastCreateAt = Date.now(); shop.votesTotal += 1;
-      saveShop(); renderPanel();
-    };
-  }
-  fab.onclick = () => { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; renderPanel(); };
-  syncPeriods(); applyBg();
-  document.body.append(fab, panel);
-
-  // ===== 4. シェアポイント & 合言葉 (rengg) =====
-  let pt;
-  try { pt = JSON.parse(localStorage.getItem(PT_KEY) || '{}'); } catch (_) { pt = {}; }
-  if (typeof pt.points !== 'number') pt.points = 0;
-  if (!pt.lastDay) pt.lastDay = '';
-  if (!Array.isArray(pt.usedCodes)) pt.usedCodes = [];
-  let copiedAt = 0;
-  let lastCopiedUrl = '';
-
-  function savePt() { try { localStorage.setItem(PT_KEY, JSON.stringify(pt)); } catch (_) {} }
-  function applyPlanByPoints() {
-    if (pt.points >= 50) shop.plan = 'premium';
-    else if (pt.points >= 15 && shop.plan !== 'premium') shop.plan = 'pro';
-    saveShop();
-  }
-  function findPollUrlFrom(el) {
-    const card = el.closest('div, section, article') || document;
-    const inp = card.querySelector('input[value*="poll="]');
-    if (inp && inp.value) return inp.value.trim();
-    const a = card.querySelector('a[href*="poll="]');
-    if (a && a.href) return a.href.trim();
-    return lastCopiedUrl || location.href;
-  }
-  function tryGivePoint(sourceName) {
-    const t = todayKey();
-    if (pt.lastDay === t) { toast('今日のシェアポイントは受け取り済みです'); return; }
-    if (Date.now() - copiedAt > 10 * 60 * 1000) { toast('先に「リンクコピー」を押してから開いてね'); return; }
-    pt.points += 1; pt.lastDay = t; savePt();
-    applyPlanByPoints(); updateBadge();
-    if (pt.points >= 50) toast(`🎉 ${sourceName}共有で+1pt（計${pt.points}pt）！プレミアム解放！`);
-    else if (pt.points >= 15) toast(`🎉 ${sourceName}共有で+1pt（計${pt.points}pt）！プロ解放！`);
-    else toast(`✨ ${sourceName}共有で+1pt！（現在 ${pt.points}pt）`);
-  }
-
-  document.addEventListener('click', (e) => {
-    const target = e.target.closest('button, a');
-    if (!target) return;
-    const text = (target.textContent || '').trim();
-    if (text.includes('リンクコピー')) {
-      copiedAt = Date.now();
-      lastCopiedUrl = findPollUrlFrom(target);
-      if (navigator.clipboard && lastCopiedUrl) navigator.clipboard.writeText(lastCopiedUrl).catch(() => {});
-      toast('📋 リンクコピー済み！LINEかrenダイスで1pt（1日1回）');
-    } else if (text.includes('LINEで送る')) {
-      tryGivePoint('LINE');
-    } else if (text.includes('renダイスで送る')) {
-      tryGivePoint('renダイス');
-      const url = findPollUrlFrom(target);
-      const u = new URL(DICE_URL);
-      u.searchParams.set('share_poll', url);
-      window.open(u.toString(), '_blank', 'noopener,noreferrer');
-      e.preventDefault();
-    }
-  });
-
-  const bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:999997;display:flex;align-items:center;gap:6px;background:#0f172a;color:#f8fafc;border:2px solid #facc15;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45);';
-  const ptSpan = document.createElement('span');
-  const pwBtn = document.createElement('button');
-  pwBtn.type = 'button';
-  pwBtn.textContent = '🔑 合言葉';
-  pwBtn.style.cssText = 'border:0;border-radius:999px;padding:4px 10px;background:#facc15;color:#0f172a;font-weight:800;font-size:12px;cursor:pointer;';
-  function updateBadge() { ptSpan.textContent = `⭐ ${pt.points}pt`; }
-  pwBtn.onclick = () => {
-    const input = prompt('合言葉を入力してください：');
-    if (!input) return;
-    const v = input.trim().toLowerCase();
-    if (v === 'rengg') {
-      if (pt.usedCodes.includes('rengg')) { toast('この合言葉はすでに入力済みです'); return; }
-      pt.usedCodes.push('rengg');
-      pt.points += 3;
-      shop.votesTotal += 5;
-      savePt(); applyPlanByPoints(); updateBadge();
-      toast(`🎁 合言葉rengg成功！投票回数+5・ポイント+3（計${pt.points}pt）`);
-    } else {
-      toast('合言葉がちがいます');
-    }
-  };
-  updateBadge();
-  bar.append(ptSpan, pwBtn);
-  document.body.appendChild(bar);
-})();
+    updateBadge();
+    bar.append(ptSpan, pwBtn);
+    document.body.append(fab, panel, bar);
   } catch (e) {
     console.error('SHOP_PT_ERR:', e);
   }
-})();
+});
 </script>
+
 </body>
 </html>
 
