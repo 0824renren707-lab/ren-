@@ -1518,13 +1518,29 @@
     }
 
     async function fetchAll() {
-      const [pRes, vRes] = await Promise.all([
-        sb.from('renposuto_polls').select('*').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }),
-        sb.from('renposuto_votes').select('*')
-      ]);
-      if (pRes.data) polls = pRes.data;
-      if (vRes.data) votes = vRes.data;
-      render();
+      try {
+        const [pRes, vRes] = await Promise.all([
+          sb.from('renposuto_polls').select('*').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }),
+          sb.from('renposuto_votes').select('*')
+        ]);
+        if (pRes.error || vRes.error) {
+          console.error('fetchAll supabase error:', pRes.error, vRes.error);
+          const list = el('pollList');
+          if (list && (!Array.isArray(polls) || !polls.length)) {
+            list.innerHTML = `<div class="card"><div class="meta">読み込みエラー: ${(pRes.error || vRes.error).message}</div></div>`;
+          }
+          return;
+        }
+        if (pRes.data) polls = pRes.data;
+        if (vRes.data) votes = vRes.data;
+        render();
+      } catch (err) {
+        console.error('fetchAll exception:', err);
+        const list = el('pollList');
+        if (list && (!Array.isArray(polls) || !polls.length)) {
+          list.innerHTML = `<div class="card"><div class="meta">通信エラー: ${err && err.message ? err.message : err}</div></div>`;
+        }
+      }
     }
 
     async function init() {
