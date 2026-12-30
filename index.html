@@ -1721,6 +1721,39 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+<!-- REN_NEWYEAR_COUNTDOWN_RESTORED -->
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    if (document.getElementById('ren-newyear-bar')) return;
+    const nyBar = document.createElement('div');
+    nyBar.id = 'ren-newyear-bar';
+    nyBar.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:999998;background:linear-gradient(90deg,#991b1b,#b45309);color:#fef9c3;border:2px solid #fde047;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap;';
+    document.body.appendChild(nyBar);
+
+    const targetTs = new Date('2027-01-01T00:00:00+09:00').getTime();
+    const updateNewYear = () => {
+      const diff = targetTs - Date.now();
+      if (diff <= 0) {
+        nyBar.textContent = '🎍 あけましておめでとうございます！🎉';
+        return;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const sec = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      nyBar.textContent = `🎍 お正月まで あと ${d}日 ${pad(h)}:${pad(m)}:${pad(sec)}`;
+    };
+    updateNewYear();
+    setInterval(updateNewYear, 1000);
+  } catch (e) {
+    console.error('NEWYEAR_ERR:', e);
+  }
+});
+</script>
+
 </body>
 </html>
 
