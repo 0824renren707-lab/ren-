@@ -1499,8 +1499,7 @@ window.addEventListener('DOMContentLoaded', () => {
           localStorage.setItem(ADMIN_KEY, '1');
           return true;
         }
-        const txt = document.body ? document.body.innerText : '';
-        return txt.includes('renポスト投票サイトクリエイター') || txt.includes('固定解除');
+        return false;
       } catch (_) {
         return false;
       }
@@ -1530,7 +1529,7 @@ window.addEventListener('DOMContentLoaded', () => {
         shop.quizUsed = 0;
         if (!isAdmin() && !shop.autoRenew && shop.plan !== 'free') shop.plan = 'free';
       }
-      if (isAdmin()) {
+      if (false && isAdmin()) {
         shop.plan = 'premium';
         // votesTotal を 999 に強制上書きしない
         saveShop();
@@ -1557,7 +1556,7 @@ window.addEventListener('DOMContentLoaded', () => {
     };
 
     const applyPlanByPoints = () => {
-      if (isAdmin()) { shop.plan = 'premium'; saveShop(); return; }
+      // 管理者もプラン切り替えできるように強制戻しを削除
       if (pt.points >= 50) shop.plan = 'premium';
       else if (pt.points >= 15 && shop.plan !== 'premium') shop.plan = 'pro';
       saveShop();
@@ -1965,6 +1964,49 @@ window.addEventListener('DOMContentLoaded', () => {
       location.replace(url.toString());
     }
   } catch (_) {}
+})();
+</script>
+
+<!-- REN_PLAN_COUNTDOWN -->
+<script>
+(() => {
+  const getNextResetText = () => {
+    const now = new Date();
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+    const diffMs = Math.max(0, nextMonth.getTime() - now.getTime());
+    const days = Math.floor(diffMs / 86400000);
+    const hours = Math.floor((diffMs % 86400000) / 3600000);
+    const mins = Math.floor((diffMs % 3600000) / 60000);
+    return `⏳ プラン更新（フリー戻り）まであと ${days}日 ${hours}時間 ${mins}分`;
+  };
+
+  const renderCountdown = () => {
+    let el = document.getElementById('ren-plan-countdown');
+    const panel = Array.from(document.querySelectorAll('div, section')).find(node => {
+      const t = node.textContent || '';
+      return t.includes('背景ショップ') && t.includes('フリー') && node.children.length > 0 && node.clientHeight < 900;
+    });
+
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ren-plan-countdown';
+      el.style.cssText = 'margin:8px 0 10px;padding:8px 12px;border-radius:12px;background:rgba(15,23,42,.85);border:1px solid rgba(250,204,21,.6);color:#fef08a;font-size:12px;font-weight:800;text-align:center;';
+    }
+    el.textContent = getNextResetText();
+
+    if (panel && el.parentElement !== panel) {
+      panel.prepend(el);
+    } else if (!el.parentElement) {
+      const bar = document.getElementById('ren-total-votes-summary');
+      if (bar && bar.parentElement) {
+        bar.parentElement.insertBefore(el, bar);
+      }
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', renderCountdown);
+  setInterval(renderCountdown, 30000);
+  setTimeout(renderCountdown, 600);
 })();
 </script>
 
