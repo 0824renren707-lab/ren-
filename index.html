@@ -197,44 +197,41 @@
 
 </style>
 <style id="ren-speaker-native-style">
-.ren-speaker-admin-badge {
+.badge.ren-speaker-admin-badge {
   background: linear-gradient(135deg, #09090b 0%, #6b21a8 55%, #facc15 100%) !important;
-  color: #facc15 !important;
-  border: 1px solid #facc15 !important;
+  color: #fde047 !important;
+  border: 1px solid rgba(250, 204, 21, 0.85) !important;
   font-weight: 900 !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
-section.card.ren-speaker-card {
-  background: linear-gradient(145deg, #09090b 0%, #1e1035 55%, #2a1608 100%) !important;
-  border: 2px solid #facc15 !important;
-  color: #fef9c3 !important;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+section.card.ren-speaker-card,
+.card.ren-speaker-card {
+  background: radial-gradient(circle at 14% 18%, rgba(234, 179, 8, 0.34), transparent 46%),
+              radial-gradient(circle at 86% 24%, rgba(168, 85, 247, 0.38), transparent 52%),
+              linear-gradient(135deg, #09090b 0%, #1e1035 52%, #171306 100%) !important;
+  border: 1.5px solid rgba(250, 204, 21, 0.78) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 14px 34px rgba(88, 28, 135, 0.42), 0 0 0 1px rgba(250, 204, 21, 0.22) inset !important;
 }
-section.card.ren-speaker-card .h,
-section.card.ren-speaker-card .h * {
-  color: #facc15 !important;
-}
-section.card.ren-speaker-card button.opt,
-section.card.ren-speaker-card .opt {
-  background: #140d1f !important;
-  border: 1.5px solid #a855f7 !important;
+.card.ren-speaker-card .h,
+.card.ren-speaker-card .h *,
+.card.ren-speaker-card .muted,
+.card.ren-speaker-card .meta,
+.card.ren-speaker-card small,
+.card.ren-speaker-card p {
   color: #fef08a !important;
 }
-section.card.ren-speaker-card button.opt:hover,
-section.card.ren-speaker-card .opt:hover {
-  border-color: #facc15 !important;
+.card.ren-speaker-card button.opt,
+.card.ren-speaker-card .opt {
+  background: rgba(15, 10, 26, 0.88) !important;
+  border: 1.5px solid rgba(168, 85, 247, 0.75) !important;
+  color: #fef9c3 !important;
 }
-section.card.ren-speaker-card input[type="text"],
-section.card.ren-speaker-card input[readonly],
-section.card.ren-speaker-card input[type="datetime-local"] {
+.card.ren-speaker-card input,
+.card.ren-speaker-card select {
   background: #09090b !important;
-  border: 1px solid #7e22ce !important;
-  color: #fde047 !important;
-}
-section.card.ren-speaker-card .meta,
-section.card.ren-speaker-card small,
-section.card.ren-speaker-card p {
-  color: #e9d5ff !important;
+  border: 1px solid rgba(250, 204, 21, 0.55) !important;
+  color: #fef08a !important;
 }
 </style>
 </head>
@@ -1820,6 +1817,33 @@ window.addEventListener('DOMContentLoaded', () => {
 
   setInterval(renderVoteSummary, 2000);
 });
+</script>
+
+<!-- REN_SPEAKER_CARD_DECORATOR -->
+<script>
+(() => {
+  const applySpeakerCardStyle = () => {
+    try {
+      document.querySelectorAll('section.card, .card').forEach(card => {
+        const header = card.querySelector('.h');
+        const titleText = (header ? header.textContent : card.textContent) || '';
+        if (!titleText.includes('スピーカー好きですか')) return;
+        card.classList.add('ren-speaker-card');
+        const badgeHost = card.querySelector('.h > span:last-child') || header;
+        if (badgeHost && !badgeHost.querySelector('.ren-speaker-admin-badge')) {
+          const badge = document.createElement('span');
+          badge.className = 'badge ren-speaker-admin-badge';
+          badge.textContent = '👑 管理者';
+          badgeHost.appendChild(badge);
+        }
+      });
+    } catch (_) {}
+  };
+  document.addEventListener('DOMContentLoaded', applySpeakerCardStyle);
+  const obs = new MutationObserver(applySpeakerCardStyle);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(applySpeakerCardStyle, 1000);
+})();
 </script>
 
 </body>
