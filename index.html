@@ -1846,10 +1846,32 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
-<!-- REN_AUTO_RESET_V1 -->
+<!-- REN_FORCE_UPDATE_ALL -->
 <script>
 (() => {
-  const RESET_VER = 'ren_reset_20261230_v1';
+  const RELEASE_ID = 'ren_release_20261230_v2';
+  const RELOAD_FLAG = 'ren_reloaded_' + RELEASE_ID;
+
+  // 1) サービスワーカーがあれば更新を促す
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(reg => reg.update().catch(() => {}));
+      }).catch(() => {});
+    }
+  } catch (_) {}
+
+  // 2) みんなに1回だけキャッシュ破棄リロードを入れる（クエリ付与で最新HTML取得）
+  try {
+    const url = new URL(location.href);
+    const hasVer = url.searchParams.get('_v') === RELEASE_ID;
+    if (!hasVer && sessionStorage.getItem(RELOAD_FLAG) !== '1') {
+      sessionStorage.setItem(RELOAD_FLAG, '1');
+      url.searchParams.set('_v', RELEASE_ID);
+      location.replace(url.toString());
+      return;
+    }
+  } catch (_) {}
 
   const isAdminUser = () => {
     try {
@@ -1863,12 +1885,13 @@ window.addEventListener('DOMContentLoaded', () => {
     return false;
   };
 
-  // 全員が次に開いたとき1回だけ実行（管理者はスキップ）
+  // 3) 非管理者は1回だけ投票回数・ポイント・プレミアムをリセット
   try {
-    if (!isAdminUser() && localStorage.getItem(RESET_VER) !== 'done') {
+    const doneKey = 'ren_reset_done_' + RELEASE_ID;
+    if (!isAdminUser() && localStorage.getItem(doneKey) !== '1') {
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
-        if (!k || k === RESET_VER) continue;
+        if (!k || k === doneKey || k.startsWith('ren_reset_done_')) continue;
         const raw = localStorage.getItem(k);
         if (raw && raw.startsWith('{')) {
           try {
@@ -1888,11 +1911,11 @@ window.addEventListener('DOMContentLoaded', () => {
       if (typeof pt !== 'undefined' && pt) {
         pt.points = 0;
       }
-      localStorage.setItem(RESET_VER, 'done');
+      localStorage.setItem(doneKey, '1');
     }
   } catch (_) {}
 
-  // 一般ユーザーは常にプレミアム固定にならないようガード
+  // 4) 一般ユーザーがプレミアム固定に戻らないよう常時ガード
   const enforceFreeForOthers = () => {
     if (isAdminUser()) return;
     try {
