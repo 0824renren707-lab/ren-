@@ -2065,6 +2065,42 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+<!-- REN_SPEAKER_DEFAULT_EXPIRES_2027 -->
+<script>
+(() => {
+  const TARGET_EXP = '2027-01-01T00:00:00+09:00'; // 日本時間 2027/1/1 00:00
+
+  const applySpeakerExpiry = () => {
+    try {
+      if (typeof polls === 'undefined' || !Array.isArray(polls) || !polls.length) return;
+      let changed = false;
+
+      for (const poll of polls) {
+        if (!poll) continue;
+        const label = `${poll.title || ''} ${poll.question || ''} ${poll.text || ''}`;
+        if (label.includes('スピーカー') && !poll.expires_at) {
+          poll.expires_at = TARGET_EXP;
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        // 本体の再描画関数があれば呼んで、右上の「⏳ 残り ...」「⏰ 〜1/1 00:00」を出す
+        if (typeof renderPolls === 'function') renderPolls();
+        else if (typeof render === 'function') render();
+        if (typeof updateCountdowns === 'function') updateCountdowns();
+        if (typeof showExpiredResultPopup === 'function') showExpiredResultPopup();
+      }
+    } catch (_) {}
+  };
+
+  window.addEventListener('DOMContentLoaded', applySpeakerExpiry);
+  setTimeout(applySpeakerExpiry, 400);
+  setTimeout(applySpeakerExpiry, 1200);
+  setInterval(applySpeakerExpiry, 2000);
+})();
+</script>
+
 </body>
 </html>
 
