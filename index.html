@@ -1846,6 +1846,46 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+<!-- REN_NON_ADMIN_FREE_GUARD -->
+<script>
+(() => {
+  const isAdminUser = () => {
+    try {
+      if (typeof isAdmin === 'function' && isAdmin()) return true;
+      if (typeof ADMIN_KEY !== 'undefined' && localStorage.getItem(ADMIN_KEY) === '1') return true;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (/admin/i.test(k) && localStorage.getItem(k) === '1') return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+
+  const enforceFreeForOthers = () => {
+    if (isAdminUser()) return;
+    try {
+      if (typeof shop !== 'undefined' && shop && shop.plan === 'premium') {
+        shop.plan = 'free';
+      }
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        const raw = localStorage.getItem(k);
+        if (!raw || !raw.startsWith('{')) continue;
+        const obj = JSON.parse(raw);
+        if (obj && obj.plan === 'premium') {
+          obj.plan = 'free';
+          localStorage.setItem(k, JSON.stringify(obj));
+        }
+      }
+    } catch (_) {}
+  };
+
+  window.addEventListener('DOMContentLoaded', enforceFreeForOthers);
+  setInterval(enforceFreeForOthers, 1200);
+})();
+</script>
+
 </body>
 </html>
 
