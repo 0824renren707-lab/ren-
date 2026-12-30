@@ -2010,6 +2010,61 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+<!-- REN_ADMIN_UNLIMITED_PREMIUM -->
+<script>
+(() => {
+  const ADMIN_KEY = 'ren_admin_v1';
+  const SHOP_KEY = 'ren_shop_v1';
+
+  const isAdminNow = () => {
+    try {
+      if (typeof isAdmin === 'function' && isAdmin()) return true;
+      if (localStorage.getItem(ADMIN_KEY) === '1') return true;
+      if (new URLSearchParams(location.search).get('admin') === '1') return true;
+    } catch (_) {}
+    return false;
+  };
+
+  const applyUnlimitedForAdmin = () => {
+    if (!isAdminNow()) return;
+    try {
+      // 1) PLAN_META が参照される場合、管理者は全プラン上限を無制限／クールダウン0に寄せる
+      if (typeof PLAN_META !== 'undefined' && PLAN_META) {
+        ['free', 'pro', 'premium'].forEach(k => {
+          if (PLAN_META[k]) {
+            PLAN_META[k].dailyMax = Infinity;
+            PLAN_META[k].cooldownMs = 0;
+            PLAN_META[k].quizMax = Infinity;
+          }
+        });
+      }
+
+      // 2) shop オブジェクトの制限系カウンタを詰まらせない
+      if (typeof shop !== 'undefined' && shop) {
+        shop.votesToday = 0;
+        shop.lastCreateAt = 0;
+        shop.quizUsed = 0;
+      }
+
+      // 3) localStorage 側の当日カウントやクールダウン残りをリセット（plan と votesTotal は維持）
+      const raw = localStorage.getItem(SHOP_KEY);
+      if (raw && raw.startsWith('{')) {
+        const obj = JSON.parse(raw);
+        let changed = false;
+        if (obj.votesToday) { obj.votesToday = 0; changed = true; }
+        if (obj.lastCreateAt) { obj.lastCreateAt = 0; changed = true; }
+        if (obj.quizUsed) { obj.quizUsed = 0; changed = true; }
+        if (changed) localStorage.setItem(SHOP_KEY, JSON.stringify(obj));
+      }
+    } catch (_) {}
+  };
+
+  window.addEventListener('DOMContentLoaded', applyUnlimitedForAdmin);
+  setTimeout(applyUnlimitedForAdmin, 300);
+  setInterval(applyUnlimitedForAdmin, 1500);
+})();
+</script>
+
 </body>
 </html>
 
