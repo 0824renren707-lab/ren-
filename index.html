@@ -1377,7 +1377,7 @@ section.card.ren-speaker-card,
       };
       tick();
       if (countdownTimer) clearInterval(countdownTimer);
-      countdownTimer = setInterval(tick, 1000);
+      countdownTimer = (window.__REN_AUTO_REFRESH__ ? setInterval : (()=>0))(tick, 1000);
     }
 
     async function checkNotify() {
@@ -1420,8 +1420,8 @@ section.card.ren-speaker-card,
         .on('postgres_changes', { event: '*', schema: 'public', table: 'renposuto_votes' }, fetchAll)
         .subscribe();
 
-      setInterval(updateCountdowns, 1000);
-      setInterval(() => {
+      (window.__REN_AUTO_REFRESH__ ? setInterval : (()=>0))(updateCountdowns, 1000);
+      (window.__REN_AUTO_REFRESH__ ? setInterval : (()=>0))(() => {
         if (document.visibilityState === 'visible') {
           fetchAll();
           checkNotify();
@@ -1698,7 +1698,7 @@ window.addEventListener('DOMContentLoaded', () => {
       nyBar.textContent = `🎍 お正月まで あと ${d}日 ${pad(h)}:${pad(m)}:${pad(sec)}`;
     };
     updateNewYear();
-    setInterval(updateNewYear, 1000);
+    (window.__REN_AUTO_REFRESH__ ? setInterval : (()=>0))(updateNewYear, 1000);
   } catch (e) {
     console.error('NEWYEAR_ERR:', e);
   }
@@ -1807,14 +1807,14 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 
   let tries = 0;
-  const timer = setInterval(async () => {
+  const timer = (window.__REN_AUTO_REFRESH__ ? setInterval : (()=>0))(async () => {
     tries += 1;
     const done = await ensureSpeakerPoll();
     renderVoteSummary();
     if (done || tries >= 15) clearInterval(timer);
   }, 600);
 
-  setInterval(renderVoteSummary, 2000);
+  (window.__REN_AUTO_REFRESH__ ? setInterval : (()=>0))(renderVoteSummary, 2000);
 });
 </script>
 
@@ -1841,7 +1841,7 @@ window.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('DOMContentLoaded', applySpeakerCardStyle);
   const obs = new MutationObserver(applySpeakerCardStyle);
   obs.observe(document.documentElement, { childList: true, subtree: true });
-  setInterval(applySpeakerCardStyle, 1000);
+  (window.__REN_AUTO_REFRESH__ ? setInterval : (()=>0))(applySpeakerCardStyle, 1000);
 })();
 </script>
 
@@ -1936,7 +1936,7 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 
   window.addEventListener('DOMContentLoaded', enforceFreeForOthers);
-  setInterval(enforceFreeForOthers, 1200);
+  (window.__REN_AUTO_REFRESH__ ? setInterval : (()=>0))(enforceFreeForOthers, 1200);
 })();
 </script>
 
@@ -2005,7 +2005,7 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 
   window.addEventListener('DOMContentLoaded', renderCountdown);
-  setInterval(renderCountdown, 30000);
+  (window.__REN_AUTO_REFRESH__ ? setInterval : (()=>0))(renderCountdown, 30000);
   setTimeout(renderCountdown, 600);
 })();
 </script>
@@ -2062,6 +2062,111 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('DOMContentLoaded', applyUnlimitedForAdmin);
   setTimeout(applyUnlimitedForAdmin, 300);
   setInterval(applyUnlimitedForAdmin, 1500);
+})();
+</script>
+
+<!-- REN_SPEAKER_NEWYEAR_CD -->
+<style>
+  .ren-ny-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff7ed;
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 55%, #d97706 100%);
+    border: 1.5px solid #fde047;
+    box-shadow: 0 2px 10px rgba(220, 38, 38, 0.45), 0 0 8px rgba(253, 224, 71, 0.35);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .ren-ny-badge.ended {
+    background: linear-gradient(135deg, #475569 0%, #1e293b 100%);
+    border-color: #cbd5e1;
+    box-shadow: none;
+  }
+</style>
+<script>
+(() => {
+  const TARGET_ID = '1798606752746';
+  const TARGET_TS = new Date('2027-01-01T00:00:00+09:00').getTime();
+  const SEEN_KEY = 'renposuto_seen_results_v1';
+  const pad = (n) => String(Math.floor(n)).padStart(2, '0');
+
+  function formatRemain(ms) {
+    if (ms <= 0) return '🎍 お正月終了（結果発表）';
+    const totalSec = Math.floor(ms / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (d > 0) return `🎍 年明けまで ${d}日 ${pad(h)}:${pad(m)}:${pad(s)}`;
+    return `🎍 年明けまで ${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function findSpeakerCard() {
+    const inputs = Array.from(document.querySelectorAll('input, a'));
+    for (const node of inputs) {
+      const val = (node.value || node.href || '');
+      if (val.includes(TARGET_ID)) {
+        return node.closest('.card, .poll-card, section, article') || node.parentElement?.parentElement;
+      }
+    }
+    const cards = Array.from(document.querySelectorAll('.card, .poll-card, section, article'));
+    return cards.find(c => (c.textContent || '').includes('スピーカー好きですか？')) || null;
+  }
+
+  function ensureBadgeAndTick() {
+    const card = findSpeakerCard();
+    if (!card) return;
+
+    let headerRow = card.querySelector('.row, .poll-head, .card-head, [style*="justify-content:space-between"]');
+    let badge = card.querySelector('.ren-ny-badge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'ren-ny-badge';
+      if (headerRow) headerRow.appendChild(badge);
+      else card.prepend(badge);
+    }
+
+    const remain = TARGET_TS - Date.now();
+    badge.textContent = formatRemain(remain);
+    badge.classList.toggle('ended', remain <= 0);
+
+    if (remain <= 0) {
+      try {
+        const seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+        if (!seen.includes(TARGET_ID) && !seen.includes(Number(TARGET_ID))) {
+          const overlay = document.getElementById('resultOverlay');
+          const body = document.getElementById('resultOverlayBody');
+          const closeBtn = document.getElementById('resultCloseBtn');
+          if (overlay && body && !overlay.classList.contains('show')) {
+            const rows = Array.from(card.querySelectorAll('.opt, .option, button, div'))
+              .map(el => (el.textContent || '').trim())
+              .filter(t => t.includes('票') && !t.includes('合計') && t.length < 40);
+            const uniq = [...new Set(rows)];
+            body.innerHTML = `
+              <div style="font-weight:800;font-size:15px;color:#0f172a;text-align:center">🎍 スピーカー好きですか？</div>
+              ${uniq.map(t => `<div style="padding:8px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;font-weight:700;color:#991b1b">${t}</div>`).join('')}
+            `;
+            if (closeBtn) {
+              closeBtn.onclick = () => {
+                overlay.classList.remove('show');
+                const next = [...new Set([...JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'), TARGET_ID])];
+                localStorage.setItem(SEEN_KEY, JSON.stringify(next));
+              };
+            }
+            overlay.classList.add('show');
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', ensureBadgeAndTick);
+  setInterval(ensureBadgeAndTick, 1000);
 })();
 </script>
 
