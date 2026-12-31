@@ -2831,6 +2831,387 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+
+<!-- REN_NEWYEAR_EVENT_V1 START -->
+<style>
+  #ny-event-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top, #1b1145 0%, #09061a 60%, #03020a 100%);
+    color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    text-align: center;
+    padding: 20px;
+  }
+  #ny-event-overlay.ny-show {
+    display: flex;
+  }
+  #ny-event-overlay.ny-celebrate {
+    background: radial-gradient(circle at center, #3b0a28 0%, #140826 55%, #05030d 100%);
+  }
+  #ny-fw-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .ny-content {
+    position: relative;
+    z-index: 2;
+    max-width: 720px;
+    width: 100%;
+    background: rgba(15, 10, 35, 0.55);
+    border: 2px solid rgba(250, 204, 21, 0.55);
+    border-radius: 24px;
+    padding: 32px 24px;
+    box-shadow: 0 0 40px rgba(250, 204, 21, 0.25);
+    backdrop-filter: blur(8px);
+  }
+  .ny-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #ef4444, #eab308);
+    color: #111;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+    letter-spacing: 0.08em;
+  }
+  .ny-title {
+    font-size: clamp(24px, 5vw, 40px);
+    font-weight: 900;
+    margin: 0 0 12px;
+    color: #fde047;
+    text-shadow: 0 0 20px rgba(250, 204, 21, 0.65);
+  }
+  .ny-countdown {
+    font-size: clamp(44px, 11vw, 96px);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+    margin: 12px 0 18px;
+    color: #fff;
+    text-shadow: 0 0 28px rgba(255, 255, 255, 0.65), 0 0 48px rgba(234, 179, 8, 0.6);
+  }
+  .ny-keyword-box {
+    margin: 16px auto 0;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: rgba(234, 179, 8, 0.16);
+    border: 1.5px dashed #facc15;
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .ny-keyword-box strong {
+    color: #fde047;
+    font-size: 1.25em;
+    padding: 2px 8px;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
+  }
+  .ny-controls {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .ny-btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .ny-btn:hover { transform: scale(1.04); }
+  .ny-btn-sound {
+    background: #eab308;
+    color: #111;
+  }
+  .ny-btn-sound.ny-on {
+    background: #22c55e;
+    color: #052e16;
+  }
+  .ny-btn-skip {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+</style>
+
+<div id="ny-event-overlay" aria-live="polite">
+  <canvas id="ny-fw-canvas"></canvas>
+  <div class="ny-content">
+    <div class="ny-badge" id="ny-badge">🎍 お正月カウントダウンイベント</div>
+    <h1 class="ny-title" id="ny-title">新年まであと</h1>
+    <div class="ny-countdown" id="ny-countdown">00:00:00</div>
+    <div class="ny-keyword-box" id="ny-keyword-box">
+      合言葉 <strong>「お正月」</strong> とうつと<br>
+      <strong>10ポイント</strong> もらえるよ！
+    </div>
+    <div class="ny-controls">
+      <button type="button" class="ny-btn ny-btn-sound" id="ny-sound-btn">🔊 花火の音をオンにする</button>
+      <button type="button" class="ny-btn ny-btn-skip" id="ny-close-btn">投票画面へ戻る</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const TARGET_YEAR = 2027;
+  // 日本時間 (JST) で 2027/01/01 00:00:00
+  const NEW_YEAR_MS = new Date(`${TARGET_YEAR}-01-01T00:00:00+09:00`).getTime();
+  const START_MS = NEW_YEAR_MS - 60 * 60 * 1000; // 1時間前 (12/31 23:00:00)
+  const END_MS = NEW_YEAR_MS + 5 * 60 * 1000;    // 年明け5分後 (1/1 00:05:00)
+
+  const overlay = document.getElementById("ny-event-overlay");
+  const badgeEl = document.getElementById("ny-badge");
+  const titleEl = document.getElementById("ny-title");
+  const cdEl = document.getElementById("ny-countdown");
+  const canvas = document.getElementById("ny-fw-canvas");
+  const ctx = canvas.getContext("2d");
+  const soundBtn = document.getElementById("ny-sound-btn");
+  const closeBtn = document.getElementById("ny-close-btn");
+
+  let audioCtx = null;
+  let soundEnabled = false;
+  let forceMode = null; // null | "countdown" | "fireworks" | "off"
+  let userClosed = false;
+  let fwActive = false;
+  let particles = [];
+  let rockets = [];
+  let rafId = null;
+  let launchTimer = null;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playFireworkBoom() {
+    if (!soundEnabled || !audioCtx || audioCtx.state !== "running") return;
+    const now = audioCtx.currentTime;
+
+    // 低音のドン！
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(32, now + 0.35);
+    oscGain.gain.setValueAtTime(0.35, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc.connect(oscGain).connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.46);
+
+    // 爆発のパチパチ（ホワイトノイズ）
+    const bufferSize = Math.floor(audioCtx.sampleRate * 0.7);
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2.2);
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(900 + Math.random() * 900, now);
+    filter.Q.setValueAtTime(0.7, now);
+
+    const nGain = audioCtx.createGain();
+    nGain.gain.setValueAtTime(0.28, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+
+    noise.connect(filter).connect(nGain).connect(audioCtx.destination);
+    noise.start(now);
+    noise.stop(now + 0.7);
+  }
+
+  soundBtn.addEventListener("click", () => {
+    ensureAudio();
+    soundEnabled = !soundEnabled;
+    soundBtn.classList.toggle("ny-on", soundEnabled);
+    soundBtn.textContent = soundEnabled ? "🔊 花火の音：オン" : "🔊 花火の音をオンにする";
+    if (soundEnabled) playFireworkBoom();
+  });
+
+  closeBtn.addEventListener("click", () => {
+    userClosed = true;
+    forceMode = "off";
+    stopFireworks();
+    overlay.classList.remove("ny-show", "ny-celebrate");
+  });
+
+  function spawnRocket() {
+    const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+    const targetY = Math.random() * canvas.height * 0.42 + canvas.height * 0.12;
+    const colors = ["#fde047", "#fb7185", "#38bdf8", "#a78bfa", "#4ade80", "#fb923c", "#ffffff"];
+    rockets.push({
+      x,
+      y: canvas.height + 10,
+      vy: -(Math.random() * 4 + 9),
+      targetY,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+
+  function explode(x, y, color) {
+    playFireworkBoom();
+    const count = 75;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.1;
+      const speed = Math.random() * 5.2 + 1.5;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        decay: Math.random() * 0.014 + 0.011,
+        color,
+        size: Math.random() * 2.5 + 1.5
+      });
+    }
+  }
+
+  function animateFireworks() {
+    if (!fwActive) return;
+    ctx.fillStyle = "rgba(8, 4, 20, 0.2)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.y += r.vy;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = r.color;
+      ctx.fill();
+      if (r.y <= r.targetY) {
+        explode(r.x, r.y, r.color);
+        rockets.splice(i, 1);
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.06; // gravity
+      p.alpha -= p.decay;
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    rafId = requestAnimationFrame(animateFireworks);
+  }
+
+  function startFireworks() {
+    if (fwActive) return;
+    fwActive = true;
+    resizeCanvas();
+    spawnRocket();
+    setTimeout(spawnRocket, 300);
+    launchTimer = setInterval(() => {
+      spawnRocket();
+      if (Math.random() > 0.45) setTimeout(spawnRocket, 220);
+    }, 850);
+    animateFireworks();
+  }
+
+  function stopFireworks() {
+    fwActive = false;
+    if (launchTimer) { clearInterval(launchTimer); launchTimer = null; }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    particles = [];
+    rockets = [];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function pad(n) {
+    return String(Math.max(0, n)).padStart(2, "0");
+  }
+
+  function tick() {
+    const now = Date.now();
+    let mode = "off";
+
+    if (forceMode === "countdown" || forceMode === "fireworks" || forceMode === "off") {
+      mode = forceMode;
+    } else if (!userClosed) {
+      if (now >= START_MS && now < NEW_YEAR_MS) mode = "countdown";
+      else if (now >= NEW_YEAR_MS && now < END_MS) mode = "fireworks";
+      else mode = "off";
+    }
+
+    if (mode === "countdown") {
+      overlay.classList.add("ny-show");
+      overlay.classList.remove("ny-celebrate");
+      stopFireworks();
+      badgeEl.textContent = "🎍 お正月カウントダウンイベント";
+      titleEl.textContent = "新年まであと";
+      const diff = forceMode === "countdown" ? 3599000 : Math.max(0, NEW_YEAR_MS - now);
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      cdEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+    } else if (mode === "fireworks") {
+      overlay.classList.add("ny-show", "ny-celebrate");
+      badgeEl.textContent = `🎆 HAPPY NEW YEAR ${TARGET_YEAR}!`;
+      titleEl.textContent = "あけましておめでとう！";
+      cdEl.textContent = "🎉 2027 🎉";
+      startFireworks();
+    } else {
+      stopFireworks();
+      overlay.classList.remove("ny-show", "ny-celebrate");
+    }
+  }
+
+  // テスト用コマンド（F12コンソールからいつでも確認可能）
+  window.__testNYEvent = (mode) => {
+    userClosed = false;
+    forceMode = mode; // "countdown" | "fireworks" | "off" | null
+    tick();
+  };
+
+  setInterval(tick, 500);
+  tick();
+})();
+</script>
+<!-- REN_NEWYEAR_EVENT_V1 END -->
+
 </body>
 </html>
 
