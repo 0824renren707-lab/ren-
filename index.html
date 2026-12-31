@@ -2524,6 +2524,7 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <!-- /REN_TOP_NY_LIVE_V1 -->
+
 <!-- REN_HIDE_DUP_NY_BOTTOM_V1 -->
 <style>
   .ren-ny-dup-hidden { display: none !important; }
@@ -2534,12 +2535,18 @@ window.addEventListener('DOMContentLoaded', () => {
     for (const card of document.querySelectorAll('.ren-ny-card-theme')) {
       const badges = Array.from(card.querySelectorAll('.ren-ny-multi-badge, .ren-ny-badge'))
         .filter(el => (el.textContent || '').includes('年明けまで'));
+      if (badges.length >= 1) {
+        // いったん全部表示に戻す
+        badges.forEach(el => {
+          el.classList.remove('ren-ny-dup-hidden');
+          if (el.parentElement) el.parentElement.classList.remove('ren-ny-dup-hidden');
+        });
+      }
       if (badges.length >= 2) {
-        // 画面の下側（Y座標が大きい方）にあるバッジだけ隠す
+        // 画面の上側（Y座標が小さい方）を1つだけ残し、2個目以降はバッジ自身だけ隠す
         badges.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
         for (let i = 1; i < badges.length; i++) {
-          const target = badges[i].closest('.ren-ny-multi-wrap, .ren-ny-wrap') || badges[i];
-          target.classList.add('ren-ny-dup-hidden');
+          badges[i].classList.add('ren-ny-dup-hidden');
         }
       }
     }
