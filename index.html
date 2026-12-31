@@ -13,14 +13,14 @@
   <!-- LINE・SNSリンクプレビュー（OGP） -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="renposuto" />
-  <meta property="og:title" content="renposuto" />
-  <meta property="og:description" content="みんなでつくるリアルタイム投票サイト" />
+  <meta property="og:title" content="renposuto（作成者：ren）｜リアルタイム投票">
+  <meta property="og:description" content="renが作ったリアルタイム投票サイト。お正月・たけのこ/きのこ投票に参加しよう！">
   <meta property="og:url" content="https://0824renren707-lab.github.io/ren-/" />
-  <meta property="og:image" content="https://0824renren707-lab.github.io/ren-/Gemini_Generated_Image_45b3c259cc645fce.jpeg" />
+  <meta property="og:image" content="https://0824renren707-lab.github.io/ren-/og-renposuto.svg">
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="renposuto" />
-  <meta name="twitter:description" content="みんなでつくるリアルタイム投票サイト" />
-  <meta name="twitter:image" content="https://0824renren707-lab.github.io/ren-/Gemini_Generated_Image_45b3c259cc645fce.jpeg" />
+  <meta name="twitter:title" content="renposuto（作成者：ren）｜リアルタイム投票">
+  <meta name="twitter:description" content="renが作ったリアルタイム投票サイト。お正月・たけのこ/きのこ投票に参加しよう！">
+  <meta name="twitter:image" content="https://0824renren707-lab.github.io/ren-/og-renposuto.svg">
 
   <style>
     *{box-sizing:border-box}
@@ -2556,6 +2556,31 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <!-- /REN_HIDE_DUP_NY_BOTTOM_V1 -->
+<!-- REN_LINE_SHARE_V1 -->
+<script>
+(() => {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('a, button');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim();
+    if (!label.includes('LINEで送る')) return;
+    const card = btn.closest('.card, .poll-card, section, article') || document;
+    const urlInput = card.querySelector('input[value*="poll="]');
+    const url = urlInput ? urlInput.value.trim() : location.href;
+    const titleEl = card.querySelector('h1, h2, h3, .title, .poll-title');
+    const q = titleEl ? (titleEl.textContent || '').trim().split('\n')[0] : '投票';
+    const msg = `🗳️ ${q}\n作成者: ren\n${url}`;
+    const lineUrl = `https://line.me/R/msg/text/?${encodeURIComponent(msg)}`;
+    if (btn.tagName === 'A') {
+      btn.href = lineUrl;
+    } else {
+      e.preventDefault();
+      window.open(lineUrl, '_blank', 'noopener');
+    }
+  }, true);
+})();
+</script>
+<!-- /REN_LINE_SHARE_V1 -->
 </body>
 </html>
 
