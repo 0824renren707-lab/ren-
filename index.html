@@ -2742,7 +2742,6 @@ window.addEventListener('DOMContentLoaded', () => {
   [data-tanoshimi-poll="1"] .ren-ny-multi-wrap,
   [data-tanoshimi-poll="1"] .ren-ny-multi-badge,
   [data-tanoshimi-poll="1"] .ren-ny-multi-until,
-  [data-tanoshimi-poll="1"] [data-cd-expires],
   [data-tanoshimi-poll="1"] [data-newyear-countdown] {
     display: none !important;
   }
@@ -2761,7 +2760,7 @@ window.addEventListener('DOMContentLoaded', () => {
       card.setAttribute('data-tanoshimi-poll', '1');
       card.classList.add('ren-speaker-card');
       card.style.setProperty('border-color', YELLOW, 'important');
-      card.querySelectorAll('.ren-ny-wrap, .ren-ny-multi-wrap, [data-cd-expires], [data-newyear-countdown]').forEach((el) => {
+      card.querySelectorAll('.ren-ny-wrap, .ren-ny-multi-wrap, [data-newyear-countdown]').forEach((el) => {
         el.style.setProperty('display', 'none', 'important');
       });
     });
