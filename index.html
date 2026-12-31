@@ -2667,6 +2667,171 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <!-- /REN_ALL_POLL_TIMERS_V1 -->
+
+<style>
+/* REN_TANOSHIMI_YELLOW_ONLY */
+[data-tanoshimi-poll="1"],
+[data-tanoshimi-poll="1"] .poll-title,
+[data-tanoshimi-poll="1"] .title,
+[data-tanoshimi-poll="1"] h2,
+[data-tanoshimi-poll="1"] h3 {
+  color: #eab308 !important;
+}
+[data-tanoshimi-poll="1"] {
+  border-color: #eab308 !important;
+}
+[data-tanoshimi-poll="1"] .ren-newyear,
+[data-tanoshimi-poll="1"] .newyear-badge,
+[data-tanoshimi-poll="1"] [data-newyear-countdown] {
+  display: none !important;
+}
+</style>
+<script>
+/* REN_TANOSHIMI_YELLOW_ONLY */
+(() => {
+  const TARGET_TITLE = 'みんなお正月楽しいみ';
+  const YELLOW = '#eab308';
+
+  const applyTanoshimiYellowOnly = () => {
+    const cards = document.querySelectorAll('.poll-card, [data-poll-id], article, .card, .poll-item');
+    cards.forEach((card) => {
+      const txt = (card.textContent || '');
+      if (!txt.includes(TARGET_TITLE)) return;
+
+      card.setAttribute('data-tanoshimi-poll', '1');
+      card.style.setProperty('border-color', YELLOW, 'important');
+
+      card.querySelectorAll('h1, h2, h3, h4, .poll-title, .title, .admin-badge, .badge').forEach((node) => {
+        const t = (node.textContent || '');
+        if (t.includes('正月') || t.includes('カウントダウン') || t.includes('NEW YEAR')) {
+          node.remove();
+          return;
+        }
+        node.style.setProperty('color', YELLOW, 'important');
+      });
+
+      card.querySelectorAll('#ren-newyear-bar, .ren-newyear, .newyear-badge, [data-newyear]').forEach((el) => el.remove());
+    });
+
+    const globalBar = document.getElementById('ren-newyear-bar');
+    if (globalBar && document.body && document.body.textContent.includes(TARGET_TITLE)) {
+      // 全体バーを残したい場合はここは触らない（カード内だけ除外）
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyTanoshimiYellowOnly);
+  } else {
+    applyTanoshimiYellowOnly();
+  }
+  setInterval(applyTanoshimiYellowOnly, 1200);
+})();
+</script>
+
+
+<!-- REN_TANOSHIMI_ADMIN_SEED_V1 -->
+<style>
+  [data-tanoshimi-poll="1"],
+  [data-tanoshimi-poll="1"] .h,
+  [data-tanoshimi-poll="1"] .h * {
+    color: #eab308 !important;
+  }
+  [data-tanoshimi-poll="1"] .ren-ny-wrap,
+  [data-tanoshimi-poll="1"] .ren-ny-badge,
+  [data-tanoshimi-poll="1"] .ren-ny-until,
+  [data-tanoshimi-poll="1"] .ren-ny-multi-wrap,
+  [data-tanoshimi-poll="1"] .ren-ny-multi-badge,
+  [data-tanoshimi-poll="1"] .ren-ny-multi-until,
+  [data-tanoshimi-poll="1"] [data-cd-expires],
+  [data-tanoshimi-poll="1"] [data-newyear-countdown] {
+    display: none !important;
+  }
+</style>
+<script>
+(() => {
+  const TARGET_TITLE = 'みんなお正月楽しいみ';
+  const ADMIN_CREATOR = 'renポスト投票サイトクリエイター';
+  const SEED_KEY = 'ren_seed_tanoshimi_admin_v1';
+  const YELLOW = '#eab308';
+
+  const markTanoshimiCards = () => {
+    document.querySelectorAll('section.card, .card, article, .poll-card').forEach((card) => {
+      const txt = card.textContent || '';
+      if (!txt.includes(TARGET_TITLE)) return;
+      card.setAttribute('data-tanoshimi-poll', '1');
+      card.classList.add('ren-speaker-card');
+      card.style.setProperty('border-color', YELLOW, 'important');
+      card.querySelectorAll('.ren-ny-wrap, .ren-ny-multi-wrap, [data-cd-expires], [data-newyear-countdown]').forEach((el) => {
+        el.style.setProperty('display', 'none', 'important');
+      });
+    });
+  };
+
+  const ensureTanoshimiPoll = async () => {
+    try {
+      if (localStorage.getItem(SEED_KEY) === 'done') return true;
+      const client = window.sb || (typeof sb !== 'undefined' ? sb : null);
+      if (!client || typeof client.from !== 'function') return false;
+
+      const { data: existing, error: selErr } = await client
+        .from('renposuto_polls')
+        .select('id, title, is_pinned')
+        .eq('title', TARGET_TITLE)
+        .limit(1);
+
+      if (selErr) return false;
+
+      if (existing && existing.length > 0) {
+        const row = existing[0];
+        await client
+          .from('renposuto_polls')
+          .update({ is_pinned: true, title_color: YELLOW, creator: ADMIN_CREATOR })
+          .eq('id', row.id);
+        localStorage.setItem(SEED_KEY, 'done');
+        if (typeof fetchAll === 'function') await fetchAll();
+        return true;
+      }
+
+      const id = String(Date.now());
+      const payload = {
+        id,
+        title: TARGET_TITLE,
+        options: ['めちゃくちゃ楽しい！', 'まあまあ楽しい', 'これから楽しむ'],
+        creator: ADMIN_CREATOR,
+        is_pinned: true,
+        title_color: YELLOW
+      };
+
+      const { error: insErr } = await client.from('renposuto_polls').insert(payload);
+      if (insErr) return false;
+
+      localStorage.setItem(SEED_KEY, 'done');
+      if (typeof fetchAll === 'function') await fetchAll();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  let tries = 0;
+  const run = async () => {
+    markTanoshimiCards();
+    tries += 1;
+    const done = await ensureTanoshimiPoll();
+    markTanoshimiCards();
+    if (done || tries >= 12) clearInterval(timer);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+  const timer = setInterval(run, 800);
+  new MutationObserver(markTanoshimiCards).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
 
