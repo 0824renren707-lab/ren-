@@ -2489,6 +2489,41 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <!-- /REN_TAKENOKO_TIMER_V1 -->
+<!-- REN_TOP_NY_LIVE_V1 -->
+<script>
+(() => {
+  const TARGET_TS = new Date('2027-01-01T00:00:00+09:00').getTime();
+  const pad = (n) => String(Math.floor(n)).padStart(2, '0');
+
+  function formatTop(ms) {
+    if (ms <= 0) return '🎍 あけましておめでとう！';
+    const sec = Math.floor(ms / 1000);
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return d > 0
+      ? `🎍 お正月まで あと ${d}日 ${pad(h)}:${pad(m)}:${pad(s)}`
+      : `🎍 お正月まで あと ${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function tick() {
+    const text = formatTop(TARGET_TS - Date.now());
+    for (const el of document.querySelectorAll('div, span, p, a, button')) {
+      if (el.children.length > 0) continue;
+      const t = (el.textContent || '').trim();
+      if (t.includes('お正月まで') || t.includes('あけましておめでとう')) {
+        if (el.textContent !== text) el.textContent = text;
+      }
+    }
+  }
+
+  tick();
+  setInterval(tick, 1000);
+  window.addEventListener('load', tick);
+})();
+</script>
+<!-- /REN_TOP_NY_LIVE_V1 -->
 </body>
 </html>
 
