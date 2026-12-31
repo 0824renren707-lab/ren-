@@ -2425,6 +2425,70 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <!-- /REN_NY_MULTI_V1 -->
+<!-- REN_TAKENOKO_TIMER_V1 -->
+<script>
+(() => {
+  const TARGET_ID = '1798509830182';
+  const TARGET_TS = new Date('2027-01-03T12:00:00+09:00').getTime();
+  const pad = (n) => String(Math.floor(n)).padStart(2, '0');
+
+  function formatRemain(ms) {
+    if (ms <= 0) return '⏳ 締切終了';
+    const sec = Math.floor(ms / 1000);
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return d > 0
+      ? `⏳ 残り ${d}日 ${pad(h)}:${pad(m)}:${pad(s)}`
+      : `⏳ 残り ${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function findTakenokoCard() {
+    for (const el of document.querySelectorAll('input, a')) {
+      const val = el.value || el.href || '';
+      if (val.includes(TARGET_ID)) {
+        return el.closest('.card, .poll-card, section, article') || el.parentElement?.parentElement;
+      }
+    }
+    return null;
+  }
+
+  function tick() {
+    const card = findTakenokoCard();
+    if (!card) return;
+    const text = formatRemain(TARGET_TS - Date.now());
+
+    let badge = card.querySelector('.ren-tk-timer');
+    if (!badge) {
+      for (const el of card.querySelectorAll('span, div')) {
+        if (el.querySelector('input, button')) continue;
+        const t = (el.textContent || '').trim();
+        if (t.startsWith('⏳ 残り') && t.length < 30 && el.children.length <= 1) {
+          el.classList.add('ren-tk-timer');
+          badge = el;
+          break;
+        }
+      }
+    }
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'ren-tk-timer';
+      badge.style.cssText = 'display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;margin-left:6px;white-space:nowrap;';
+      const topRow = Array.from(card.querySelectorAll('div, span')).find(
+        el => !el.querySelector('input, button') && (el.textContent || '').includes('公式') && (el.textContent || '').length < 80
+      );
+      (topRow || card).appendChild(badge);
+    }
+    badge.textContent = text;
+  }
+
+  tick();
+  setInterval(tick, 1000);
+  window.addEventListener('load', tick);
+})();
+</script>
+<!-- /REN_TAKENOKO_TIMER_V1 -->
 </body>
 </html>
 
