@@ -13,13 +13,13 @@
   <!-- LINE・SNSリンクプレビュー（OGP） -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="renposuto" />
-  <meta property="og:title" content="renposuto（作成者：ren）｜リアルタイム投票">
-  <meta property="og:description" content="renが作ったリアルタイム投票サイト。お正月・たけのこ/きのこ投票に参加しよう！">
+  <meta property="og:title" content="renposuto｜作成者・クリエイター・管理者：ren">
+  <meta property="og:description" content="作成者・クリエイター・管理者：ren のリアルタイム投票サイト">
   <meta property="og:url" content="https://0824renren707-lab.github.io/ren-/" />
   <meta property="og:image" content="https://0824renren707-lab.github.io/ren-/og-renposuto.svg">
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="renposuto（作成者：ren）｜リアルタイム投票">
-  <meta name="twitter:description" content="renが作ったリアルタイム投票サイト。お正月・たけのこ/きのこ投票に参加しよう！">
+  <meta name="twitter:title" content="renposuto｜作成者・クリエイター・管理者：ren">
+  <meta name="twitter:description" content="作成者・クリエイター・管理者：ren のリアルタイム投票サイト">
   <meta name="twitter:image" content="https://0824renren707-lab.github.io/ren-/og-renposuto.svg">
 
   <style>
@@ -2556,31 +2556,38 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <!-- /REN_HIDE_DUP_NY_BOTTOM_V1 -->
-<!-- REN_LINE_SHARE_V1 -->
+
+<!-- REN_LINE_SHARE_RESTORE_V2 -->
 <script>
 (() => {
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('a, button');
-    if (!btn) return;
-    const label = (btn.textContent || '').trim();
-    if (!label.includes('LINEで送る')) return;
-    const card = btn.closest('.card, .poll-card, section, article') || document;
-    const urlInput = card.querySelector('input[value*="poll="]');
-    const url = urlInput ? urlInput.value.trim() : location.href;
-    const titleEl = card.querySelector('h1, h2, h3, .title, .poll-title');
-    const q = titleEl ? (titleEl.textContent || '').trim().split('\n')[0] : '投票';
-    const msg = `🗳️ ${q}\n作成者: ren\n${url}`;
-    const lineUrl = `https://line.me/R/msg/text/?${encodeURIComponent(msg)}`;
-    if (btn.tagName === 'A') {
-      btn.href = lineUrl;
-    } else {
-      e.preventDefault();
-      window.open(lineUrl, '_blank', 'noopener');
-    }
+  const OWNER_LABEL = '作成者・クリエイター・管理者: ren';
+  function patchLineHref(el) {
+    if (!el || !el.href) return;
+    try {
+      const u = new URL(el.href);
+      if (u.hostname !== 'line.me' || !u.pathname.includes('/R/msg/text/')) return;
+      const raw = decodeURIComponent(u.pathname.split('/R/msg/text/')[1] || '');
+      if (!raw || raw.includes(OWNER_LABEL)) return;
+      const lines = raw.split('\n');
+      if (lines[0] && lines[0].includes('renposuto') && !lines[0].includes('ren')) {
+        lines[0] = `${lines[0]}（${OWNER_LABEL}）`;
+      } else {
+        lines.splice(1, 0, OWNER_LABEL);
+      }
+      u.pathname = '/R/msg/text/' + encodeURIComponent(lines.join('\n'));
+      el.href = u.toString();
+    } catch (_) {}
+  }
+  document.addEventListener('pointerdown', (e) => {
+    const a = e.target.closest('a[href*="line.me/R/msg/text/"]');
+    if (a) patchLineHref(a);
   }, true);
+  setInterval(() => {
+    document.querySelectorAll('a[href*="line.me/R/msg/text/"]').forEach(patchLineHref);
+  }, 1500);
 })();
 </script>
-<!-- /REN_LINE_SHARE_V1 -->
+<!-- /REN_LINE_SHARE_RESTORE_V2 -->
 </body>
 </html>
 
