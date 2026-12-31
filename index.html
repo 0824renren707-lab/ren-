@@ -2588,6 +2588,85 @@ window.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <!-- /REN_LINE_SHARE_RESTORE_V2 -->
+<!-- REN_ALL_POLL_TIMERS_V1 -->
+<script>
+(() => {
+  const SKIP_IDS = ['1798606752746', '1798619109255', '1798509830182'];
+  const pad = (n) => String(Math.floor(n)).padStart(2, '0');
+
+  function formatRemain(ms) {
+    if (ms <= 0) return '⏳ 締切終了';
+    const sec = Math.floor(ms / 1000);
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return d > 0
+      ? `⏳ 残り ${d}日 ${pad(h)}:${pad(m)}:${pad(s)}`
+      : `⏳ 残り ${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function parseJst(val) {
+    if (!val) return NaN;
+    // datetime-local の値 "2027-01-03T12:00" を日本時間として解釈
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(val)) {
+      return new Date(val + ':00+09:00').getTime();
+    }
+    return new Date(val).getTime();
+  }
+
+  function tickAll() {
+    for (const input of document.querySelectorAll('input[type="datetime-local"]')) {
+      const card = input.closest('.card, .poll-card, section, article');
+      if (!card) continue;
+
+      // 既に個別対応している3つの投票はスキップ
+      const urlInput = card.querySelector('input[value*="poll="], a[href*="poll="]');
+      const urlVal = urlInput ? (urlInput.value || urlInput.href || '') : '';
+      if (SKIP_IDS.some(id => urlVal.includes(id))) continue;
+
+      const ts = parseJst(input.value);
+      if (Number.isNaN(ts)) continue;
+
+      const text = formatRemain(ts - Date.now());
+      let badge = card.querySelector('.ren-auto-timer');
+      if (!badge) {
+        // 既存の「⏳ 残り」表示があればそれを使う
+        for (const el of card.querySelectorAll('span, div')) {
+          if (el.querySelector('input, button')) continue;
+          const t = (el.textContent || '').trim();
+          if (t.startsWith('⏳ 残り') && t.length < 30 && el.children.length <= 1) {
+            el.classList.add('ren-auto-timer');
+            badge = el;
+            break;
+          }
+        }
+      }
+      if (!badge) {
+        // なければカード上部（または末尾）に新しく追加
+        badge = document.createElement('span');
+        badge.className = 'ren-auto-timer';
+        badge.style.cssText = 'display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#eef2ff;color:#3730a3;border:1px solid #a5b4fc;margin-left:6px;white-space:nowrap;';
+        const topRow = Array.from(card.querySelectorAll('div, span')).find(
+          el => !el.querySelector('input, button') && (el.textContent || '').includes('公式') && (el.textContent || '').length < 80
+        );
+        const header = card.querySelector('h1, h2, h3, .title, .poll-title');
+        if (topRow) topRow.appendChild(badge);
+        else if (header && header.parentElement) header.parentElement.appendChild(badge);
+        else card.appendChild(badge);
+      }
+      if (badge.textContent !== text) badge.textContent = text;
+    }
+  }
+
+  tickAll();
+  setInterval(tickAll, 1000);
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.type === 'datetime-local') tickAll();
+  }, true);
+})();
+</script>
+<!-- /REN_ALL_POLL_TIMERS_V1 -->
 </body>
 </html>
 
