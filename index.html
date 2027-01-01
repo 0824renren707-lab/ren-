@@ -1814,6 +1814,9 @@ window.addEventListener('DOMContentLoaded', () => {
     if (done || tries >= 15) clearInterval(timer);
   }, 600);
 
+  window.getMyShopStats = getMyShopStats;
+  window.renderVoteSummary = renderVoteSummary;
+  renderVoteSummary();
   (window.__REN_AUTO_REFRESH__ ? setInterval : (()=>0))(renderVoteSummary, 2000);
 });
 </script>
