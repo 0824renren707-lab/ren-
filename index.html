@@ -3215,49 +3215,67 @@ window.addEventListener('DOMContentLoaded', () => {
 <!-- REN_NEWYEAR_2027_THEME_START -->
 <style id="ren-ny-2027-style">
   #ren-ny-2027-banner {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
     z-index: 9990;
-    width: 100%;
+    width: 156px;
+    max-width: calc(100vw - 24px);
     box-sizing: border-box;
-    padding: 10px 14px;
-    background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 45%, #b45309 100%);
-    border-bottom: 2px solid #facc15;
+    padding: 12px 10px;
+    background: linear-gradient(180deg, #7f1d1d 0%, #991b1b 55%, #b45309 100%);
+    border: 2px solid #facc15;
+    border-radius: 14px;
     color: #fef9c3;
     text-align: center;
     font-weight: 900;
-    font-size: 14px;
-    letter-spacing: 0.04em;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    font-size: 12px;
+    line-height: 1.45;
+    letter-spacing: 0.03em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
   }
   #ren-ny-2027-banner .ny-tag {
     display: inline-block;
-    padding: 2px 9px;
+    padding: 2px 8px;
     border-radius: 999px;
     background: #facc15;
     color: #7f1d1d;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 900;
   }
   #ren-ny-2027-banner button {
     cursor: pointer;
     border: 1px solid #fef08a;
-    background: rgba(0, 0, 0, 0.25);
+    background: rgba(0, 0, 0, 0.28);
     color: #fef08a;
     border-radius: 999px;
-    padding: 3px 10px;
-    font-size: 12px;
+    padding: 2px 9px;
+    font-size: 11px;
     font-weight: 700;
+  }
+  @media (max-width: 640px) {
+    #ren-ny-2027-banner {
+      top: auto;
+      bottom: 14px;
+      right: 10px;
+      transform: none;
+      width: auto;
+      max-width: 170px;
+      padding: 8px 10px;
+      gap: 5px;
+    }
   }
 </style>
 <script id="ren-ny-2027-script">
 (() => {
-  if (document.getElementById('ren-ny-2027-banner')) return;
+  const existing = document.getElementById('ren-ny-2027-banner');
+  if (existing) existing.remove();
+
   const banner = document.createElement('div');
   banner.id = 'ren-ny-2027-banner';
   banner.innerHTML = `
@@ -3265,7 +3283,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <span>🎍 あけましておめでとうございます！今年も投票よろしくね 🎍</span>
     <button type="button" id="ren-ny-2027-close" aria-label="閉じる">×</button>
   `;
-  document.body.prepend(banner);
+  document.body.appendChild(banner);
 
   const closeBtn = document.getElementById('ren-ny-2027-close');
   if (closeBtn) {
