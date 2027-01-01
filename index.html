@@ -3212,369 +3212,71 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <!-- REN_NEWYEAR_EVENT_V1 END -->
 
+<!-- REN_NEWYEAR_2027_THEME_START -->
+<style id="ren-ny-2027-style">
+  #ren-ny-2027-banner {
+    position: sticky;
+    top: 0;
+    z-index: 9990;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 45%, #b45309 100%);
+    border-bottom: 2px solid #facc15;
+    color: #fef9c3;
+    text-align: center;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #ren-ny-2027-banner .ny-tag {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #facc15;
+    color: #7f1d1d;
+    font-size: 12px;
+    font-weight: 900;
+  }
+  #ren-ny-2027-banner button {
+    cursor: pointer;
+    border: 1px solid #fef08a;
+    background: rgba(0, 0, 0, 0.25);
+    color: #fef08a;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+</style>
+<script id="ren-ny-2027-script">
+(() => {
+  if (document.getElementById('ren-ny-2027-banner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'ren-ny-2027-banner';
+  banner.innerHTML = `
+    <span class="ny-tag">2027 元日</span>
+    <span>🎍 あけましておめでとうございます！今年も投票よろしくね 🎍</span>
+    <button type="button" id="ren-ny-2027-close" aria-label="閉じる">×</button>
+  `;
+  document.body.prepend(banner);
+
+  const closeBtn = document.getElementById('ren-ny-2027-close');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      banner.style.display = 'none';
+    });
+  }
+})();
+</script>
+<!-- REN_NEWYEAR_2027_THEME_END -->
 </body>
-
-<!-- REN_NEWYEAR_EVENT_V1_START -->
-<script>
-(() => {
-  if (window.__REN_NEWYEAR_EVENT_V1_LOADED__) return;
-  window.__REN_NEWYEAR_EVENT_V1_LOADED__ = true;
-
-  const PT_KEY = 'ren_pt_v1';
-  const SHOP_KEY = 'ren_shop_v1';
-  const VOTED_KEY = 'renposuto_voted_v1';
-  const CLAIM_KEY = 'ren_ny_2027_kw_claimed_v1';
-  const SWITCH_SEC = 59 * 60; // 59分前 (23:01 JST)
-  const TARGET_MS = new Date('2027-01-01T00:00:00+09:00').getTime();
-
-  const readJson = (k, fb) => {
-    try { return JSON.parse(localStorage.getItem(k) || 'null') ?? fb; } catch (_) { return fb; }
-  };
-  const getVotedCount = () => {
-    const voted = readJson(VOTED_KEY, {});
-    const shop = readJson(SHOP_KEY, {});
-    const cnt = voted && typeof voted === 'object' ? Object.keys(voted).length : 0;
-    return Math.max(Number(shop.votesTotal) || 0, cnt);
-  };
-
-  const syncVoteBadge = () => {
-    const star = [...document.querySelectorAll('span')].find(el => el.textContent && el.textContent.includes('⭐'));
-    const bar = star && star.parentElement;
-    if (!bar) return;
-    let badge = document.getElementById('ren-vote-count-badge');
-    if (!badge) {
-      badge = document.createElement('span');
-      badge.id = 'ren-vote-count-badge';
-      badge.style.cssText = 'padding:3px 9px;border-radius:999px;background:#1e293b;color:#fde047;border:1px solid rgba(250,204,21,.5);font-size:12px;font-weight:800;';
-      bar.insertBefore(badge, star.nextSibling);
-    }
-    badge.textContent = `🗳️ ${getVotedCount()}回`;
-  };
-
-  const syncPointBadge = (points) => {
-    const star = [...document.querySelectorAll('span')].find(el => el.textContent && el.textContent.includes('⭐'));
-    if (star) star.textContent = `⭐ ${points}pt`;
-  };
-
-  const addPoints10 = () => {
-    const pt = readJson(PT_KEY, {});
-    pt.points = Number(pt.points) || 0;
-    pt.usedCodes = Array.isArray(pt.usedCodes) ? pt.usedCodes : [];
-    if (localStorage.getItem(CLAIM_KEY) === '1' || pt.usedCodes.includes('newyear2027')) {
-      return { ok: false, reason: 'claimed', points: pt.points };
-    }
-    pt.points += 10;
-    pt.usedCodes.push('newyear2027');
-    localStorage.setItem(PT_KEY, JSON.stringify(pt));
-    localStorage.setItem('ren_points_v1', String(pt.points));
-    localStorage.setItem(CLAIM_KEY, '1');
-    syncPointBadge(pt.points);
-    return { ok: true, points: pt.points };
-  };
-
-  let offsetMs = 0;
-  let soundOn = false;
-  let audioCtx = null;
-  let bgmTimer = null;
-  let bgmStep = 0;
-  let celebrated = false;
-  let launchTimer = null;
-  let rafId = null;
-
-  const overlay = document.createElement('div');
-  overlay.id = 'ren-ny-event-tab';
-  overlay.style.cssText = `
-    position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;
-    background:repeating-linear-gradient(90deg,rgba(185,28,28,.22) 0 28px,rgba(254,249,195,.08) 28px 56px),
-      radial-gradient(circle at 50% 15%,#7f1d1d 0%,#3b0712 48%,#12050a 100%);
-    color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;text-align:center;padding:20px;
-  `;
-
-  const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;';
-  const ctx = canvas.getContext('2d');
-
-  const card = document.createElement('div');
-  card.style.cssText = `
-    position:relative;z-index:2;max-width:760px;width:100%;
-    background:linear-gradient(180deg,rgba(69,10,10,.88),rgba(24,8,14,.94));
-    border:3px solid #facc15;border-radius:26px;padding:28px 24px;
-    box-shadow:0 0 0 4px rgba(185,28,28,.55),0 0 48px rgba(250,204,21,.35);
-  `;
-  card.innerHTML = `
-    <div style="background:linear-gradient(90deg,#dc2626,#eab308,#dc2626);color:#111;font-weight:900;font-size:13px;padding:6px 14px;border-radius:999px;display:inline-block;margin-bottom:10px;">
-      🎍 迎春スペシャルタブ・お正月イベント 🎍
-    </div>
-    <h1 id="ren-ny-title" style="margin:0 0 6px;font-size:clamp(26px,5vw,44px);font-weight:900;color:#fde047;">新年まであと</h1>
-    <div id="ren-ny-cd" style="font-size:clamp(46px,11vw,94px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.05em;margin:4px 0 14px;color:#fffbeb;">00:59:00</div>
-    <div style="margin:0 auto;padding:16px 18px;border-radius:16px;background:rgba(250,204,21,.14);border:2px dashed #fde047;font-size:clamp(15px,2.8vw,20px);font-weight:800;line-height:1.6;">
-      合言葉 <strong style="color:#fef08a;background:#7f1d1d;padding:2px 10px;border-radius:8px;border:1px solid #facc15;">「お正月」</strong> とうつと
-      <strong style="color:#fef08a;background:#7f1d1d;padding:2px 10px;border-radius:8px;border:1px solid #facc15;">10ポイント</strong> もらえるよ！
-      <form id="ren-ny-kw-form" style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-        <input id="ren-ny-kw-input" type="text" placeholder="ここにお正月と入力" autocomplete="off"
-          style="flex:1;min-width:180px;max-width:260px;padding:10px 14px;border-radius:12px;border:2px solid #facc15;background:#1c070b;color:#fff;font-size:16px;font-weight:700;outline:none;">
-        <button id="ren-ny-kw-submit" type="submit"
-          style="cursor:pointer;padding:10px 20px;border-radius:12px;border:none;background:linear-gradient(90deg,#facc15,#eab308);color:#450a0a;font-size:16px;font-weight:900;">送信して10pt</button>
-      </form>
-      <div id="ren-ny-kw-msg" style="margin-top:8px;font-size:14px;min-height:20px;color:#fef08a;"></div>
-    </div>
-    <div style="margin-top:12px;font-size:22px;letter-spacing:.35em;">🎋 🧧 迎春 🧧 🎋</div>
-    <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-      <button id="ren-ny-snd-btn" type="button" style="cursor:pointer;border:none;border-radius:999px;padding:10px 20px;font-weight:900;background:#facc15;color:#450a0a;">🔊 お正月音楽＆花火音をON</button>
-      <button id="ren-ny-hide-btn" type="button" style="cursor:pointer;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:10px 18px;font-weight:700;background:transparent;color:#fff;">投票画面へ戻る</button>
-    </div>
-  `;
-  overlay.append(canvas, card);
-  document.body.appendChild(overlay);
-
-  const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
-  window.addEventListener('resize', resize);
-  resize();
-
-  const ensureAudio = () => {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-  };
-
-  const kotoNotes = [293.66, 329.63, 392.00, 440.00, 493.88, 587.33, 440.00, 392.00];
-  const playKotoNote = (freq, time) => {
-    if (!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, time);
-    gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(0.11, time + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.55);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start(time);
-    osc.stop(time + 0.58);
-  };
-  const startBgm = () => {
-    if (bgmTimer || !soundOn) return;
-    bgmTimer = setInterval(() => {
-      if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
-      const now = audioCtx.currentTime;
-      const n = kotoNotes[bgmStep % kotoNotes.length];
-      playKotoNote(n, now);
-      if (bgmStep % 4 === 0) playKotoNote(n * 0.5, now);
-      bgmStep++;
-    }, 360);
-  };
-  const stopBgm = () => { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } };
-
-  const playBoom = () => {
-    if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
-    const t = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(140, t);
-    osc.frequency.exponentialRampToValueAtTime(30, t + 0.36);
-    g.gain.setValueAtTime(0.32, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
-    osc.connect(g).connect(audioCtx.destination);
-    osc.start(t); osc.stop(t + 0.46);
-  };
-
-  const rockets = [], particles = [];
-  const colors = ['#fde047','#fb7185','#f87171','#fef08a','#4ade80','#38bdf8','#ffffff'];
-  const spawnRocket = () => rockets.push({
-    x: canvas.width * (0.12 + Math.random() * 0.76),
-    y: canvas.height + 10,
-    vy: -(9 + Math.random() * 4),
-    targetY: canvas.height * (0.14 + Math.random() * 0.36),
-    color: colors[Math.floor(Math.random() * colors.length)]
-  });
-  const explode = (x, y, color) => {
-    playBoom();
-    for (let i = 0; i < 70; i++) {
-      const ang = (Math.PI * 2 * i) / 70 + (Math.random() - 0.5) * 0.1;
-      const spd = 1.6 + Math.random() * 5.0;
-      particles.push({ x, y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, alpha: 1, decay: 0.012 + Math.random()*0.012, color, size: 1.6 + Math.random()*2.4 });
-    }
-  };
-  const drawFrame = () => {
-    if (!celebrated) return;
-    ctx.fillStyle = 'rgba(20,5,12,.22)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (let i = rockets.length - 1; i >= 0; i--) {
-      const r = rockets[i]; r.y += r.vy;
-      ctx.beginPath(); ctx.arc(r.x, r.y, 3.2, 0, Math.PI * 2); ctx.fillStyle = r.color; ctx.fill();
-      if (r.y <= r.targetY) { explode(r.x, r.y, r.color); rockets.splice(i, 1); }
-    }
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.alpha -= p.decay;
-      if (p.alpha <= 0) { particles.splice(i, 1); continue; }
-      ctx.save(); ctx.globalAlpha = p.alpha; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fillStyle = p.color; ctx.fill(); ctx.restore();
-    }
-    rafId = requestAnimationFrame(drawFrame);
-  };
-  const startCelebration = () => {
-    if (celebrated) return;
-    celebrated = true;
-    document.getElementById('ren-ny-title').textContent = 'あけましておめでとう！';
-    document.getElementById('ren-ny-cd').textContent = '🎉 新年到来 🎉';
-    spawnRocket();
-    launchTimer = setInterval(() => { spawnRocket(); if (Math.random() > 0.35) setTimeout(spawnRocket, 200); }, 800);
-    drawFrame();
-  };
-  const resetCelebration = () => {
-    celebrated = false;
-    if (launchTimer) { clearInterval(launchTimer); launchTimer = null; }
-    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    rockets.length = 0; particles.length = 0;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    document.getElementById('ren-ny-title').textContent = '新年まであと';
-  };
-
-  document.getElementById('ren-ny-kw-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const inp = document.getElementById('ren-ny-kw-input');
-    const msg = document.getElementById('ren-ny-kw-msg');
-    const val = (inp.value || '').trim();
-    if (val !== 'お正月') {
-      msg.textContent = '❌ 「お正月」と入力してね';
-      msg.style.color = '#fca5a5';
-      return;
-    }
-    const res = addPoints10();
-    inp.value = '';
-    if (res.ok) {
-      msg.textContent = `🎉 正解！10ポイント獲得！（現在 ${res.points}pt）`;
-      msg.style.color = '#4ade80';
-      if (soundOn) playBoom();
-    } else {
-      msg.textContent = `✅ すでに受け取り済みだよ（現在 ${res.points}pt）`;
-      msg.style.color = '#86efac';
-    }
-  });
-
-  const sndBtn = document.getElementById('ren-ny-snd-btn');
-  sndBtn.onclick = () => {
-    ensureAudio();
-    soundOn = !soundOn;
-    sndBtn.textContent = soundOn ? '🔊 お正月音楽＆花火音：ON' : '🔊 お正月音楽＆花火音をON';
-    if (soundOn) { startBgm(); playBoom(); } else { stopBgm(); }
-  };
-
-  let manualDismissed = false;
-  document.getElementById('ren-ny-hide-btn').onclick = () => {
-    manualDismissed = true;
-    overlay.style.display = 'none';
-    stopBgm();
-  };
-
-  const tick = () => {
-    syncVoteBadge();
-    const now = Date.now() + offsetMs;
-    const secLeft = Math.max(0, Math.ceil((TARGET_MS - now) / 1000));
-    const revertAfterSec = 5 * 60; // 00:05 で通常投票画面へ戻す
-    const elapsedAfterZero = Math.max(0, Math.floor((now - TARGET_MS) / 1000));
-
-    const inEventWindow = (secLeft > 0 && secLeft <= SWITCH_SEC) || (now >= TARGET_MS && elapsedAfterZero <= revertAfterSec);
-    if (inEventWindow && !manualDismissed) {
-      overlay.style.display = 'flex';
-      if (now >= TARGET_MS) {
-        startCelebration();
-      } else {
-        resetCelebration();
-        const h = String(Math.floor(secLeft / 3600)).padStart(2, '0');
-        const m = String(Math.floor((secLeft % 3600) / 60)).padStart(2, '0');
-        const s = String(secLeft % 60).padStart(2, '0');
-        document.getElementById('ren-ny-cd').textContent = `${h}:${m}:${s}`;
-      }
-    } else {
-      overlay.style.display = 'none';
-      resetCelebration();
-      stopBgm();
-    }
-  };
-
-  window.addEventListener('DOMContentLoaded', () => { syncVoteBadge(); tick(); });
-  setInterval(tick, 500);
-  tick();
-})();
-</script>
-<script>
-(() => {
-const ov = document.getElementById('ren-ny-event-tab');
-const hideBtn = document.getElementById('ren-ny-hide-btn');
-if (!ov || !hideBtn) return;
-
-let reopenBtn = document.getElementById('ren-ny-reopen-btn');
-if (!reopenBtn) {
-reopenBtn = document.createElement('button');
-reopenBtn.id = 'ren-ny-reopen-btn';
-reopenBtn.type = 'button';
-reopenBtn.textContent = '🎍 お正月イベント';
-reopenBtn.style.cssText = [
-  'position:fixed',
-  'right:14px',
-  'bottom:68px',
-  'z-index:2147483646',
-  'display:none',
-  'cursor:pointer',
-  'border:2px solid #facc15',
-  'border-radius:999px',
-  'padding:9px 14px',
-  'background:linear-gradient(90deg,#991b1b,#b45309)',
-  'color:#fef08a',
-  'font-weight:900',
-  'font-size:13px',
-  'box-shadow:0 8px 24px rgba(0,0,0,.45)'
-].join(';');
-document.body.appendChild(reopenBtn);
-}
-
-const TARGET_MS = new Date('2027-01-01T00:00:00+09:00').getTime();
-const SWITCH_SEC = 59 * 60;
-const REVERT_AFTER_SEC = 5 * 60;
-let mode = 'auto'; // 'auto' | 'closed' | 'open'
-
-const inWindow = () => {
-const now = Date.now();
-const secLeft = Math.max(0, Math.ceil((TARGET_MS - now) / 1000));
-const elapsed = Math.max(0, Math.floor((now - TARGET_MS) / 1000));
-return (secLeft > 0 && secLeft <= SWITCH_SEC) || (now >= TARGET_MS && elapsed <= REVERT_AFTER_SEC);
-};
-
-const sync = () => {
-if (!inWindow()) {
-  mode = 'auto';
-  reopenBtn.style.display = 'none';
-  return;
-}
-if (mode === 'closed') {
-  if (ov.style.display !== 'none') ov.style.setProperty('display', 'none', 'important');
-  reopenBtn.style.display = 'inline-flex';
-} else if (mode === 'open') {
-  if (ov.style.display !== 'flex') ov.style.setProperty('display', 'flex', 'important');
-  reopenBtn.style.display = 'none';
-} else {
-  const visible = getComputedStyle(ov).display !== 'none';
-  reopenBtn.style.display = visible ? 'none' : 'inline-flex';
-}
-};
-
-hideBtn.addEventListener('click', () => {
-mode = 'closed';
-sync();
-}, true);
-
-reopenBtn.addEventListener('click', () => {
-mode = 'open';
-sync();
-});
-
-setInterval(sync, 400);
-sync();
-})();
-</script>
-<!-- REN_NEWYEAR_EVENT_V1_END -->
 
 </html>
 
